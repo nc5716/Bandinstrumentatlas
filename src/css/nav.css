@@ -102,3 +102,11 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .tl-grid > .panel:not(.wide){max-width:640px}
 @media (min-width:720px){ .subtab{min-height:36px} .subtabs{display:inline-flex; min-width:min(100%,420px)} .subtab{padding:8px 16px} }
 @media (max-width:359px){ .subtab, .subtabs-long .subtab{font-size:12px; padding-inline:0} }
+
+/* ===== Navigation: Percussion back button ===== */
+.perc-back{display:inline-flex; align-items:center; gap:6px; flex:0 1 auto; min-width:0; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:var(--brass-soft); color:var(--brass); font:600 13px var(--f-body); cursor:pointer}
+.perc-back span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.perc-back svg{flex:none}
+.perc-back:hover{box-shadow:inset 0 0 0 1.5px var(--brass)}
+.perc-back:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+@media (max-width:719px){ .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} }

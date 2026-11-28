@@ -62,3 +62,8 @@ test('round trip', () => {
   const nt = { kind: 'inst', inst: 'flute', view: 'note', note: 'C4', sub: undefined };
   assert.deepEqual(parseHash(buildHash(nt, HASHV), IDS, HASHV), nt);
 });
+test('buildHash: percussion with no sub has no trailing dash', () => {
+  assert.equal(buildHash({ kind: 'perc', sub: '' }, HASHV), 'percussion');
+  assert.equal(buildHash({ kind: 'perc' }, HASHV), 'percussion');
+  assert.equal(buildHash({ kind: 'perc', sub: 'rhythms' }, HASHV), 'percussion-rhythms');
+});

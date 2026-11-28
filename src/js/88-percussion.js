@@ -148,8 +148,10 @@ function renderPercPage(){
   $('#perc').innerHTML = percHtml();
   renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics');
 }
-function showPerc(sub){
+// noSave: entering from a hash reload or from Home, where the current instrument/view is not a real place to return to.
+function showPerc(sub, noSave){
   if(sub && ['rudiments','rhythms','mallets'].includes(sub)) PC.sub = sub;
+  if(!S.perc && !noSave && S.ins && S.view!=='home') store.set({lastIns:S.ins.id, lastView:S.view, lastNote:S.note});
   if(!S.perc){ if(typeof leaveView==='function') leaveView(S.view, 'perc'); if(SC.playing) stopScale(); }
   S.perc = true;
   document.querySelector('main > .ihead').hidden = true; document.querySelector('main > .vtabs').hidden = true;

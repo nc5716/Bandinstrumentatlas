@@ -15,7 +15,7 @@ function parseHash(hash, instrumentIds, HASHV){
 }
 // Inverse of parseHash. defaults (optional) maps view -> default sub, which is omitted.
 function buildHash(state, HASHV, defaults){
-  if(state.kind === 'perc') return 'percussion-' + (state.sub || '');
+  if(state.kind === 'perc') return state.sub ? 'percussion-' + state.sub : 'percussion';
   let h = state.inst;
   if(state.view && state.view !== 'note'){
     const tok = Object.keys(HASHV || {}).find(k => HASHV[k] === state.view);

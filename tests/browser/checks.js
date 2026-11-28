@@ -225,4 +225,47 @@
     setView('tools'); await frames(2); r.push(ok(selected('#tools')[0] === 'drone', 'reload restores Tools -> Drone'));
     return r;
   };
+  // Percussion back button. Sets Clarinet / Scales / Bb4 through the app (a hash cannot carry both view and note), opens Percussion from the instrument select.
+  window.checkPerc = async () => {
+    selectInst('clarinet', 70); setView('scale'); await frames(2);
+    const want = INSTRUMENTS.find(i => i.id === 'clarinet').name, note0 = S.note;
+    const r = [ok(S.ins.id === 'clarinet' && S.view === 'scale' && nm(S.note) === 'B\u266D4', 'start state Clarinet / Scales / ' + nm(S.note))];
+    const sel = document.querySelector('#inst-sel'); sel.value = 'percussion'; sel.dispatchEvent(new Event('change')); await frames(2);
+    const back = document.querySelector('#perc-back'), bt = back.textContent.trim();
+    r.push(ok(vis('#perc') && vis('#perc-back'), 'Percussion open with a visible Back button'));
+    r.push(ok(bt === 'Back to ' + want, 'button reads "' + bt + '"'));
+    r.push(ok(back.getBoundingClientRect().height >= 44, 'Back button is at least 44px tall'));
+    r.push(ok(!vis('.vtabs') && !vis('.strip-wrap') && !vis('#pin-note') && !vis('#prev') && !vis('#next'), '.vtabs, strip, note readout and prev/next hidden in Percussion'));
+    r.push(ok(vis('#logo-btn') && vis('#set-btn') && (vis('#q') || vis('#search-btn')) && vis('#inst-sel'), 'logo, instrument chip, search and gear stay visible'));
+    r.push(ok(back.getBoundingClientRect().left < document.querySelector('.inst-pick').getBoundingClientRect().left && back.getBoundingClientRect().left > document.querySelector('#logo-btn').getBoundingClientRect().left, 'Back sits after the logo, before the chip'));
+    const bar = document.querySelector('.pin-bar'); r.push(ok(bar.scrollWidth <= bar.clientWidth + 0.5 && back.getBoundingClientRect().right <= innerWidth, 'pinned bar does not overflow at ' + innerWidth + 'px'));
+    const sv = JSON.parse(localStorage.getItem('bfa'));
+    r.push(ok(sv.lastIns === 'clarinet' && sv.lastView === 'scale' && sv.lastNote === note0, 'saved lastIns/lastView/lastNote'));
+    // Home -> Percussion keeps the earlier return point
+    window.goHome(); [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click(); await frames(2);
+    const sv2 = JSON.parse(localStorage.getItem('bfa'));
+    r.push(ok(sv2.lastIns === 'clarinet' && sv2.lastView === 'scale' && sv2.lastNote === note0, 'Home -> Percussion keeps saved return point'));
+    r.push(ok(sv2.lastView !== 'home', 'lastView is never home'));
+    r.push('NAV:#percussion-rhythms|{"ins":"percussion","seen":true,"lastIns":"clarinet","lastView":"scale","lastNote":' + note0 + '}|checkPerc3');
+    return r;
+  };
+  window.checkPerc3 = async () => {
+    const r = [ok(vis('#perc') && S.perc, 'reload on #percussion-rhythms opens Percussion'), ok(document.querySelector('#perc-back').textContent.trim() === 'Back to ' + INSTRUMENTS.find(i => i.id === 'clarinet').name, 'reloaded button reads Back to Clarinet')];
+    const sv = JSON.parse(localStorage.getItem('bfa'));
+    r.push(ok(sv.lastIns === 'clarinet' && sv.lastView === 'scale', 'reload did not overwrite the return point'));
+    document.querySelector('#perc-back').click(); await frames(3);
+    r.push(ok(!S.perc && vis('#scales') && !vis('#perc'), 'Back shows Scales'));
+    r.push(ok(S.ins.id === 'clarinet' && S.view === 'scale' && nm(S.note) === 'B\u266D4', 'Back lands on ' + S.ins.id + ' / ' + S.view + ' / ' + nm(S.note)));
+    r.push(ok(vis('.strip-wrap') && !document.querySelector('.vtabs').hidden && !vis('#perc-back'), 'tab bar and strip return, Back hides'));
+    r.push('NAV:#percussion-rudiments|{"ins":"percussion","seen":true}|checkPerc4');
+    return r;
+  };
+  window.checkPerc4 = async () => {
+    // the runner's same-page hash change may have saved a return point; clear it to test the fallback
+    const b = JSON.parse(localStorage.getItem('bfa')); delete b.lastIns; delete b.lastView; delete b.lastNote; localStorage.setItem('bfa', JSON.stringify(b)); syncPinned();
+    const r = [ok(document.querySelector('#perc-back').textContent.trim() === 'Back to ' + INSTRUMENTS[0].name, 'no saved return point: falls back to first instrument (button "' + document.querySelector('#perc-back').textContent.trim() + '")')];
+    document.querySelector('#perc-back').click(); await frames(3);
+    r.push(ok(S.ins.id === INSTRUMENTS[0].id && S.view === 'note' && vis('#note'), 'fallback lands on first instrument Note view'));
+    return r;
+  };
 })();

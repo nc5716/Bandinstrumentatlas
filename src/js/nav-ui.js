@@ -24,11 +24,12 @@ function renderHome(){
   $('.home-grid').onclick = e => {
     const b = e.target.closest('.home-card'); if(!b) return;
     store.set({seen:true}); markPush();
-    if(b.dataset.go==='perc'){ homeLeave(); showPerc(); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
+    if(b.dataset.go==='perc'){ showPerc(undefined, homeLeave()); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
   };
 }
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
-function homeLeave(){ if(S.view==='home') S.view = 'note'; }
+// Returns true when it was Home, so the caller can tell showPerc not to save a return point.
+function homeLeave(){ const was = S.view==='home'; if(was) S.view = 'note'; return was; }
 function goHome(){
   if(S.perc) hidePerc();
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
@@ -47,14 +48,27 @@ function focusViewHeading(sel){
 function updatePinnedNote(){ const el = $('#pin-note'); if(el && S.ins) el.textContent = nm(S.note); updateChip(); }
 // Phone only (CSS): a short instrument label drawn over the transparent select, because a native select always ellipsizes.
 function updateChip(){ const el = $('#chip-txt'); if(el && S.ins) el.textContent = S.perc ? 'Perc' : (S.ins.short || S.ins.name); }
+// Percussion Back button: returns to the instrument, view and note the user came from.
+function percTarget(){
+  const b = store.get();
+  return { ins: INSTRUMENTS.find(i => i.id===b.lastIns) || INSTRUMENTS[0], view: b.lastView && b.lastView!=='home' && VIEWS[b.lastView] ? b.lastView : 'note', note: b.lastNote };
+}
+function percBack(){
+  const t = percTarget();
+  markPush(); selectInst(t.ins.id, t.note); setView(t.view);
+  window.scrollTo(0, 0);
+}
 function syncPinned(){
   const off = S.view==='home' || !!S.perc;
+  const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc) $('#perc-back-t').textContent = 'Back to ' + percTarget().ins.name; }
+  document.body.classList.toggle('in-perc', !!S.perc);
   ['.strip-wrap', '#pin-note', '#prev', '#next'].forEach(sel => { $(sel).hidden = off; });
   document.body.classList.toggle('no-note', off); updateChip();
 }
 function openSearch(){ document.body.classList.add('search-open'); $('#search-btn').setAttribute('aria-expanded', 'true'); $('#q').focus(); }
 function closeSearch(){ document.body.classList.remove('search-open'); $('#search-btn').setAttribute('aria-expanded', 'false'); }
 function initPinned(){
+  $('#perc-back').onclick = percBack;
   $('#logo-btn').onclick = () => { goHome(); window.scrollTo(0, 0); };
   $('#search-btn').onclick = () => { if(document.body.classList.contains('search-open')) closeSearch(); else openSearch(); };
   // is-compact: a sentinel near the top of the page leaves the viewport once you scroll; the strip then shrinks

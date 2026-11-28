@@ -20,7 +20,7 @@ function init(){
   selectInst(id || 'clarinet', note);
   setView(S.view);
   if(route==='home'){ goHome(); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
-  if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined);
+  if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined, true);
   document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });
@@ -34,7 +34,7 @@ function init(){
   const hdr = document.querySelector('header.top'), setH = () => document.documentElement.style.setProperty('--hdr', hdr.offsetHeight+'px');
   initPinned();
   setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hdr); else addEventListener('resize', setH);
-  $('#inst-sel').addEventListener('change', e => { markPush(); if(e.target.value==='percussion'){ homeLeave(); showPerc(); } else { selectInst(e.target.value, S.note); if(S.view==='home'){ store.set({seen:true}); setView('note'); } } });
+  $('#inst-sel').addEventListener('change', e => { markPush(); if(e.target.value==='percussion'){ showPerc(undefined, homeLeave()); } else { selectInst(e.target.value, S.note); if(S.view==='home'){ store.set({seen:true}); setView('note'); } } });
   $('#inst-var').addEventListener('click', e => { const b = e.target.closest('.var-b'); if(b && b.dataset.id!==S.ins.id){ markPush(); selectInst(b.dataset.id, S.note); } });
   window.addEventListener('popstate', restoreFromHash);
   $('#strip').addEventListener('click', e => { const b = e.target.closest('.nk'); if(b && !b.disabled) selectNote(+b.dataset.n); });
