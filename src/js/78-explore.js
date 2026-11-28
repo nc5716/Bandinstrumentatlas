@@ -137,11 +137,14 @@ function xpResultBrass(ins){
   }
   return h + `</div>`;
 }
+// An svg with role=img has presentational children, so keys inside it may not be focusable (axe nested-interactive). Interactive diagrams are a labelled group instead.
+function xpMakeInteractive(box){ box.querySelectorAll('svg[role="img"]').forEach(svg => svg.setAttribute('role', 'group')); }
 function renderExplore(){
   const ins = S.ins;
   if(XP.ins !== ins){ XP.ins = ins; xpReset(); }
   $('#xp-dg').innerHTML = xpDiagram(ins) + xpControls(ins);
   $('#xp-dg').classList.toggle('horiz', !ins.brass && !!LAYOUTS[ins.layout].flute);
+  xpMakeInteractive($('#xp-dg'));
   $('#xp-dg').querySelectorAll('svg [data-k]').forEach(g => { g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-pressed', g.classList.contains('on')); g.setAttribute('aria-label', g.querySelector('title')?.textContent || g.dataset.k); });
   $('#xp-res').innerHTML = ins.brass ? xpResultBrass(ins) : xpResultWW(ins);
   // starting-point menu

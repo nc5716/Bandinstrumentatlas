@@ -104,7 +104,7 @@
     <section id="tools" hidden>
       <h2 class="view-title">Tools</h2>
       <div id="tl-tabs" class="subtabs-host"></div>
-      <div class="tl-grid">
+      <div class="tl-grid" id="tl-panel">
         <div class="panel" id="tn-panel" data-tp="tuner">
           <div class="panel-h"><h3>Tuner</h3><span class="ct" id="tn-ins"></span></div>
           <div class="tn-read idle" id="tn-read">
@@ -157,7 +157,7 @@
       <div id="ov-grid" class="ov-grid"></div>
     </section>
     <section id="note" aria-live="polite">
-      <aside class="nsum">
+      <aside class="nsum" role="region" aria-label="Note summary">
         <div id="n-staff"></div>
         <div>
           <p class="nname" id="n-name"></p>

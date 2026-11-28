@@ -139,14 +139,15 @@ function rudimentsHtml(){
 function percHtml(){
   let h = `<div class="ihead"><h2 class="pc-title">Percussion</h2><p class="ih-meta">Snare rudiments · rhythm reading · mallet &amp; timpani ranges</p></div>
     <div id="pc-tabs" class="subtabs-host"></div>`;
+  h += `<div id="pc-panel">`;
   if(PC.sub==='rudiments') h += rudimentsHtml();
   else if(PC.sub==='rhythms') h += rhythmsHtml(true);
   else h += `<div class="ln-stack">${renderPerc()}</div>`;
-  return h;
+  return h + `</div>`;
 }
 function renderPercPage(){
   $('#perc').innerHTML = percHtml();
-  renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics');
+  renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics', 'pc-panel');
 }
 // noSave: entering from a hash reload or from Home, where the current instrument/view is not a real place to return to.
 function showPerc(sub, noSave){

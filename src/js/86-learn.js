@@ -117,9 +117,9 @@ function renderLearn(){
   const ins = S.ins, box = $('#learn');
   LN.sub = subFor('learn', LN.sub, ['inst','rhythm']);
   let h = `${viewTitle('Learn')}<div id="ln-tabs" class="subtabs-host"></div>`;
-  h += LN.sub==='inst' ? `<div class="ln-stack">${renderLearnInst()}</div>` : rhythmsHtml(false);
+  h += `<div id="ln-panel">` + (LN.sub==='inst' ? `<div class="ln-stack">${renderLearnInst()}</div>` : rhythmsHtml(false)) + `</div>`;
   box.innerHTML = h;
-  renderSubtabs($('#ln-tabs'), [{id:'inst', label:shortName(ins)}, {id:'rhythm', label:'Rhythms'}], LN.sub, id => { rhStop(); LN.sub = id; saveSub('learn', id); renderLearn(); }, 'Learn topics');
+  renderSubtabs($('#ln-tabs'), [{id:'inst', label:shortName(ins)}, {id:'rhythm', label:'Rhythms'}], LN.sub, id => { rhStop(); LN.sub = id; saveSub('learn', id); renderLearn(); }, 'Learn topics', 'ln-panel');
   setHash(ins.id+'-learn'); store.set({ins:ins.id});
 }
 function initLearn(){

@@ -149,7 +149,7 @@ function toolsPick(id){
 function renderTools(){
   const ins = S.ins;
   TL.tab = subFor('tools', TL.tab, TOOL_TABS.map(t => t[0]));
-  renderSubtabs($('#tl-tabs'), TOOL_TABS.map(([id,label]) => ({id, label})), TL.tab, toolsPick, 'Tools');
+  renderSubtabs($('#tl-tabs'), TOOL_TABS.map(([id,label]) => ({id, label})), TL.tab, toolsPick, 'Tools', 'tl-panel');
   document.querySelectorAll('#tools .tl-grid > .panel').forEach(p => { p.hidden = p.dataset.tp !== TL.tab; });
   $('#tl-trans-key').innerHTML = MAJOR_KEYS.slice().sort((p,q)=>fifthsOf(...p)-fifthsOf(...q)).map(k=>`<option value="${k[0]},${k[1]}" ${k[0]===TL.transKey[0]&&k[1]===TL.transKey[1]?'selected':''}>${tonicName(k[0],k[1])} major</option>`).join('');
   $('#tl-trans-note').innerHTML = PCN.map((n,i)=>`<option value="${i}" ${i===TL.transNote?'selected':''}>${n}</option>`).join('');

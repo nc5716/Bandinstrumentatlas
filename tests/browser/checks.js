@@ -155,11 +155,16 @@
     r.push(ok(vis('#drill') && selected('#scales')[0] === 'drill', 'Scales: Audition drill tab opens the drill'));
     r.push(ok(document.activeElement && document.activeElement.dataset.id === 'drill', 'focus stays on the picked tab after re-render'));
     r.push(ok((JSON.parse(localStorage.getItem('bfa')).sub || {}).scale === 'drill', 'drill saved in bfa.sub.scale'));
-    // arrow keys
-    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await frames(2);
-    r.push(ok(selected('#scales')[0] === 'list' && document.activeElement.dataset.id === 'list' && vis('#sc-checklist'), 'ArrowRight moves to checklist and keeps focus'));
-    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true })); await frames(2);
-    r.push(ok(selected('#scales')[0] === 'practice', 'Home goes to the first tab'));
+    // arrow keys move focus only (manual activation); Enter/Space (a click on the button) activates
+    const key = k => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    key('ArrowRight'); await frames(2);
+    r.push(ok(selected('#scales')[0] === 'drill' && document.activeElement.dataset.id === 'list' && vis('#drill') && !vis('#sc-checklist'), 'ArrowRight moves focus to checklist without activating it'));
+    document.activeElement.click(); await frames(2);
+    r.push(ok(selected('#scales')[0] === 'list' && document.activeElement.dataset.id === 'list' && vis('#sc-checklist'), 'Enter/Space on the focused tab activates it and keeps focus'));
+    key('Home'); await frames(1);
+    r.push(ok(selected('#scales')[0] === 'list' && document.activeElement.dataset.id === 'practice', 'Home moves focus to the first tab only'));
+    document.activeElement.click(); await frames(2);
+    r.push(ok(selected('#scales')[0] === 'practice', 'activating Practice with Enter/Space'));
     tabs('#scales').find(b => b.dataset.id === 'drill').click(); await frames(2);
     // Non-VA instrument: one tab, Practice panel shown
     selectInst('altoflute'); await frames(2);
@@ -173,6 +178,10 @@
     r.push(ok(document.querySelectorAll('.qz-m').length === 0, 'old .qz-m buttons are gone'));
     tabs('#quiz').find(b => b.dataset.id === 'cards').click(); await frames(2);
     r.push(ok(selected('#quiz')[0] === 'cards' && vis('#qz-card'), 'Quiz: Flashcards tab shows the card'));
+    { const pn = document.querySelector('#qz-panel'), act = tabs('#quiz').find(b => b.getAttribute('aria-selected') === 'true');
+      r.push(ok(pn && pn.getAttribute('role') === 'tabpanel' && pn.getAttribute('aria-labelledby') === act.id && act.getAttribute('aria-controls') === 'qz-panel', 'Quiz tab panel is wired to the active tab (aria-controls / aria-labelledby)'));
+      const q0 = QZ.q.m; act.focus(); act.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await frames(1);
+      r.push(ok(QZ.q.m === q0 && QZ.mode === 'cards' && document.activeElement.dataset.id === 'choose', 'arrowing across Quiz tabs keeps the question and the mode')); }
     selectInst('trumpet'); await frames(2);
     r.push(ok(labelsOf('#quiz')[1] === 'Pick the fingering', 'Quiz middle label on a brass instrument: ' + labelsOf('#quiz')[1]));
     selectInst('flute'); await frames(1);
@@ -190,9 +199,13 @@
       tabs('#tools').find(b => b.dataset.id === id).click(); await frames(1);
       r.push(ok(JSON.stringify(panelsShown()) === JSON.stringify([want]), 'Tools -> ' + id + ' shows only that panel (' + panelsShown() + ')'));
     }
+    { const pn = document.querySelector('#tl-panel'), act = tabs('#tools').find(b => b.getAttribute('aria-selected') === 'true');
+      r.push(ok(pn.getAttribute('role') === 'tabpanel' && pn.getAttribute('aria-labelledby') === act.id, 'Tools tab panel is wired to the active tab')); }
     tabs('#tools').find(b => b.dataset.id === 'drone').click(); await frames(1);
     try { document.getElementById('dr-go').click(); } catch (e) {}
     const started = !!TL.drone;
+    { const act = tabs('#tools').find(b => b.getAttribute('aria-selected') === 'true'); act.focus(); act.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await frames(1);
+      r.push(ok((!started || !!TL.drone) && TL.tab === 'drone', 'arrowing across Tools tabs does not stop the drone')); }
     tabs('#tools').find(b => b.dataset.id === 'metro').click(); await frames(1);
     r.push(ok(!started || !TL.drone, 'leaving Drone stops the drone' + (started ? '' : ' (audio did not start in this browser; not exercised)')));
     try { document.getElementById('mt-go').click(); } catch (e) {}
@@ -225,6 +238,14 @@
     setView('tools'); await frames(2); r.push(ok(selected('#tools')[0] === 'drone', 'reload restores Tools -> Drone'));
     return r;
   };
+  // Stand-ins for the axe findings (axe itself runs later on the Firebase preview): no focusable control inside role=img/button, labelled complementary region
+  window.checkA11y = async () => {
+    const r = [], bad = () => [...document.querySelectorAll('[role=img],svg[role=img],[role=button],button,[role=tab]')].filter(e => e.querySelector('[tabindex]:not([tabindex="-1"]),button,a[href],input,select,textarea')).length;
+    for (const v of ['explore', 'quiz']) for (const ins of ['clarinet', 'trumpet', 'trombone']) { selectInst(ins); if (v === 'quiz') { QZ.mode = 'build'; QZ.q = null; } setView(v); await frames(1); r.push(ok(bad() === 0, v + ' / ' + ins + ': no interactive element nested in role=img/button/tab')); }
+    QZ.mode = 'cards'; QZ.q = null; selectInst('clarinet'); setView('quiz'); await frames(1); r.push(ok(bad() === 0, 'quiz flashcards: no nested interactive element'));
+    setView('note'); const a = document.querySelector('#note aside'); r.push(ok(a.getAttribute('role') === 'region' && !!a.getAttribute('aria-label'), 'Note aside is a labelled region'));
+    return r;
+  };
   // Percussion back button. Sets Clarinet / Scales / Bb4 through the app (a hash cannot carry both view and note), opens Percussion from the instrument select.
   window.checkPerc = async () => {
     selectInst('clarinet', 70); setView('scale'); await frames(2);
@@ -247,7 +268,7 @@
     r.push(ok(back.getAttribute('aria-label') === 'Back to ' + longest, 'aria-label keeps the full display name'));
     localStorage.setItem('bfa', sv0); syncPinned();
     r.push(ok(back.getAttribute('aria-label') === 'Back to ' + want && back.title === 'Back to ' + want, 'Back has full aria-label and title'));
-    r.push(ok(vis('#inst-sel') || innerWidth < 720, 'instrument select stays available') );
+    { const is = document.querySelector('#inst-sel'), cs = getComputedStyle(is), rc = is.getBoundingClientRect(); r.push(ok(!is.hidden && cs.display !== 'none' && cs.visibility !== 'hidden' && rc.width > 0 && rc.height > 0 && rc.right <= innerWidth && !is.disabled, 'instrument select is rendered, enabled and on screen in Percussion (' + Math.round(rc.width) + 'x' + Math.round(rc.height) + ')')); }
     const sv = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv.lastIns === 'clarinet' && sv.lastView === 'scale' && sv.lastNote === note0, 'saved lastIns/lastView/lastNote'));
     // Home -> Percussion keeps the earlier return point
@@ -262,7 +283,7 @@
     window.goHome(); goResult({kind:'rud', i:0}); await frames(2);
     const sv4 = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(S.perc && sv4.lastIns === 'clarinet' && sv4.lastView === 'scale' && sv4.lastNote === note0, 'Home -> search rudiment keeps saved return point'));
-    r.push(ok(vis('#inst-sel') || document.querySelector('#inst-sel').getBoundingClientRect().width >= 44, 'phone picker select still 44px wide'));
+    { const rc = document.querySelector('#inst-sel').getBoundingClientRect(), pk = document.querySelector('.inst-pick').getBoundingClientRect(); r.push(ok(rc.width >= 44 && (innerWidth >= 720 || rc.height >= 44) && pk.width >= 44, 'instrument chip/select hit area at least 44px (select ' + Math.round(rc.width) + 'x' + Math.round(rc.height) + ', chip ' + Math.round(pk.width) + 'px wide)')); }
     r.push('NAV:#percussion-rhythms|{"ins":"percussion","seen":true,"lastIns":"clarinet","lastView":"scale","lastNote":' + note0 + '}|checkPerc3');
     return r;
   };

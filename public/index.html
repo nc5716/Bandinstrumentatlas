@@ -931,7 +931,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
     <section id="tools" hidden>
       <h2 class="view-title">Tools</h2>
       <div id="tl-tabs" class="subtabs-host"></div>
-      <div class="tl-grid">
+      <div class="tl-grid" id="tl-panel">
         <div class="panel" id="tn-panel" data-tp="tuner">
           <div class="panel-h"><h3>Tuner</h3><span class="ct" id="tn-ins"></span></div>
           <div class="tn-read idle" id="tn-read">
@@ -984,7 +984,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
       <div id="ov-grid" class="ov-grid"></div>
     </section>
     <section id="note" aria-live="polite">
-      <aside class="nsum">
+      <aside class="nsum" role="region" aria-label="Note summary">
         <div id="n-staff"></div>
         <div>
           <p class="nname" id="n-name"></p>
@@ -3379,11 +3379,14 @@ function xpResultBrass(ins){
   }
   return h + `</div>`;
 }
+// An svg with role=img has presentational children, so keys inside it may not be focusable (axe nested-interactive). Interactive diagrams are a labelled group instead.
+function xpMakeInteractive(box){ box.querySelectorAll('svg[role="img"]').forEach(svg => svg.setAttribute('role', 'group')); }
 function renderExplore(){
   const ins = S.ins;
   if(XP.ins !== ins){ XP.ins = ins; xpReset(); }
   $('#xp-dg').innerHTML = xpDiagram(ins) + xpControls(ins);
   $('#xp-dg').classList.toggle('horiz', !ins.brass && !!LAYOUTS[ins.layout].flute);
+  xpMakeInteractive($('#xp-dg'));
   $('#xp-dg').querySelectorAll('svg [data-k]').forEach(g => { g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-pressed', g.classList.contains('on')); g.setAttribute('aria-label', g.querySelector('title')?.textContent || g.dataset.k); });
   $('#xp-res').innerHTML = ins.brass ? xpResultBrass(ins) : xpResultWW(ins);
   // starting-point menu
@@ -3585,7 +3588,7 @@ function toolsPick(id){
 function renderTools(){
   const ins = S.ins;
   TL.tab = subFor('tools', TL.tab, TOOL_TABS.map(t => t[0]));
-  renderSubtabs($('#tl-tabs'), TOOL_TABS.map(([id,label]) => ({id, label})), TL.tab, toolsPick, 'Tools');
+  renderSubtabs($('#tl-tabs'), TOOL_TABS.map(([id,label]) => ({id, label})), TL.tab, toolsPick, 'Tools', 'tl-panel');
   document.querySelectorAll('#tools .tl-grid > .panel').forEach(p => { p.hidden = p.dataset.tp !== TL.tab; });
   $('#tl-trans-key').innerHTML = MAJOR_KEYS.slice().sort((p,q)=>fifthsOf(...p)-fifthsOf(...q)).map(k=>`<option value="${k[0]},${k[1]}" ${k[0]===TL.transKey[0]&&k[1]===TL.transKey[1]?'selected':''}>${tonicName(k[0],k[1])} major</option>`).join('');
   $('#tl-trans-note').innerHTML = PCN.map((n,i)=>`<option value="${i}" ${i===TL.transNote?'selected':''}>${n}</option>`).join('');
@@ -3727,14 +3730,14 @@ function renderQuiz(){
   if(!QZ.q) qzNext();
   const box = $('#quiz');
   const keys = sortKeys(MAJOR_KEYS).map(k=>`<option value="${k[0]},${k[1]}">${tonicName(k[0],k[1])} major (written)</option>`).join('');
-    let h = `${viewTitle('Quiz')}<div id="qz-tabs" class="subtabs-host"></div><div class="sc-controls qz-controls">
+    let h = `${viewTitle('Quiz')}<div id="qz-tabs" class="subtabs-host"></div><div id="qz-panel"><div class="sc-controls qz-controls">
     <label class="fld"><span>Notes</span><select id="qz-range"><option value="va">${VA[ins.id]?'All-Virginia range':'Full range'}</option><option value="low">Lower 1½ octaves</option><option value="full">Full range</option></select></label>
     <label class="fld"><span>Only notes in</span><select id="qz-key"><option value="all">Any key (all notes)</option>${keys}</select></label>
     <label class="chk"><input type="checkbox" id="qz-name" ${QZ.showName?'checked':''}> Show note names</label>
   </div>`;
   h += qzScore();
   const q = QZ.q;
-  if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p>`; qzMountTabs(); qzSync(); return; }
+  if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p></div>`; qzMountTabs(); qzSync(); return; }
   if(QZ.mode==='build'){
     h += `<div class="qz-wrap"><div class="xp-dg" id="qz-dg">${xpDiagram(ins, QZ.X)}${xpControls(ins, QZ.X, 'qz')}</div>
       <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves for this note, then check.') : 'Press the keys for this note on the diagram, then check.'}</p>
@@ -3760,18 +3763,19 @@ function renderQuiz(){
     </div>
     <div class="row qz-cardbtns" id="qz-cardbtns">${qzCardBtns()}</div>`;
   }
-  box.innerHTML = h;
+  box.innerHTML = h + `</div>`;
   qzMountTabs();
   qzSync();
 }
 // The mode labels differ by family: brass picks a fingering, woodwinds name a note
 function qzMountTabs(){
   const chooseLabel = S.ins.brass ? 'Pick the fingering' : 'Name the note';
-  renderSubtabs($('#qz-tabs'), [{id:'build', label:'Build the fingering'}, {id:'choose', label:chooseLabel}, {id:'cards', label:'Flashcards'}], QZ.mode, id => { QZ.mode = id; saveSub('quiz', id); QZ.q = null; renderQuiz(); }, 'Quiz mode');
+  renderSubtabs($('#qz-tabs'), [{id:'build', label:'Build the fingering'}, {id:'choose', label:chooseLabel}, {id:'cards', label:'Flashcards'}], QZ.mode, id => { QZ.mode = id; saveSub('quiz', id); QZ.q = null; renderQuiz(); }, 'Quiz mode', 'qz-panel');
 }
 function qzSync(){
   const ins = S.ins;
   $('#qz-range').value = QZ.range; $('#qz-key').value = QZ.key;
+  xpMakeInteractive($('#qz-dg') || document.createElement('div'));
   document.querySelectorAll('#qz-dg svg [data-k]').forEach(g => { g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-pressed', g.classList.contains('on')); });
   setHash(ins.id+'-quiz'); store.set({ins:ins.id});
 }
@@ -4123,9 +4127,9 @@ function renderLearn(){
   const ins = S.ins, box = $('#learn');
   LN.sub = subFor('learn', LN.sub, ['inst','rhythm']);
   let h = `${viewTitle('Learn')}<div id="ln-tabs" class="subtabs-host"></div>`;
-  h += LN.sub==='inst' ? `<div class="ln-stack">${renderLearnInst()}</div>` : rhythmsHtml(false);
+  h += `<div id="ln-panel">` + (LN.sub==='inst' ? `<div class="ln-stack">${renderLearnInst()}</div>` : rhythmsHtml(false)) + `</div>`;
   box.innerHTML = h;
-  renderSubtabs($('#ln-tabs'), [{id:'inst', label:shortName(ins)}, {id:'rhythm', label:'Rhythms'}], LN.sub, id => { rhStop(); LN.sub = id; saveSub('learn', id); renderLearn(); }, 'Learn topics');
+  renderSubtabs($('#ln-tabs'), [{id:'inst', label:shortName(ins)}, {id:'rhythm', label:'Rhythms'}], LN.sub, id => { rhStop(); LN.sub = id; saveSub('learn', id); renderLearn(); }, 'Learn topics', 'ln-panel');
   setHash(ins.id+'-learn'); store.set({ins:ins.id});
 }
 function initLearn(){
@@ -4281,14 +4285,15 @@ function rudimentsHtml(){
 function percHtml(){
   let h = `<div class="ihead"><h2 class="pc-title">Percussion</h2><p class="ih-meta">Snare rudiments · rhythm reading · mallet &amp; timpani ranges</p></div>
     <div id="pc-tabs" class="subtabs-host"></div>`;
+  h += `<div id="pc-panel">`;
   if(PC.sub==='rudiments') h += rudimentsHtml();
   else if(PC.sub==='rhythms') h += rhythmsHtml(true);
   else h += `<div class="ln-stack">${renderPerc()}</div>`;
-  return h;
+  return h + `</div>`;
 }
 function renderPercPage(){
   $('#perc').innerHTML = percHtml();
-  renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics');
+  renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics', 'pc-panel');
 }
 // noSave: entering from a hash reload or from Home, where the current instrument/view is not a real place to return to.
 function showPerc(sub, noSave){
@@ -5025,27 +5030,34 @@ var SUBTAB_REFOCUS = null; // id of the tab to refocus after the owning view re-
 function savedSub(view){ const s = store.get().sub; return s && typeof s === 'object' ? s[view] : undefined; }
 function saveSub(view, id){ const s = store.get().sub; store.set({sub: Object.assign({}, s && typeof s === 'object' ? s : {}, {[view]: id})}); }
 function viewTitle(text){ return `<h2 class="view-title">${esc(text)}</h2>`; }
-// items: {id, label, hidden?}[]. Hidden items are not drawn. onPick(id) runs on click and on arrow/Home/End keys.
-function renderSubtabs(container, items, activeId, onPick, label){
+// items: {id, label, hidden?}[]. Hidden items are not drawn. onPick(id) runs on click, Enter and Space.
+// Arrow/Home/End only move focus between tabs (manual activation), so arrowing never resets a quiz question or stops audio.
+// panelId (optional): the element holding the active tab's content; it gets role=tabpanel and is labelled by the active tab.
+function renderSubtabs(container, items, activeId, onPick, label, panelId){
   const shown = items.filter(i => !i.hidden);
   if(!shown.length){ container.innerHTML = ''; return; }
   const cur = shown.some(i => i.id === activeId) ? activeId : shown[0].id;
   const long = shown.some(i => i.label.length > 14);
+  const tabId = id => `${container.id}-tab-${id}`;
   container.innerHTML = `<div class="subtabs${long ? ' subtabs-long' : ''}" role="tablist"${label ? ` aria-label="${esc(label)}"` : ''}>${shown.map(i =>
-    `<button type="button" class="subtab${i.id === cur ? ' is-on' : ''}" role="tab" data-id="${esc(i.id)}" aria-selected="${i.id === cur}" tabindex="${i.id === cur ? 0 : -1}">${esc(i.label)}</button>`).join('')}</div>`;
+    `<button type="button" class="subtab${i.id === cur ? ' is-on' : ''}" role="tab" id="${esc(tabId(i.id))}" data-id="${esc(i.id)}" aria-selected="${i.id === cur}"${panelId && i.id === cur ? ` aria-controls="${esc(panelId)}"` : ''} tabindex="${i.id === cur ? 0 : -1}">${esc(i.label)}</button>`).join('')}</div>`;
   const list = container.firstElementChild;
+  const panel = panelId && document.getElementById(panelId);
+  if(panel){ panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tabId(cur)); }
   const pick = id => {
     SUBTAB_REFOCUS = id; onPick(id);
     if(SUBTAB_REFOCUS === id){ SUBTAB_REFOCUS = null; const b = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if(b) b.focus(); } // view did not re-render
   };
+  const rove = id => list.querySelectorAll('.subtab').forEach(b => { const on = b.dataset.id === id; b.tabIndex = on ? 0 : -1; if(on) b.focus(); });
   list.onclick = e => { const b = e.target.closest('.subtab'); if(b && b.dataset.id !== cur) pick(b.dataset.id); };
   list.onkeydown = e => {
-    const ids = shown.map(i => i.id), at = ids.indexOf(cur);
+    const ids = shown.map(i => i.id), f = document.activeElement && document.activeElement.dataset ? ids.indexOf(document.activeElement.dataset.id) : -1, at = f < 0 ? ids.indexOf(cur) : f;
     const to = e.key === 'ArrowRight' ? (at + 1) % ids.length : e.key === 'ArrowLeft' ? (at - 1 + ids.length) % ids.length : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
     if(to < 0) return;
     e.preventDefault(); e.stopPropagation(); // the page-wide arrow keys step notes; inside a tablist they move between tabs
-    if(ids[to] !== cur) pick(ids[to]);
+    rove(ids[to]); // focus only: Enter or Space (a button click) activates
   };
+  list.onfocusout = e => { if(!list.contains(e.relatedTarget)) list.querySelectorAll('.subtab').forEach(b => { b.tabIndex = b.dataset.id === cur ? 0 : -1; }); };
   if(SUBTAB_REFOCUS){ const b = list.querySelector(`[data-id="${CSS.escape(SUBTAB_REFOCUS)}"]`); if(b){ b.focus(); SUBTAB_REFOCUS = null; } }
 }
 </script>
