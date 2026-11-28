@@ -15,7 +15,7 @@ function collect(dir, ext, first = []) {
   const lead = first.filter(f => all.includes(f));
   const rest = all.filter(f => !lead.includes(f));
   return [...lead, ...rest]
-    .map(f => readFileSync(join(src, dir, f), 'utf8'))
+    .map(f => readFileSync(join(src, dir, f), 'utf8').replace(/\n?$/, '\n'))
     .filter(text => !text.startsWith('// @skip-in-browser'))
     .join('');
 }
