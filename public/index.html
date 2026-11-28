@@ -823,12 +823,13 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .view-title{margin:0 0 10px; font:700 28px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; color:var(--ink)}
 .subtabs-host{margin:0 0 14px}
 .subtabs{display:flex; gap:2px; padding:3px; background:var(--surface-2); border-radius:10px}
-.subtab{flex:1 1 0; min-width:0; min-height:44px; padding:8px; border:0; border-radius:8px; background:none; color:var(--muted); font:600 13px/1.2 var(--f-body); text-align:center; cursor:pointer}
+.subtab{flex:1 1 0; min-width:0; min-height:44px; padding:8px 2px; border:0; border-radius:8px; background:none; color:var(--muted); font:600 13px/1.2 var(--f-body); text-align:center; cursor:pointer}
 .subtab:hover{color:var(--ink)}
 .subtab.is-on{background:var(--surface); color:var(--ink); font-weight:700}
 .subtabs-long .subtab{font-size:12px}
 .tl-grid > .panel:not(.wide){max-width:640px}
 @media (min-width:720px){ .subtab{min-height:36px} .subtabs{display:inline-flex; min-width:min(100%,420px)} .subtab{padding:8px 16px} }
+@media (max-width:359px){ .subtab, .subtabs-long .subtab{font-size:12px; padding-inline:0} }
 </style>
 </head>
 <body>
