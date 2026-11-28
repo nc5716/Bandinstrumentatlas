@@ -28,6 +28,62 @@
     r.push(ok(vis('#perc') && !vis('#home'), 'Percussion card shows #perc'));
     return r;
   };
+  // Pinned bar. Runs from a saved flute session so the Note tab is open.
+  const frames = async n => { for (let i = 0; i < n; i++) await new Promise(r => requestAnimationFrame(r)); await new Promise(r => setTimeout(r, 80)); };
+  window.checkPinned = () => ['NAV:#flute-note|{"ins":"flute"}|checkPinned2'];
+  window.checkPinned2 = async () => {
+    const bar = () => document.querySelector('.pin-bar').getBoundingClientRect();
+    const r = [ok(vis('#note') && vis('.strip-wrap'), 'Note tab shows the strip'), ok(!document.body.classList.contains('is-compact'), 'not compact at top')];
+    const fullH = document.querySelector('#strip').getBoundingClientRect().height;
+    window.scrollTo(0, 1500); await frames(3);
+    r.push(ok(bar().top === 0, '.pin-bar top is 0 after scrolling 1500px (got ' + bar().top + ')'));
+    r.push(ok(document.getElementById('pin-note').textContent === nm(S.note) && nm(S.note) !== '', 'readout equals note name: ' + document.getElementById('pin-note').textContent));
+    r.push(ok(document.body.classList.contains('is-compact'), 'body.is-compact set after scroll'));
+    const cH = document.querySelector('#strip').getBoundingClientRect().height;
+    r.push(ok(Math.round(cH) === 26 && cH < fullH, 'compact strip is 26px (full ' + fullH + ', compact ' + cH + ')'));
+    const sb = document.querySelector('#strip .nk:not(:disabled):not(.is-on)'); const before = S.note; sb.click(); await frames(2);
+    r.push(ok(S.note === +sb.dataset.n && S.note !== before, 'compact strip key click changes note'));
+    r.push(ok(document.getElementById('pin-note').textContent === nm(S.note), 'readout follows the key click'));
+    window.scrollTo(0, 0); await frames(3);
+    r.push(ok(!document.body.classList.contains('is-compact'), 'expands again at top'));
+    // keys shown on every instrument view, hidden on Home
+    setView('scale'); await frames(1);
+    r.push(ok(vis('#scales') && vis('.strip-wrap') && vis('#pin-note'), 'strip and readout stay on Scales'));
+    const k = document.querySelector('#strip .nk:not(:disabled):not(.is-on)'); const b2 = S.note; k.click(); await frames(2);
+    r.push(ok(S.note !== b2 && vis('#note') && document.getElementById('pin-note').textContent === nm(S.note), 'strip key on Scales changes readout and switches to Note'));
+    const names = ['#logo-btn', '#inst-sel', '#prev', '#next', '#q', '#set-btn', '#strip .nk:not(:disabled)'];
+    const wide = innerWidth >= 720, order = [...document.querySelectorAll('#logo-btn,#inst-sel,#prev,#next,#search-btn,#q,#set-btn,#strip .nk:not(:disabled)')].filter(e => e.offsetParent !== null);
+    const ids = order.map(e => e.id || 'key');
+    const want = wide ? ['logo-btn', 'inst-sel', 'prev', 'next', 'q', 'set-btn', 'key'] : ['logo-btn', 'inst-sel', 'prev', 'next', 'search-btn', 'set-btn', 'key'];
+    const seen = []; ids.forEach(i => { if (seen[seen.length - 1] !== i) seen.push(i); });
+    r.push(ok(JSON.stringify(seen) === JSON.stringify(want), 'DOM tab order ' + seen.join(' > ')));
+    if (!wide) {
+      const tgt = ['#logo-btn', '#inst-sel', '#prev', '#next', '#search-btn', '#set-btn'].map(s => document.querySelector(s).getBoundingClientRect());
+      r.push(ok(tgt.every(t => t.width >= 44 && t.height >= 44), 'phone bar touch targets are 44px: ' + tgt.map(t => Math.round(t.width) + 'x' + Math.round(t.height)).join(' ')));
+      document.getElementById('search-btn').click();
+      r.push(ok(vis('#q'), 'phone search button reveals the search field'));
+      document.getElementById('search-btn').click();
+    }
+    // Home: logo goes Home; readout, prev/next, strip hidden
+    document.getElementById('logo-btn').click(); await frames(1);
+    r.push(ok(vis('#home') && !vis('.strip-wrap') && !vis('#pin-note') && !vis('#prev') && !vis('#next'), 'logo opens Home; strip, readout and prev/next hidden'));
+    r.push(ok(document.querySelectorAll('.home-bar').length === 0, 'temporary home logo bar removed'));
+    const card = document.querySelector('.home-card');
+    r.push(ok(/^Note, How to play/.test(card.getAttribute('aria-label')), 'home card accessible name is "Note, How to play..."'));
+    card.click(); await frames(1);
+    r.push(ok(vis('.strip-wrap') && vis('#note'), 'strip returns when a Home card opens Note'));
+    r.push(ok(document.activeElement && document.activeElement.closest('#note, main') && !document.activeElement.classList.contains('home-card'), 'focus moved off the Home card to ' + (document.activeElement && (document.activeElement.id || document.activeElement.tagName))));
+    // search result while on Home
+    goHome(); await frames(1);
+    const q = document.getElementById('q'); q.value = 'clarinet'; q.dispatchEvent(new Event('input')); await frames(1);
+    const res = document.querySelector('#results .res'); res && res.click(); await frames(2);
+    r.push(ok(!vis('#home') && vis('#note') && S.ins.id.startsWith('clarinet'), 'search result on Home leaves Home to that instrument Note (ins ' + S.ins.id + ')'));
+    goHome(); await frames(1);
+    q.value = 'rudiment'; q.dispatchEvent(new Event('input')); await frames(1);
+    const pr = document.querySelector('#results .res'); pr && pr.click(); await frames(2);
+    r.push(ok(vis('#perc') && !vis('#home') && !vis('.strip-wrap'), 'Percussion result on Home opens Percussion without strip'));
+    return r;
+  };
   window.checkLinks = () => ['NAV:#clarinet-scales||checkLinks2'];
   window.checkLinks2 = () => [ok(vis('#scales'), '#clarinet-scales opens Scales'), 'NAV:#percussion-rhythms||checkLinks3'];
   window.checkLinks3 = () => [ok(vis('#perc'), '#percussion-rhythms opens Percussion')];

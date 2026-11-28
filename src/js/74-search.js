@@ -66,12 +66,15 @@ function renderResults(list, tips){
 }
 function goResult(e){
   markPush();
-  $('#results').hidden = true;
+  $('#results').hidden = true; closeSearch();
+  const wasHome = S.view==='home';
+  if(wasHome){ store.set({seen:true}); if(e.kind==='perc'||e.kind==='rud') homeLeave(); else S.view = 'note'; }
   if(e.kind==='perc'){ showPerc(e.sub); return; }
   if(e.kind==='rud'){ PC.filter = 'all'; showPerc('rudiments'); const c = $('#rud-'+e.i); if(c){ c.classList.add('flash'); c.scrollIntoView({block:'center'}); setTimeout(()=>c.classList.remove('flash'), 1600); } return; }
-  if(e.kind==='inst') selectInst(e.ins.id);
+  if(e.kind==='inst'){ selectInst(e.ins.id); if(wasHome) setView('note'); }
   else {
     if(S.ins!==e.ins) selectInst(e.ins.id, e.m); else selectNote(e.m);
+    if(wasHome) setView('note');
     const target = e.kind==='trill' ? $('#trills-wrap') : $('#note');
     target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'start'});
   }

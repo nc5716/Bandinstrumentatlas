@@ -1,7 +1,6 @@
 /* ===== Navigation: Home overview ===== */
 .vt-home{display:none}
 #home{display:block}
-.home-bar{display:none}
 .home-body{display:flex; flex-direction:column; gap:12px; padding:16px 0}
 .home-welcome{background:var(--ink); color:var(--bg); border-radius:16px; padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:10px}
 .home-welcome h2{margin:0; font:700 22px var(--f-body); color:var(--bg)}
@@ -16,6 +15,60 @@
 @media (min-width:720px){ .vt-home{display:inline-block} }
 @media (max-width:719px){
   .home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .home-bar{display:block; padding:10px 0; border-bottom:1px solid var(--line); background:var(--surface)}
-  .home-logo{margin:0; font:700 26px var(--f-display); letter-spacing:.02em; color:var(--ink)}
 }
+
+/* ===== Navigation: pinned bar ===== */
+body{overflow-anchor:none}
+#pin-sentinel{position:absolute; top:48px; left:0; width:1px; height:1px; pointer-events:none}
+.pin-bar .top-in{display:flex; flex-wrap:nowrap; align-items:center; gap:10px; padding-block:10px}
+.pin-bar .brand{margin:0; flex:none; font:800 30px/1 var(--f-display); letter-spacing:.02em; text-transform:uppercase}
+.logo-btn{display:flex; align-items:center; gap:10px; min-height:44px; padding:0; border:0; background:none; color:var(--ink); cursor:pointer; font:inherit; letter-spacing:inherit; text-transform:inherit}
+.logo-t span{color:var(--brass)}
+.pin-bar .inst-pick{flex:none}
+.pin-bar .inst-pick select{height:40px; min-width:190px; padding:0 34px 0 16px; background:var(--brass-soft); color:var(--brass); border-color:transparent; font:600 14px var(--f-body); text-overflow:ellipsis}
+.pin-bar .inst-pick select:hover{border-color:var(--brass)}
+.pin-bar .inst-pick select option, .pin-bar .inst-pick select optgroup{background:var(--surface); color:var(--ink)}
+.pin-bar .inst-pick::after{top:calc(50% - 6px); border-color:var(--brass)}
+.pin-note{font:700 26px/1 var(--f-mono); min-width:3.4ch; color:var(--ink); white-space:nowrap}
+.pin-step, .pin-bar .icon-btn{width:40px; height:40px; padding:0; flex:none; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:18px; line-height:1; cursor:pointer}
+.pin-step:hover:not(:disabled){border-color:var(--ink)}
+.pin-step:disabled{opacity:.35; cursor:default}
+.pin-search-btn{display:none}
+.pin-bar .search{flex:1 1 auto; max-width:460px; margin-left:auto}
+.pin-bar .search input{height:40px; background:var(--surface-2); border-color:transparent}
+.pin-bar .search input:focus{background:var(--surface); border-color:var(--brass)}
+.pin-bar .search .mag{top:11px}
+.pin-bar #results{top:46px}
+.pin-bar .strip-wrap{margin:0 auto; padding-bottom:8px}
+.pin-bar #strip{padding:0; gap:3px; height:44px; overflow-y:hidden}
+.pin-bar .nk{height:44px; width:40px; padding-bottom:4px; transition:height .12s, width .12s}
+.pin-bar .nk.blk{height:36px}
+/* compact strip: 26px tall, note and octave on one line */
+.is-compact .pin-bar .top-in{padding-block:6px}
+.is-compact .pin-bar .strip-wrap{padding-bottom:4px}
+.is-compact .pin-bar #strip{height:26px; scrollbar-width:none}
+.is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{height:26px; width:auto; min-width:34px; padding:0 6px; flex-direction:row; align-items:center; justify-content:center; gap:1px; align-self:center; border-radius:6px}
+.is-compact .nk-n{font-size:12px}
+.is-compact .nk-o{font-size:9px}
+@media (max-width:719px){
+  .pin-bar .top-in{gap:2px; padding-block:6px}
+  .pin-bar .brand{font-size:0}
+  .logo-btn{width:44px; justify-content:center}
+  .logo-t{display:none}
+  .pin-bar .inst-pick{flex:1 1 0; min-width:0; max-width:170px; margin-right:4px}
+  .pin-bar .inst-pick select{width:100%; min-width:0; height:44px; padding:0 26px 0 10px}
+  .pin-bar .inst-pick::after{right:11px}
+  .pin-note{font-size:22px; min-width:0; margin-right:auto; padding-left:4px}
+  .pin-bar.pin-bar .pin-step, .pin-bar .icon-btn{width:44px; height:44px; border:0; background:none; border-radius:10px}
+  .pin-search-btn{display:grid}
+  .pin-bar .set{flex:none}
+  .pin-bar .search{display:none; position:absolute; left:16px; right:16px; top:100%; max-width:none; margin:0; padding-top:4px}
+  .pin-bar .search input{height:44px; font-size:16px}
+  .pin-bar #results{top:52px}
+  .search-open .pin-bar .search{display:block}
+  .pin-bar{position:sticky}
+  .pin-bar .pop{right:0}
+  .pin-bar #strip{scrollbar-width:none}
+}
+main [tabindex="-1"]:focus{outline:none}
+main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}

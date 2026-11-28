@@ -305,6 +305,7 @@ function renderNote(){
   }
   document.querySelectorAll('#strip .nk').forEach(b => { const on = +b.dataset.n===m; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   $('#prev').disabled = !findStep(-1); $('#next').disabled = !findStep(1);
+  updatePinnedNote();
   store.set({ins:ins.id, note:m});
   setHash(ins.id+'-'+slug(m));
 }
@@ -322,8 +323,8 @@ function selectInst(id, note){
     while(m<=ins.max && !fingerings(ins,m).length) m++;
   }
   S.note = m;
-  renderSidebar(); renderInst();
+  renderSidebar(); renderInst(); updatePinnedNote();
   renderView(true);
 }
-function selectNote(m){ S.note = m; if(S.view!=='note') setView('note'); else { renderNote(); scrollStrip(); } }
+function selectNote(m){ S.note = m; updatePinnedNote(); if(S.view!=='note') setView('note'); else { renderNote(); scrollStrip(); } }
 

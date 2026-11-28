@@ -118,7 +118,7 @@ function setView(v){
   S.view = v; if(v!=='home') store.set({view:v}); // Home is never saved as the view
   document.querySelectorAll('.vt').forEach(b => { const on = b.dataset.v===v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==v;
-  $('.strip-wrap').hidden = v!=='note';
+  syncPinned();
   document.querySelector('main > .ihead').hidden = v==='home';
   renderView(prev!==v);
 }
@@ -126,7 +126,7 @@ function setAcc(a){
   S.acc = a; PCN = SPELL[a]; store.set({acc:a});
   document.querySelectorAll('.acc-b').forEach(b => { const on = b.dataset.a===a; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   if(!S.ins) return;
-  renderInst();
+  renderInst(); updatePinnedNote();
   renderView(false);
   const q = $('#q'); if(q.value.trim() && !$('#results').hidden) renderResults(search(q.value));
 }

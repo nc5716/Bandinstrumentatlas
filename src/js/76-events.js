@@ -32,6 +32,7 @@ function init(){
   document.addEventListener('click', e => { if(!sp.hidden && !e.target.closest('.set')){ sp.hidden = true; sb.setAttribute('aria-expanded', false); } });
   document.addEventListener('keydown', e => { if(e.key==='Escape' && !sp.hidden){ sp.hidden = true; sb.setAttribute('aria-expanded', false); sb.focus(); } });
   const hdr = document.querySelector('header.top'), setH = () => document.documentElement.style.setProperty('--hdr', hdr.offsetHeight+'px');
+  initPinned();
   setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hdr); else addEventListener('resize', setH);
   $('#inst-sel').addEventListener('change', e => { markPush(); if(e.target.value==='percussion'){ homeLeave(); showPerc(); } else { selectInst(e.target.value, S.note); if(S.view==='home'){ store.set({seen:true}); setView('note'); } } });
   $('#inst-var').addEventListener('click', e => { const b = e.target.closest('.var-b'); if(b && b.dataset.id!==S.ins.id){ markPush(); selectInst(b.dataset.id, S.note); } });
@@ -45,9 +46,10 @@ function init(){
   $('#opt-anim').onchange = e => { S.anim = e.target.checked; store.set({anim:S.anim}); document.documentElement.classList.toggle('no-anim', !S.anim); };
   document.addEventListener('keydown', e => {
     if(e.target.closest('input,textarea')) return;
-    if(e.key==='ArrowRight'){ const m=findStep(1); if(m!=null){ selectNote(m); e.preventDefault(); } }
-    if(e.key==='ArrowLeft'){ const m=findStep(-1); if(m!=null){ selectNote(m); e.preventDefault(); } }
-    if(e.key==='/'){ e.preventDefault(); $('#q').focus(); }
+    const noNote = S.view==='home' || S.perc; // arrows step notes only where a note applies
+    if(!noNote && e.key==='ArrowRight'){ const m=findStep(1); if(m!=null){ selectNote(m); e.preventDefault(); } }
+    if(!noNote && e.key==='ArrowLeft'){ const m=findStep(-1); if(m!=null){ selectNote(m); e.preventDefault(); } }
+    if(e.key==='/'){ e.preventDefault(); openSearch(); }
   });
   const q = $('#q'); let sel = -1;
   q.addEventListener('input', () => { sel = -1; renderResults(search(q.value), true); });
@@ -56,10 +58,10 @@ function init(){
     const box = $('#results'), items = [...box.querySelectorAll('.res')];
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!items.length) return; sel = (sel + (e.key==='ArrowDown'?1:-1) + items.length) % items.length; items.forEach((it,i)=>it.classList.toggle('is-sel', i===sel)); items[sel].scrollIntoView({block:'nearest'}); }
     if(e.key==='Enter'){ e.preventDefault(); const list = box._list||[]; if(list.length) goResult(list[Math.max(sel,0)]); q.blur(); }
-    if(e.key==='Escape'){ box.hidden = true; q.blur(); }
+    if(e.key==='Escape'){ box.hidden = true; q.blur(); closeSearch(); }
   });
   $('#results').addEventListener('click', e => { const x = e.target.closest('.ex'); if(x){ q.value = x.textContent; q.focus(); renderResults(search(q.value)); return; } const b = e.target.closest('.res'); if(b) goResult($('#results')._list[+b.dataset.i]); });
-  document.addEventListener('click', e => { if(!e.target.closest('.search')) $('#results').hidden = true; });
+  document.addEventListener('click', e => { if(!e.target.closest('.search')) $('#results').hidden = true; if(!e.target.closest('.search, #search-btn')) closeSearch(); });
   // sources
   $('#sources').innerHTML = Object.values(SRC).map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('');
 }

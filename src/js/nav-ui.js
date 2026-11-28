@@ -14,18 +14,17 @@ function renderHome(){
   const box = $('#home');
   if(box.dataset.built) return;
   box.dataset.built = '1';
-  box.innerHTML = `<div class="home-bar"><p class="home-logo">BAND ATLAS</p></div>
-    <div class="home-body">
+  box.innerHTML = `<div class="home-body">
       <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
         <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <h2 class="home-label">WHAT YOU CAN DO HERE</h2>
-      <div class="home-grid">${homeCards().map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></button>`).join('')}</div>
+      <div class="home-grid">${homeCards().map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></button>`).join('')}</div>
     </div>`;
   $('#home-pick').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
   $('.home-grid').onclick = e => {
     const b = e.target.closest('.home-card'); if(!b) return;
     store.set({seen:true}); markPush();
-    if(b.dataset.go==='perc'){ homeLeave(); showPerc(); } else setView(b.dataset.go);
+    if(b.dataset.go==='perc'){ homeLeave(); showPerc(); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
   };
 }
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
@@ -34,4 +33,30 @@ function goHome(){
   if(S.perc) hidePerc();
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
   setView('home');
+}
+
+// Keyboard users must not be left on a Home button that just got hidden: focus the new view's heading.
+function focusViewHeading(sel){
+  const sec = $(sel); if(!sec) return;
+  const h = sec.querySelector('h1,h2,h3,.pc-title') || sec;
+  h.setAttribute('tabindex', '-1'); h.focus();
+}
+
+/* ===== Navigation UI: pinned bar ===== */
+// The pinned bar shows the current note; Home and Percussion have no single note, so the readout, prev/next and strip hide there.
+function updatePinnedNote(){ const el = $('#pin-note'); if(el && S.ins) el.textContent = nm(S.note); }
+function syncPinned(){
+  const off = S.view==='home' || !!S.perc;
+  ['.strip-wrap', '#pin-note', '#prev', '#next'].forEach(sel => { $(sel).hidden = off; });
+  document.body.classList.toggle('no-note', off);
+}
+function openSearch(){ document.body.classList.add('search-open'); $('#search-btn').setAttribute('aria-expanded', 'true'); $('#q').focus(); }
+function closeSearch(){ document.body.classList.remove('search-open'); $('#search-btn').setAttribute('aria-expanded', 'false'); }
+function initPinned(){
+  $('#logo-btn').onclick = () => { goHome(); window.scrollTo(0, 0); };
+  $('#search-btn').onclick = () => { if(document.body.classList.contains('search-open')) closeSearch(); else openSearch(); };
+  // is-compact: a sentinel near the top of the page leaves the viewport once you scroll; the strip then shrinks
+  if(window.IntersectionObserver){
+    new IntersectionObserver(([e]) => document.body.classList.toggle('is-compact', !e.isIntersecting)).observe($('#pin-sentinel'));
+  }
 }

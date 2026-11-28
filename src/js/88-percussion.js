@@ -152,8 +152,7 @@ function showPerc(sub){
   S.perc = true;
   document.querySelector('main > .ihead').hidden = true; document.querySelector('main > .vtabs').hidden = true;
   for(const o of Object.values(VIEWS)) $(o.sec).hidden = true;
-  $('.strip-wrap').hidden = true;
-  $('#perc').hidden = false;
+  $('#perc').hidden = false; syncPinned();
   renderPercPage(); renderSidebar();
   setHash('percussion-'+PC.sub); store.set({ins:'percussion'});
 }
@@ -163,7 +162,7 @@ function hidePerc(){
   S.perc = false; $('#perc').hidden = true;
   document.querySelector('main > .ihead').hidden = false; document.querySelector('main > .vtabs').hidden = false;
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==S.view;
-  $('.strip-wrap').hidden = S.view!=='note';
+  syncPinned();
 }
 function initPerc(){
   const box = $('#perc');
