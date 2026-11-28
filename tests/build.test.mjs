@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { build } from '../tools/build.mjs';
 
-const normalize = s => s.split('\n').map(l => l.trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n');
-
-test('build reproduces the reference site', () => {
+// Task 1 proved the split build was byte-identical to the original site
+// (commit 90a4520). From here on the site changes on purpose, so this test
+// only checks that the build assembles a complete page.
+test('build succeeds and output has no leftover slot markers', () => {
   const out = build();
-  const ref = readFileSync(new URL('../reference/index.original.html', import.meta.url), 'utf8');
-  assert.equal(normalize(out), normalize(ref));
+  assert.ok(out.includes('id="note"'), 'Note section present');
+  assert.ok(out.includes('<script>') && out.includes('</script>'), 'script block present');
+  assert.ok(!out.includes('<!--@'), 'no unfilled template slots');
 });
