@@ -239,6 +239,15 @@
     r.push(ok(vis('#logo-btn') && vis('#set-btn') && (vis('#q') || vis('#search-btn')) && vis('#inst-sel'), 'logo, instrument chip, search and gear stay visible'));
     r.push(ok(back.getBoundingClientRect().left < document.querySelector('.inst-pick').getBoundingClientRect().left && back.getBoundingClientRect().left > document.querySelector('#logo-btn').getBoundingClientRect().left, 'Back sits after the logo, before the chip'));
     const bar = document.querySelector('.pin-bar'); r.push(ok(bar.scrollWidth <= bar.clientWidth + 0.5 && back.getBoundingClientRect().right <= innerWidth, 'pinned bar does not overflow at ' + innerWidth + 'px'));
+    // longest instrument display name must not ellipsize in the Back label
+    const lt = document.querySelector('#perc-back-t'), sv0 = localStorage.getItem('bfa');
+    const longest = INSTRUMENTS.map(i => i.name).sort((a, b) => b.length - a.length)[0], longId = INSTRUMENTS.find(i => i.name === longest).id;
+    store.set({lastIns: longId}); syncPinned(); await frames(1);
+    r.push(ok(lt.scrollWidth <= lt.clientWidth && lt.scrollHeight <= lt.clientHeight + 0.5 && back.getBoundingClientRect().height <= 48, 'Back label not clipped for "' + longest + '" at ' + innerWidth + 'px (' + lt.scrollWidth + '/' + lt.clientWidth + ', "' + lt.textContent + '")'));
+    r.push(ok(back.getAttribute('aria-label') === 'Back to ' + longest, 'aria-label keeps the full display name'));
+    localStorage.setItem('bfa', sv0); syncPinned();
+    r.push(ok(back.getAttribute('aria-label') === 'Back to ' + want && back.title === 'Back to ' + want, 'Back has full aria-label and title'));
+    r.push(ok(vis('#inst-sel') || innerWidth < 720, 'instrument select stays available') );
     const sv = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv.lastIns === 'clarinet' && sv.lastView === 'scale' && sv.lastNote === note0, 'saved lastIns/lastView/lastNote'));
     // Home -> Percussion keeps the earlier return point
@@ -246,6 +255,14 @@
     const sv2 = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv2.lastIns === 'clarinet' && sv2.lastView === 'scale' && sv2.lastNote === note0, 'Home -> Percussion keeps saved return point'));
     r.push(ok(sv2.lastView !== 'home', 'lastView is never home'));
+    // Home -> search -> Percussion also keeps it
+    window.goHome(); goResult({kind:'perc', sub:'rudiments'}); await frames(2);
+    const sv3 = JSON.parse(localStorage.getItem('bfa'));
+    r.push(ok(S.perc && sv3.lastIns === 'clarinet' && sv3.lastView === 'scale' && sv3.lastNote === note0, 'Home -> search Percussion keeps saved return point'));
+    window.goHome(); goResult({kind:'rud', i:0}); await frames(2);
+    const sv4 = JSON.parse(localStorage.getItem('bfa'));
+    r.push(ok(S.perc && sv4.lastIns === 'clarinet' && sv4.lastView === 'scale' && sv4.lastNote === note0, 'Home -> search rudiment keeps saved return point'));
+    r.push(ok(vis('#inst-sel') || document.querySelector('#inst-sel').getBoundingClientRect().width >= 44, 'phone picker select still 44px wide'));
     r.push('NAV:#percussion-rhythms|{"ins":"percussion","seen":true,"lastIns":"clarinet","lastView":"scale","lastNote":' + note0 + '}|checkPerc3');
     return r;
   };

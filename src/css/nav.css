@@ -109,4 +109,4 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .perc-back svg{flex:none}
 .perc-back:hover{box-shadow:inset 0 0 0 1.5px var(--brass)}
 .perc-back:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
-@media (max-width:719px){ .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} }
+@media (max-width:719px){ .in-perc .chip-txt{display:none} .in-perc .pin-bar .inst-pick{width:44px; height:44px} .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} .perc-back span{white-space:normal; line-height:1.1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere} }

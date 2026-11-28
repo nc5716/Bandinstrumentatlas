@@ -60,7 +60,8 @@ function percBack(){
 }
 function syncPinned(){
   const off = S.view==='home' || !!S.perc;
-  const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc) $('#perc-back-t').textContent = 'Back to ' + percTarget().ins.name; }
+  const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc){ const full = percTarget().ins.name; $('#perc-back-t').textContent = 'Back to ' + full.replace(/\s*\(.*\)\s*$/, ''); pb.setAttribute('aria-label', 'Back to ' + full); pb.title = 'Back to ' + full; } }
+  const sel = $('#inst-sel'); if(sel) sel.setAttribute('aria-label', S.perc ? 'Choose an instrument (currently Percussion)' : 'Choose an instrument');
   document.body.classList.toggle('in-perc', !!S.perc);
   ['.strip-wrap', '#pin-note', '#prev', '#next'].forEach(sel => { $(sel).hidden = off; });
   document.body.classList.toggle('no-note', off); updateChip();

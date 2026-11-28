@@ -837,7 +837,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .perc-back svg{flex:none}
 .perc-back:hover{box-shadow:inset 0 0 0 1.5px var(--brass)}
 .perc-back:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
-@media (max-width:719px){ .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} }
+@media (max-width:719px){ .in-perc .chip-txt{display:none} .in-perc .pin-bar .inst-pick{width:44px; height:44px} .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} .perc-back span{white-space:normal; line-height:1.1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere} }
 </style>
 </head>
 <body>
@@ -3161,8 +3161,8 @@ function goResult(e){
   $('#results').hidden = true; closeSearch();
   const wasHome = S.view==='home';
   if(wasHome){ store.set({seen:true}); if(e.kind==='perc'||e.kind==='rud') homeLeave(); else S.view = 'note'; }
-  if(e.kind==='perc'){ showPerc(e.sub); return; }
-  if(e.kind==='rud'){ PC.filter = 'all'; showPerc('rudiments'); const c = $('#rud-'+e.i); if(c){ c.classList.add('flash'); c.scrollIntoView({block:'center'}); setTimeout(()=>c.classList.remove('flash'), 1600); } return; }
+  if(e.kind==='perc'){ showPerc(e.sub, wasHome); return; }
+  if(e.kind==='rud'){ PC.filter = 'all'; showPerc('rudiments', wasHome); const c = $('#rud-'+e.i); if(c){ c.classList.add('flash'); c.scrollIntoView({block:'center'}); setTimeout(()=>c.classList.remove('flash'), 1600); } return; }
   if(e.kind==='inst'){ selectInst(e.ins.id); if(wasHome) setView('note'); }
   else {
     if(S.ins!==e.ins) selectInst(e.ins.id, e.m); else selectNote(e.m);
@@ -5001,7 +5001,8 @@ function percBack(){
 }
 function syncPinned(){
   const off = S.view==='home' || !!S.perc;
-  const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc) $('#perc-back-t').textContent = 'Back to ' + percTarget().ins.name; }
+  const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc){ const full = percTarget().ins.name; $('#perc-back-t').textContent = 'Back to ' + full.replace(/\s*\(.*\)\s*$/, ''); pb.setAttribute('aria-label', 'Back to ' + full); pb.title = 'Back to ' + full; } }
+  const sel = $('#inst-sel'); if(sel) sel.setAttribute('aria-label', S.perc ? 'Choose an instrument (currently Percussion)' : 'Choose an instrument');
   document.body.classList.toggle('in-perc', !!S.perc);
   ['.strip-wrap', '#pin-note', '#prev', '#next'].forEach(sel => { $(sel).hidden = off; });
   document.body.classList.toggle('no-note', off); updateChip();
