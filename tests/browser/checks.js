@@ -301,9 +301,53 @@
   window.checkPerc4 = async () => {
     // the runner's same-page hash change may have saved a return point; clear it to test the fallback
     const b = JSON.parse(localStorage.getItem('bfa')); delete b.lastIns; delete b.lastView; delete b.lastNote; localStorage.setItem('bfa', JSON.stringify(b)); syncPinned();
-    const r = [ok(document.querySelector('#perc-back').textContent.trim() === 'Back to ' + INSTRUMENTS[0].name, 'no saved return point: falls back to first instrument (button "' + document.querySelector('#perc-back').textContent.trim() + '")')];
+    const r = [ok(document.querySelector('#perc-back').textContent.trim() === 'Back to ' + selectInstDefault().name, 'no saved return point: falls back to the selectInst default (button "' + document.querySelector('#perc-back').textContent.trim() + '")')];
     document.querySelector('#perc-back').click(); await frames(3);
-    r.push(ok(S.ins.id === INSTRUMENTS[0].id && S.view === 'note' && vis('#note'), 'fallback lands on first instrument Note view'));
+    r.push(ok(S.ins.id === selectInstDefault().id && S.view === 'note' && vis('#note'), 'fallback lands on the default instrument Note view'));
+    return r;
+  };
+  // Back/Forward and Home (final-review fixes). back()/fwd() wait for the popstate the app also handles.
+  const selectInstDefault = () => { const keep = S.ins, was = S.view; selectInst('__none__'); const d = S.ins; selectInst(keep.id, S.note); return d; };
+  const hist = dir => new Promise(res => { addEventListener('popstate', () => setTimeout(res, 60), { once: true }); history[dir](); });
+  const tab = v => document.querySelector('.vt[data-v="' + v + '"]');
+  const card = t => [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === t);
+  window.checkBack = () => ['NAV:#flute-note|{"ins":"flute","seen":true}|checkBack2'];
+  window.checkBack2 = async () => {
+    const r = [ok(vis('#note'), 'start on Note')];
+    tab('scale').click(); await frames(2);
+    r.push(ok(vis('#scales') && location.hash.indexOf('scales') > 0, 'Scales tab opened, hash ' + location.hash));
+    tab('home').click(); await frames(2);
+    r.push(ok(vis('#home') && location.hash === '', 'Home tab shows Home and clears the hash (hash "' + location.hash + '")'));
+    await hist('back'); await frames(2);
+    r.push(ok(vis('#scales') && !vis('#home'), 'Back from Home tab returns to Scales'));
+    await hist('forward'); await frames(2);
+    r.push(ok(vis('#home') && location.hash === '', 'Forward onto the Home entry shows Home'));
+    await hist('back'); await hist('back'); await frames(2);
+    r.push(ok(vis('#note') && !vis('#home'), 'Back twice returns to Note'));
+    const nIns = S.ins.id; tab('home').click(); await frames(2); card('Percussion').click(); await frames(2);
+    r.push(ok(vis('#perc'), 'Home -> Percussion card opens Percussion'));
+    await hist('back'); await frames(2);
+    r.push(ok(vis('#home') && !vis('#perc') && !S.perc, 'Back from Percussion returns to Home'));
+    await hist('forward'); await frames(2);
+    r.push(ok(vis('#perc') && S.perc, 'Forward returns to Percussion'));
+    r.push('NAV:||checkBack3');
+    return r;
+  };
+  window.checkBack3 = async () => {
+    const r = [ok(vis('#home'), 'first visit shows Home')];
+    card('Scales').click(); await frames(2);
+    r.push(ok(vis('#scales'), 'first visit -> Scales card'));
+    await hist('back'); await frames(2);
+    r.push(ok(vis('#home') && !vis('#scales'), 'Back from the first card returns to Home'));
+    r.push('NAV:#percussion-rhythms|{"ins":"percussion","seen":true,"lastIns":"trumpet"}|checkBack4');
+    return r;
+  };
+  window.checkBack4 = async () => {
+    const r = [ok(vis('#perc'), 'reload on #percussion-rhythms opens Percussion')];
+    document.querySelector('#logo-btn').click(); await frames(2);
+    r.push(ok(vis('#home'), 'logo shows Home'));
+    tab('note').click(); await frames(2);
+    r.push(ok(vis('#note') && S.ins.id === 'trumpet' && document.querySelector('#inst-sel').value === 'trumpet', 'Note tab shows Trumpet (got ' + S.ins.id + ', note ' + vis('#note') + ', sel ' + document.querySelector('#inst-sel').value + ')'));
     return r;
   };
 })();

@@ -11,6 +11,7 @@ function setHash(h){
 function restoreFromHash(){
   const h = location.hash.replace('#','');
   const r = parseHash(h, INSTRUMENTS.map(i=>i.id), HASHV);
+  if(!h){ goHome(true); return; } // back/forward onto a Home entry (empty hash); load never comes through here
   if(!r) return;
   if(r.kind==='perc'){ PUSH_NEXT = false; showPerc(r.sub); PUSH_NEXT = false; return; }
   PUSH_NEXT = false;

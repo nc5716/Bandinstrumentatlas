@@ -318,7 +318,7 @@ function findStep(dir){
 }
 function selectInst(id, note){
   if(S.perc) hidePerc();
-  const ins = INSTRUMENTS.find(i=>i.id===id) || INSTRUMENTS[4];
+  const ins = INSTRUMENTS.find(i=>i.id===id) || defaultInstrument();
   S.ins = ins;
   let m = note;
   if(m==null || m<ins.min || m>ins.max || !fingerings(ins,m).length){

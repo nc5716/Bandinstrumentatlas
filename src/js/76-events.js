@@ -16,12 +16,13 @@ function init(){
   const parsed = route==='restore-hash' ? parseHash(h, ids, HASHV) : null;
   if(parsed && parsed.kind==='inst'){ id = parsed.inst; S.view = parsed.view; S.hargs = h.split('~')[0].split('-').slice(2); note = parsed.note ? parseNote(parsed.note) : null; }
   const percStart = (parsed && parsed.kind==='perc') || (!h && id==='percussion');
-  if(id==='percussion') id = null;
+  // Percussion has no instrument of its own: keep the instrument the user came from behind it (so Home -> a tab opens that one)
+  if(id==='percussion') id = ids.includes(saved.lastIns) ? saved.lastIns : null;
   selectInst(id || 'clarinet', note);
   setView(S.view);
-  if(route==='home'){ goHome(); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
+  if(route==='home'){ goHome(true); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
   if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined, true);
-  document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
+  document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(b.dataset.v==='home'){ if(S.view!=='home' || S.perc){ goHome(); window.scrollTo(0, 0); } } else if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });
 

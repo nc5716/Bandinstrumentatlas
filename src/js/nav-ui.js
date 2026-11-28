@@ -30,11 +30,18 @@ function renderHome(){
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
 // Returns true when it was Home, so the caller can tell showPerc not to save a return point.
 function homeLeave(){ const was = S.view==='home'; if(was) S.view = 'note'; return was; }
-function goHome(){
+// By default Home is a new history entry (so Back returns to where you were); replace=true is for init and popstate, which are already at the right entry.
+function goHome(replace){
   if(S.perc) hidePerc();
-  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  try{
+    if(!replace && location.hash) history.pushState(null, '', location.pathname + location.search);
+    else history.replaceState(null, '', location.pathname + location.search);
+  }catch(e){}
+  PUSH_NEXT = false;
   setView('home');
 }
+// The instrument used when nothing valid is saved; selectInst and the Percussion Back label share it.
+function defaultInstrument(){ return INSTRUMENTS[4]; }
 
 // Keyboard users must not be left on a Home button that just got hidden: focus the new view's heading.
 function focusViewHeading(sel){
@@ -51,7 +58,7 @@ function updateChip(){ const el = $('#chip-txt'); if(el && S.ins) el.textContent
 // Percussion Back button: returns to the instrument, view and note the user came from.
 function percTarget(){
   const b = store.get();
-  return { ins: INSTRUMENTS.find(i => i.id===b.lastIns) || INSTRUMENTS[0], view: b.lastView && b.lastView!=='home' && VIEWS[b.lastView] ? b.lastView : 'note', note: b.lastNote };
+  return { ins: INSTRUMENTS.find(i => i.id===b.lastIns) || defaultInstrument(), view: b.lastView && b.lastView!=='home' && VIEWS[b.lastView] ? b.lastView : 'note', note: b.lastNote };
 }
 function percBack(){
   const t = percTarget();

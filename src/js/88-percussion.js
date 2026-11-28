@@ -167,7 +167,7 @@ function hidePerc(){
   S.perc = false; $('#perc').hidden = true;
   document.querySelector('main > .ihead').hidden = false; document.querySelector('main > .vtabs').hidden = false;
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==S.view;
-  syncPinned();
+  syncPinned(); renderSidebar(); // the instrument select must stop showing Percussion (Home and Back both come through here)
 }
 function initPerc(){
   const box = $('#perc');

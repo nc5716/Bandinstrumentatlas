@@ -3052,7 +3052,7 @@ function findStep(dir){
 }
 function selectInst(id, note){
   if(S.perc) hidePerc();
-  const ins = INSTRUMENTS.find(i=>i.id===id) || INSTRUMENTS[4];
+  const ins = INSTRUMENTS.find(i=>i.id===id) || defaultInstrument();
   S.ins = ins;
   let m = note;
   if(m==null || m<ins.min || m>ins.max || !fingerings(ins,m).length){
@@ -3078,6 +3078,7 @@ function setHash(h){
 function restoreFromHash(){
   const h = location.hash.replace('#','');
   const r = parseHash(h, INSTRUMENTS.map(i=>i.id), HASHV);
+  if(!h){ goHome(true); return; } // back/forward onto a Home entry (empty hash); load never comes through here
   if(!r) return;
   if(r.kind==='perc'){ PUSH_NEXT = false; showPerc(r.sub); PUSH_NEXT = false; return; }
   PUSH_NEXT = false;
@@ -3190,12 +3191,13 @@ function init(){
   const parsed = route==='restore-hash' ? parseHash(h, ids, HASHV) : null;
   if(parsed && parsed.kind==='inst'){ id = parsed.inst; S.view = parsed.view; S.hargs = h.split('~')[0].split('-').slice(2); note = parsed.note ? parseNote(parsed.note) : null; }
   const percStart = (parsed && parsed.kind==='perc') || (!h && id==='percussion');
-  if(id==='percussion') id = null;
+  // Percussion has no instrument of its own: keep the instrument the user came from behind it (so Home -> a tab opens that one)
+  if(id==='percussion') id = ids.includes(saved.lastIns) ? saved.lastIns : null;
   selectInst(id || 'clarinet', note);
   setView(S.view);
-  if(route==='home'){ goHome(); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
+  if(route==='home'){ goHome(true); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
   if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined, true);
-  document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
+  document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(b.dataset.v==='home'){ if(S.view!=='home' || S.perc){ goHome(); window.scrollTo(0, 0); } } else if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });
 
@@ -4313,7 +4315,7 @@ function hidePerc(){
   S.perc = false; $('#perc').hidden = true;
   document.querySelector('main > .ihead').hidden = false; document.querySelector('main > .vtabs').hidden = false;
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==S.view;
-  syncPinned();
+  syncPinned(); renderSidebar(); // the instrument select must stop showing Percussion (Home and Back both come through here)
 }
 function initPerc(){
   const box = $('#perc');
@@ -4976,11 +4978,18 @@ function renderHome(){
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
 // Returns true when it was Home, so the caller can tell showPerc not to save a return point.
 function homeLeave(){ const was = S.view==='home'; if(was) S.view = 'note'; return was; }
-function goHome(){
+// By default Home is a new history entry (so Back returns to where you were); replace=true is for init and popstate, which are already at the right entry.
+function goHome(replace){
   if(S.perc) hidePerc();
-  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  try{
+    if(!replace && location.hash) history.pushState(null, '', location.pathname + location.search);
+    else history.replaceState(null, '', location.pathname + location.search);
+  }catch(e){}
+  PUSH_NEXT = false;
   setView('home');
 }
+// The instrument used when nothing valid is saved; selectInst and the Percussion Back label share it.
+function defaultInstrument(){ return INSTRUMENTS[4]; }
 
 // Keyboard users must not be left on a Home button that just got hidden: focus the new view's heading.
 function focusViewHeading(sel){
@@ -4997,7 +5006,7 @@ function updateChip(){ const el = $('#chip-txt'); if(el && S.ins) el.textContent
 // Percussion Back button: returns to the instrument, view and note the user came from.
 function percTarget(){
   const b = store.get();
-  return { ins: INSTRUMENTS.find(i => i.id===b.lastIns) || INSTRUMENTS[0], view: b.lastView && b.lastView!=='home' && VIEWS[b.lastView] ? b.lastView : 'note', note: b.lastNote };
+  return { ins: INSTRUMENTS.find(i => i.id===b.lastIns) || defaultInstrument(), view: b.lastView && b.lastView!=='home' && VIEWS[b.lastView] ? b.lastView : 'note', note: b.lastNote };
 }
 function percBack(){
   const t = percTarget();
