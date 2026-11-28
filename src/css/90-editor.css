@@ -1,0 +1,53 @@
+/* ===== teacher editor ===== */
+#editor{position:fixed; inset:0; z-index:300; background:var(--bg); overflow:auto; -webkit-overflow-scrolling:touch}
+html.ed-open body{overflow:hidden}
+.ed-wrap{max-width:1180px; margin:0 auto; padding:18px 20px 110px}
+.ed-top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:14px}
+.ed-top h2{font:800 28px var(--f-display); margin:0; letter-spacing:.01em}
+.ed-acct{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.ed-who{font-size:13px; color:var(--muted)} .ed-who.warn{color:var(--trill)}
+.ed-primary{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+.ed-primary:disabled{opacity:.45; cursor:default}
+.btn:disabled{opacity:.5; cursor:default}
+.ed-msg{background:var(--trill-soft); border:1px solid var(--trill); color:var(--ink); padding:9px 12px; border-radius:10px; margin:12px 0 0; font-size:14px}
+.ed-bar{display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; margin:16px 0 10px}
+.ed-bar select{font:600 15px var(--f-body); padding:7px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink)}
+.ed-share{font-size:13px; color:var(--muted); margin:0 0 8px}
+.ed-restore{margin-left:auto}
+.ed-strip{display:flex; gap:4px; overflow-x:auto; padding:4px 0 10px}
+.ed-strip .nk{flex:none; min-width:38px; padding:6px 4px; border:1px solid var(--line); border-radius:8px; background:var(--surface); cursor:pointer; font:700 14px var(--f-body); color:var(--ink); display:flex; flex-direction:column; align-items:center; line-height:1.1}
+.ed-strip .nk small{font-size:10px; color:var(--muted)}
+.ed-strip .nk.acc{background:var(--surface-2)}
+.ed-strip .nk.ed-empty{opacity:.45; border-style:dashed}
+.ed-strip .nk.is-on{background:var(--ink); color:var(--surface); border-color:var(--ink)} .ed-strip .nk.is-on small{color:var(--surface)}
+.ed-hint{font-size:13.5px; color:var(--muted); margin:2px 0 6px}
+.ed-h{font:800 18px var(--f-display); margin:22px 0 10px}
+.ed-auto{font:700 11px var(--f-body); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px; vertical-align:middle; margin-left:6px}
+.ed-auto.on{color:var(--brass); border-color:var(--brass)}
+.ed-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; margin-bottom:12px}
+.ed-grid:has(.horiz){grid-template-columns:1fr}
+.ed-card .ed-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.ed-card .ed-tools{margin-left:auto; display:flex; gap:4px}
+.ed-card .ed-tools .mini{margin-left:0}
+.ed-card .mini.danger{color:var(--trill); border-color:color-mix(in srgb, var(--trill) 45%, var(--line))}
+.ed-tag{font:700 11px var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.ed-tag.std{color:var(--brass)} .ed-tag.tr{color:var(--trill)}
+.ed-to{font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px}
+.ed-to select{font:600 13px var(--f-body); padding:3px 6px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink)}
+.ed-dg{display:flex; justify-content:center}
+.ed-dg .dg-v{width:200px; max-width:100%}
+.ed-dg .dg-h{width:100%; max-width:720px}
+.ed-dg svg [data-k]{cursor:pointer}
+.ed-dg svg [data-k]:hover .kshape{stroke:var(--brass); stroke-width:2}
+.ed-cmt{display:flex; flex-direction:column; gap:4px; font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+.ed-cmt input{font:400 14px var(--f-body); text-transform:none; letter-spacing:0; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink)}
+.ed-bdg{display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+.ed-bdg svg{width:150px; max-width:45%}
+.ed-bctl{display:flex; flex-direction:column; gap:8px; flex:1; min-width:150px}
+.ed-bctl .seg{display:flex; flex-wrap:wrap; gap:4px}
+.ed-bctl .seg button{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:5px 10px; font:700 13px var(--f-body); cursor:pointer; color:var(--ink)}
+.ed-bctl .seg button.is-on{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+.ed-bad{border-color:var(--trill)} .ed-warn{color:var(--trill)}
+.ed-save{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; align-items:center; gap:10px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--line); font-size:14px; color:var(--muted); z-index:2}
+.ed-save.on{color:var(--ink); font-weight:700; box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+@media (max-width:640px){ .ed-wrap{padding:14px 16px 120px} .ed-top h2{font-size:23px} .ed-restore{margin-left:0} }
