@@ -10,12 +10,16 @@ function init(){
   document.documentElement.classList.toggle('no-anim', !S.anim);
   let id = saved.ins, note = saved.note;
   const h = location.hash.replace('#','');
-  if(h){ const [a,b,...rest] = h.split('-'); if(INSTRUMENTS.some(i=>i.id===a)){ id = a; S.view = HASHV[b] || 'note'; S.hargs = rest; note = (b && !HASHV[b]) ? parseNote(b) : null; } }
-  const percStart = /^percussion/.test(h) || (!h && id==='percussion');
+  const ids = INSTRUMENTS.map(i => i.id);
+  let rawBfa = null; try{ rawBfa = localStorage.getItem('bfa'); }catch(e){}
+  const route = startRoute(h, rawBfa, ids, HASHV); // 'home' behaves like a saved restore until Task 3 builds Home
+  const parsed = route==='restore-hash' ? parseHash(h, ids, HASHV) : null;
+  if(parsed && parsed.kind==='inst'){ id = parsed.inst; S.view = parsed.view; S.hargs = h.split('~')[0].split('-').slice(2); note = parsed.note ? parseNote(parsed.note) : null; }
+  const percStart = (parsed && parsed.kind==='perc') || (!h && id==='percussion');
   if(id==='percussion') id = null;
   selectInst(id || 'clarinet', note);
   setView(S.view);
-  if(percStart) showPerc(h.split('-')[1]);
+  if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined);
   document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });

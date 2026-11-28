@@ -10,18 +10,16 @@ function setHash(h){
 }
 function restoreFromHash(){
   const h = location.hash.replace('#','');
-  if(!h) return;
-  const [a,b,...rest] = h.split('-');
-  if(a==='percussion'){ PUSH_NEXT = false; showPerc(b); PUSH_NEXT = false; return; }
-  if(!INSTRUMENTS.some(i=>i.id===a)) return;
+  const r = parseHash(h, INSTRUMENTS.map(i=>i.id), HASHV);
+  if(!r) return;
+  if(r.kind==='perc'){ PUSH_NEXT = false; showPerc(r.sub); PUSH_NEXT = false; return; }
   PUSH_NEXT = false;
   if(SC.playing) stopScale();
-  const v = HASHV[b] || 'note';
-  S.hargs = rest;
-  const note = (b && !HASHV[b]) ? parseNote(b) : S.note;
+  const v = r.view;
+  S.hargs = h.split('~')[0].split('-').slice(2);
+  const note = r.note ? parseNote(r.note) : S.note;
   if(S.view!==v && typeof leaveView==='function') leaveView(S.view, v);
   S.view = v;
-  selectInst(a, note);
+  selectInst(r.inst, note);
   setView(S.view);
 }
-
