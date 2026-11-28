@@ -6,6 +6,7 @@ draft diagram models (Figma is connected), write the design doc, then the implem
 ## What Nathan wants (his words)
 - Keep: the piano-style note strip at the top, and all the information the site has.
 - Goal: more navigable for new users. "It has a lot of features but it's easy to lose where you are."
+- First-time visitors should land on an overview of the site with details about its features.
 - Process: draft diagram models first, plan with brainstorming, then a documented implementation plan.
 - Tools: Figma (connected), free axe-core for accessibility, Design plugin skills, frontend-design.
 
