@@ -101,4 +101,31 @@
   window.checkLinks = () => ['NAV:#clarinet-scales||checkLinks2'];
   window.checkLinks2 = () => [ok(vis('#scales'), '#clarinet-scales opens Scales'), 'NAV:#percussion-rhythms||checkLinks3'];
   window.checkLinks3 = () => [ok(vis('#perc'), '#percussion-rhythms opens Percussion')];
+  // Tab bar. Starts from a saved flute session so the Note tab is open (on a first visit Home has no active tab).
+  window.checkTabbar = () => ['NAV:#flute-note|{"ins":"flute"}|checkTabbar2'];
+  window.checkTabbar2 = () => {
+    const w = innerWidth, bar = document.querySelector('.vtabs'), pos = getComputedStyle(bar).position;
+    const all = [...document.querySelectorAll('.vt')];
+    const shown = all.filter(b => b.offsetParent !== null);
+    const r = [ok(all.every(b => (b.getAttribute('aria-label') || '').trim() !== ''), 'every .vt has a non-empty aria-label')];
+    if (w < 720) {
+      r.push(ok(shown.length === 7, 'phone shows 7 tabs (got ' + shown.length + ')'));
+      const inside = shown.every(b => { const x = b.getBoundingClientRect(); return x.left >= 0 && x.right <= w + 0.5; });
+      r.push(ok(inside && bar.scrollWidth <= bar.clientWidth + 0.5, 'all tabs inside ' + w + 'px, .vtabs no overflow (' + bar.scrollWidth + '/' + bar.clientWidth + ')'));
+      const short = shown.filter(b => b.getBoundingClientRect().height < 44);
+      r.push(ok(short.length === 0, 'every tab at least 44px tall' + (short.length ? ': ' + short.length + ' short' : '')));
+      const labels = [...document.querySelectorAll('.vt-label')].filter(l => l.offsetParent !== null);
+      r.push(ok(labels.length === 1 && labels[0].closest('.vt').classList.contains('is-on'), 'exactly one visible .vt-label, on the active tab (got ' + labels.length + ')'));
+      const br = bar.getBoundingClientRect();
+      r.push(ok(pos === 'fixed' && Math.round(br.bottom) === innerHeight, 'tab bar fixed to the bottom edge (position ' + pos + ', bottom ' + Math.round(br.bottom) + ')'));
+      const pb = parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom);
+      r.push(ok(pb >= 64, 'main bottom padding ' + pb + 'px clears the bar'));
+    } else {
+      r.push(ok(shown.length === 8, 'desktop shows 8 tabs including Home (got ' + shown.length + ')'));
+      r.push(ok(shown.every(b => { const l = b.querySelector('.vt-label'); return l && l.offsetParent !== null; }), 'desktop: every tab shows its text label'));
+      r.push(ok([...document.querySelectorAll('.vt-ico')].every(i => getComputedStyle(i).display === 'none'), 'desktop: icons hidden'));
+      r.push(ok(pos !== 'fixed' && bar.getBoundingClientRect().top < innerHeight / 2, 'desktop: tab row is not pinned to the bottom (position ' + pos + ')'));
+    }
+    return r;
+  };
 })();
