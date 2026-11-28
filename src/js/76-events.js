@@ -58,7 +58,7 @@ function init(){
     const box = $('#results'), items = [...box.querySelectorAll('.res')];
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!items.length) return; sel = (sel + (e.key==='ArrowDown'?1:-1) + items.length) % items.length; items.forEach((it,i)=>it.classList.toggle('is-sel', i===sel)); items[sel].scrollIntoView({block:'nearest'}); }
     if(e.key==='Enter'){ e.preventDefault(); const list = box._list||[]; if(list.length) goResult(list[Math.max(sel,0)]); q.blur(); }
-    if(e.key==='Escape'){ box.hidden = true; q.blur(); closeSearch(); }
+    if(e.key==='Escape'){ box.hidden = true; q.blur(); const wasOpen = document.body.classList.contains('search-open'); closeSearch(); if(wasOpen && $('#search-btn').offsetParent) $('#search-btn').focus(); }
   });
   $('#results').addEventListener('click', e => { const x = e.target.closest('.ex'); if(x){ q.value = x.textContent; q.focus(); renderResults(search(q.value)); return; } const b = e.target.closest('.res'); if(b) goResult($('#results')._list[+b.dataset.i]); });
   document.addEventListener('click', e => { if(!e.target.closest('.search')) $('#results').hidden = true; if(!e.target.closest('.search, #search-btn')) closeSearch(); });

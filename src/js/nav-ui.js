@@ -44,11 +44,13 @@ function focusViewHeading(sel){
 
 /* ===== Navigation UI: pinned bar ===== */
 // The pinned bar shows the current note; Home and Percussion have no single note, so the readout, prev/next and strip hide there.
-function updatePinnedNote(){ const el = $('#pin-note'); if(el && S.ins) el.textContent = nm(S.note); }
+function updatePinnedNote(){ const el = $('#pin-note'); if(el && S.ins) el.textContent = nm(S.note); updateChip(); }
+// Phone only (CSS): a short instrument label drawn over the transparent select, because a native select always ellipsizes.
+function updateChip(){ const el = $('#chip-txt'); if(el && S.ins) el.textContent = S.perc ? 'Perc' : (S.ins.short || S.ins.name); }
 function syncPinned(){
   const off = S.view==='home' || !!S.perc;
   ['.strip-wrap', '#pin-note', '#prev', '#next'].forEach(sel => { $(sel).hidden = off; });
-  document.body.classList.toggle('no-note', off);
+  document.body.classList.toggle('no-note', off); updateChip();
 }
 function openSearch(){ document.body.classList.add('search-open'); $('#search-btn').setAttribute('aria-expanded', 'true'); $('#q').focus(); }
 function closeSearch(){ document.body.classList.remove('search-open'); $('#search-btn').setAttribute('aria-expanded', 'false'); }

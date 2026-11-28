@@ -29,6 +29,7 @@ body{overflow-anchor:none}
 .pin-bar .inst-pick select:hover{border-color:var(--brass)}
 .pin-bar .inst-pick select option, .pin-bar .inst-pick select optgroup{background:var(--surface); color:var(--ink)}
 .pin-bar .inst-pick::after{top:calc(50% - 6px); border-color:var(--brass)}
+.chip-txt{display:none}
 .pin-note{font:700 26px/1 var(--f-mono); min-width:3.4ch; color:var(--ink); white-space:nowrap}
 .pin-step, .pin-bar .icon-btn{width:40px; height:40px; padding:0; flex:none; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:18px; line-height:1; cursor:pointer}
 .pin-step:hover:not(:disabled){border-color:var(--ink)}
@@ -55,9 +56,10 @@ body{overflow-anchor:none}
   .pin-bar .brand{font-size:0}
   .logo-btn{width:44px; justify-content:center}
   .logo-t{display:none}
-  .pin-bar .inst-pick{flex:1 1 0; min-width:0; max-width:170px; margin-right:4px}
-  .pin-bar .inst-pick select{width:100%; min-width:0; height:44px; padding:0 26px 0 10px}
-  .pin-bar .inst-pick::after{right:11px}
+  .pin-bar .inst-pick{flex:0 0 auto; display:block; min-width:44px; margin-right:2px}
+  .chip-txt{display:block; position:relative; z-index:1; pointer-events:none; height:44px; line-height:44px; padding:0 22px 0 9px; white-space:nowrap; font:600 13.5px/44px var(--f-body); color:var(--brass)}
+  .pin-bar .inst-pick select{position:absolute; inset:0; width:100%; min-width:0; height:44px; padding:0; color:transparent}
+  .pin-bar .inst-pick::after{right:9px; z-index:2}
   .pin-note{font-size:22px; min-width:0; margin-right:auto; padding-left:4px}
   .pin-bar.pin-bar .pin-step, .pin-bar .icon-btn{width:44px; height:44px; border:0; background:none; border-radius:10px}
   .pin-search-btn{display:grid}

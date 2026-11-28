@@ -64,6 +64,20 @@
       r.push(ok(vis('#q'), 'phone search button reveals the search field'));
       document.getElementById('search-btn').click();
     }
+    if (!wide) {
+      // chip must name the instrument unambiguously for every instrument: label not clipped, bar not overflowing
+      const bad = [];
+      for (const ins of INSTRUMENTS.filter(i => !i.variantOf || true)) {
+        selectInst(ins.id); await frames(1);
+        const t = document.getElementById('chip-txt'), lab = t.parentElement, bar = document.querySelector('.top-in');
+        const tw = t.scrollWidth, lw = lab.getBoundingClientRect().width;
+        const sw = bar.scrollWidth, cw = bar.clientWidth;
+        const btns = ['#logo-btn', '#prev', '#next', '#search-btn', '#set-btn'].map(x => document.querySelector(x).getBoundingClientRect());
+        const inView = btns.every(b => b.right <= innerWidth + 0.5 && b.left >= 0);
+        if (t.textContent !== (ins.short || ins.name) || tw > lw + 0.5 || sw > cw + 0.5 || !inView) bad.push(ins.id + '(' + t.textContent + ' ' + Math.round(tw) + '/' + Math.round(lw) + ', bar ' + sw + '/' + cw + ')');
+      }
+      r.push(ok(bad.length === 0, 'chip shows unclipped short name for all ' + INSTRUMENTS.length + ' instruments' + (bad.length ? ': ' + bad.join(', ') : '')));
+    }
     // Home: logo goes Home; readout, prev/next, strip hidden
     document.getElementById('logo-btn').click(); await frames(1);
     r.push(ok(vis('#home') && !vis('.strip-wrap') && !vis('#pin-note') && !vis('#prev') && !vis('#next'), 'logo opens Home; strip, readout and prev/next hidden'));
