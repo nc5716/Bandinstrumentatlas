@@ -4,7 +4,7 @@ function init(){
   S.labels = saved.labels !== false; S.anim = saved.anim !== false;
   S.acc = SPELL[saved.acc] ? saved.acc : 'mixed'; PCN = SPELL[S.acc];
   document.querySelectorAll('.acc-b').forEach(b => { const on = b.dataset.a===S.acc; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
-  S.view = VIEWS[saved.view] && !['quiz'].includes(saved.view) ? saved.view : 'note';
+  S.view = VIEWS[saved.view] && !['quiz','home'].includes(saved.view) ? saved.view : 'note';
   initScales();
   $('#opt-labels').checked = S.labels; $('#opt-anim').checked = S.anim;
   document.documentElement.classList.toggle('no-anim', !S.anim);
@@ -12,13 +12,14 @@ function init(){
   const h = location.hash.replace('#','');
   const ids = INSTRUMENTS.map(i => i.id);
   let rawBfa = null; try{ rawBfa = localStorage.getItem('bfa'); }catch(e){}
-  const route = startRoute(h, rawBfa, ids, HASHV); // 'home' behaves like a saved restore until Task 3 builds Home
+  const route = startRoute(h, rawBfa, ids, HASHV);
   const parsed = route==='restore-hash' ? parseHash(h, ids, HASHV) : null;
   if(parsed && parsed.kind==='inst'){ id = parsed.inst; S.view = parsed.view; S.hargs = h.split('~')[0].split('-').slice(2); note = parsed.note ? parseNote(parsed.note) : null; }
   const percStart = (parsed && parsed.kind==='perc') || (!h && id==='percussion');
   if(id==='percussion') id = null;
   selectInst(id || 'clarinet', note);
   setView(S.view);
+  if(route==='home'){ goHome(); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
   if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined);
   document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
@@ -32,7 +33,7 @@ function init(){
   document.addEventListener('keydown', e => { if(e.key==='Escape' && !sp.hidden){ sp.hidden = true; sb.setAttribute('aria-expanded', false); sb.focus(); } });
   const hdr = document.querySelector('header.top'), setH = () => document.documentElement.style.setProperty('--hdr', hdr.offsetHeight+'px');
   setH(); if(window.ResizeObserver) new ResizeObserver(setH).observe(hdr); else addEventListener('resize', setH);
-  $('#inst-sel').addEventListener('change', e => { markPush(); if(e.target.value==='percussion') showPerc(); else selectInst(e.target.value, S.note); });
+  $('#inst-sel').addEventListener('change', e => { markPush(); if(e.target.value==='percussion'){ homeLeave(); showPerc(); } else { selectInst(e.target.value, S.note); if(S.view==='home'){ store.set({seen:true}); setView('note'); } } });
   $('#inst-var').addEventListener('click', e => { const b = e.target.closest('.var-b'); if(b && b.dataset.id!==S.ins.id){ markPush(); selectInst(b.dataset.id, S.note); } });
   window.addEventListener('popstate', restoreFromHash);
   $('#strip').addEventListener('click', e => { const b = e.target.closest('.nk'); if(b && !b.disabled) selectNote(+b.dataset.n); });

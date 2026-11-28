@@ -1,0 +1,21 @@
+/* ===== Navigation: Home overview ===== */
+.vt-home{display:none}
+#home{display:block}
+.home-bar{display:none}
+.home-body{display:flex; flex-direction:column; gap:12px; padding:16px 0}
+.home-welcome{background:var(--ink); color:var(--bg); border-radius:16px; padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:10px}
+.home-welcome h2{margin:0; font:700 22px var(--f-body); color:var(--bg)}
+.home-welcome p{margin:0; font-size:13.5px; color:color-mix(in srgb, var(--bg) 85%, transparent); max-width:60ch}
+.home-pick{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border:0; border-radius:10px; background:var(--brass-soft); color:var(--brass); font:600 14px var(--f-body); cursor:pointer}
+.home-label{margin:6px 0 0; font:700 11px var(--f-body); letter-spacing:.1em; color:var(--muted)}
+.home-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.home-card{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:12px; min-height:44px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; color:var(--ink); font-family:var(--f-body)}
+.home-card:hover{border-color:var(--brass)}
+.hc-t{font-weight:600; font-size:15px; color:var(--ink)}
+.hc-d{font-size:12.5px; color:var(--muted)}
+@media (min-width:720px){ .vt-home{display:inline-block} }
+@media (max-width:719px){
+  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-bar{display:block; padding:10px 0; border-bottom:1px solid var(--line); background:var(--surface)}
+  .home-logo{margin:0; font:700 26px var(--f-display); letter-spacing:.02em; color:var(--ink)}
+}

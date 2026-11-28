@@ -95,7 +95,7 @@ function renderOverview(){
   $('#ov-title').textContent = `${ins.name}: every note, ${nm(ins.min)} to ${nm(ins.max)}`;
 }
 const VIEWS = {
-  note:{sec:'#note'}, range:{sec:'#overview', h:'range'}, scale:{sec:'#scales', h:'scales'},
+  home:{sec:'#home'}, note:{sec:'#note'}, range:{sec:'#overview', h:'range'}, scale:{sec:'#scales', h:'scales'},
   explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'}
 };
 const HASHV = Object.fromEntries(Object.entries(VIEWS).filter(([k,v])=>v.h).map(([k,v])=>[v.h,k]));
@@ -108,16 +108,18 @@ function renderView(fresh){
   else if(v==='quiz') renderQuiz(fresh);
   else if(v==='tools') renderTools();
   else if(v==='learn') renderLearn();
+  else if(v==='home') renderHome();
   else { renderNote(); requestAnimationFrame(scrollStrip); }
 }
 function setView(v){
   const prev = S.view;
   if(v!=='scale' && typeof stopScale==='function' && SC.playing) stopScale();
   if(prev!==v && typeof leaveView==='function') leaveView(prev, v);
-  S.view = v; store.set({view:v});
+  S.view = v; if(v!=='home') store.set({view:v}); // Home is never saved as the view
   document.querySelectorAll('.vt').forEach(b => { const on = b.dataset.v===v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==v;
   $('.strip-wrap').hidden = v!=='note';
+  document.querySelector('main > .ihead').hidden = v==='home';
   renderView(prev!==v);
 }
 function setAcc(a){
