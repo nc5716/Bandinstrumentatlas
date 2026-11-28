@@ -112,10 +112,18 @@
       r.push(ok(shown.length === 7, 'phone shows 7 tabs (got ' + shown.length + ')'));
       const inside = shown.every(b => { const x = b.getBoundingClientRect(); return x.left >= 0 && x.right <= w + 0.5; });
       r.push(ok(inside && bar.scrollWidth <= bar.clientWidth + 0.5, 'all tabs inside ' + w + 'px, .vtabs no overflow (' + bar.scrollWidth + '/' + bar.clientWidth + ')'));
+      const narrow = shown.filter(b => b.getBoundingClientRect().width < 44);
+      r.push(ok(narrow.length === 0, 'every tab at least 44px wide at ' + w + 'px (min ' + Math.min(...shown.map(b => b.getBoundingClientRect().width)).toFixed(1) + ')'));
       const short = shown.filter(b => b.getBoundingClientRect().height < 44);
       r.push(ok(short.length === 0, 'every tab at least 44px tall' + (short.length ? ': ' + short.length + ' short' : '')));
       const labels = [...document.querySelectorAll('.vt-label')].filter(l => l.offsetParent !== null);
       r.push(ok(labels.length === 1 && labels[0].closest('.vt').classList.contains('is-on'), 'exactly one visible .vt-label, on the active tab (got ' + labels.length + ')'));
+      const lab = labels[0], pill = lab.closest('.vt').getBoundingClientRect(), lr = lab.getBoundingClientRect();
+      r.push(ok(lab.scrollWidth <= lab.clientWidth + 0.5 && lr.left >= pill.left - 0.5 && lr.right <= pill.right + 0.5, 'active label fits inside its pill (label ' + Math.round(lr.width) + 'px, pill ' + Math.round(pill.width) + 'px)'));
+      document.querySelector('.vt[data-v="range"]').click();
+      const rl = document.querySelector('.vt[data-v="range"] .vt-label'), rp = document.querySelector('.vt[data-v="range"]').getBoundingClientRect(), rr = rl.getBoundingClientRect();
+      r.push(ok(rl.textContent.trim().startsWith('Range') && rl.scrollWidth <= rl.clientWidth + 0.5 && rr.left >= rp.left - 0.5 && rr.right <= rp.right + 0.5, 'Range tab label fits its pill (' + Math.round(rr.width) + 'px in ' + Math.round(rp.width) + 'px)'));
+      document.querySelector('.vt[data-v="note"]').click();
       const br = bar.getBoundingClientRect();
       r.push(ok(pos === 'fixed' && Math.round(br.bottom) === innerHeight, 'tab bar fixed to the bottom edge (position ' + pos + ', bottom ' + Math.round(br.bottom) + ')'));
       const pb = parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom);
@@ -126,6 +134,95 @@
       r.push(ok([...document.querySelectorAll('.vt-ico')].every(i => getComputedStyle(i).display === 'none'), 'desktop: icons hidden'));
       r.push(ok(pos !== 'fixed' && bar.getBoundingClientRect().top < innerHeight / 2, 'desktop: tab row is not pinned to the bottom (position ' + pos + ')'));
     }
+    return r;
+  };
+  // Sub-tabs. Flute is an All-Virginia instrument; alto flute is not (VA table).
+  const tabs = sec => [...document.querySelectorAll(sec + ' [role=tablist] [role=tab]')];
+  const labelsOf = sec => tabs(sec).map(b => b.textContent.trim());
+  const selected = sec => tabs(sec).filter(b => b.getAttribute('aria-selected') === 'true').map(b => b.dataset.id);
+  window.checkSubtabs = () => ['NAV:#flute-scales|{"ins":"flute","seen":true}|checkSubtabs2'];
+  window.checkSubtabs2 = async () => {
+    const r = [], wide = innerWidth >= 720;
+    const one = (sec, name) => {
+      const lists = [...document.querySelectorAll(sec + ' [role=tablist]')].filter(e => e.offsetParent !== null);
+      const title = document.querySelector(sec + ' .view-title, ' + sec + ' .pc-title');
+      r.push(ok(lists.length === 1, name + ' shows exactly one tablist (got ' + lists.length + ')'));
+      r.push(ok(title && title.offsetParent !== null && (title.compareDocumentPosition(lists[0]) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0, name + ' has a title above its tablist (' + (title && title.textContent) + ')'));
+    };
+    // Scales on a VA instrument
+    one('#scales', 'Scales'); r.push(ok(JSON.stringify(labelsOf('#scales')) === JSON.stringify(['Scale practice', 'Audition drill', 'Audition checklist']), 'Scales labels on flute: ' + labelsOf('#scales').join(' | ')));
+    tabs('#scales').find(b => b.dataset.id === 'drill').click(); await frames(2);
+    r.push(ok(vis('#drill') && selected('#scales')[0] === 'drill', 'Scales: Audition drill tab opens the drill'));
+    r.push(ok(document.activeElement && document.activeElement.dataset.id === 'drill', 'focus stays on the picked tab after re-render'));
+    r.push(ok((JSON.parse(localStorage.getItem('bfa')).sub || {}).scale === 'drill', 'drill saved in bfa.sub.scale'));
+    // arrow keys
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await frames(2);
+    r.push(ok(selected('#scales')[0] === 'list' && document.activeElement.dataset.id === 'list' && vis('#sc-checklist'), 'ArrowRight moves to checklist and keeps focus'));
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true })); await frames(2);
+    r.push(ok(selected('#scales')[0] === 'practice', 'Home goes to the first tab'));
+    tabs('#scales').find(b => b.dataset.id === 'drill').click(); await frames(2);
+    // Non-VA instrument: one tab, Practice panel shown
+    selectInst('altoflute'); await frames(2);
+    r.push(ok(tabs('#scales').length === 1 && selected('#scales')[0] === 'practice', 'non-VA Scales shows 1 tab (' + labelsOf('#scales').join('|') + ')'));
+    r.push(ok(vis('#sc-body') && !vis('#drill') && !vis('#sc-checklist'), 'non-VA with saved drill shows the Practice panel'));
+    r.push(ok((JSON.parse(localStorage.getItem('bfa')).sub || {}).scale === 'drill', 'fallback does not overwrite the saved drill'));
+    selectInst('flute'); await frames(1);
+    // Quiz
+    setView('quiz'); await frames(2); one('#quiz', 'Quiz');
+    r.push(ok(JSON.stringify(labelsOf('#quiz')) === JSON.stringify(['Build the fingering', 'Name the note', 'Flashcards']), 'Quiz labels on flute: ' + labelsOf('#quiz').join(' | ')));
+    r.push(ok(document.querySelectorAll('.qz-m').length === 0, 'old .qz-m buttons are gone'));
+    tabs('#quiz').find(b => b.dataset.id === 'cards').click(); await frames(2);
+    r.push(ok(selected('#quiz')[0] === 'cards' && vis('#qz-card'), 'Quiz: Flashcards tab shows the card'));
+    selectInst('trumpet'); await frames(2);
+    r.push(ok(labelsOf('#quiz')[1] === 'Pick the fingering', 'Quiz middle label on a brass instrument: ' + labelsOf('#quiz')[1]));
+    selectInst('flute'); await frames(1);
+    // Learn
+    setView('learn'); await frames(2); one('#learn', 'Learn');
+    r.push(ok(labelsOf('#learn').length === 2 && labelsOf('#learn')[1] === 'Rhythms', 'Learn labels: ' + labelsOf('#learn').join(' | ')));
+    tabs('#learn').find(b => b.dataset.id === 'rhythm').click(); await frames(2);
+    r.push(ok(selected('#learn')[0] === 'rhythm' && !!document.querySelector('#learn .rh-card, #learn .rh-list, #learn [data-r]'), 'Learn: Rhythms tab shows rhythms'));
+    // Tools
+    setView('tools'); await frames(2); one('#tools', 'Tools');
+    r.push(ok(JSON.stringify(labelsOf('#tools')) === JSON.stringify(['Tuner', 'Drone', 'Metronome', 'Transpose']), 'Tools labels: ' + labelsOf('#tools').join(' | ')));
+    const panelsShown = () => [...document.querySelectorAll('#tools .tl-grid > .panel')].filter(p => p.offsetParent !== null).map(p => p.dataset.tp);
+    r.push(ok(JSON.stringify(panelsShown()) === '["tuner"]', 'Tools opens on Tuner only (' + panelsShown() + ')'));
+    for (const [id, want] of [['drone', 'drone'], ['metro', 'metro'], ['transpose', 'transpose'], ['tuner', 'tuner']]) {
+      tabs('#tools').find(b => b.dataset.id === id).click(); await frames(1);
+      r.push(ok(JSON.stringify(panelsShown()) === JSON.stringify([want]), 'Tools -> ' + id + ' shows only that panel (' + panelsShown() + ')'));
+    }
+    tabs('#tools').find(b => b.dataset.id === 'drone').click(); await frames(1);
+    try { document.getElementById('dr-go').click(); } catch (e) {}
+    const started = !!TL.drone;
+    tabs('#tools').find(b => b.dataset.id === 'metro').click(); await frames(1);
+    r.push(ok(!started || !TL.drone, 'leaving Drone stops the drone' + (started ? '' : ' (audio did not start in this browser; not exercised)')));
+    try { document.getElementById('mt-go').click(); } catch (e) {}
+    const mstart = !!TL.met;
+    tabs('#tools').find(b => b.dataset.id === 'tuner').click(); await frames(1);
+    r.push(ok(!mstart || !TL.met, 'leaving Metronome stops it' + (mstart ? '' : ' (audio did not start; not exercised)')));
+    tabs('#tools').find(b => b.dataset.id === 'drone').click(); await frames(1);
+    // Percussion
+    showPerc(); await frames(2); one('#perc', 'Percussion');
+    r.push(ok(JSON.stringify(labelsOf('#perc')) === JSON.stringify(['Rudiments', 'Rhythms', 'Mallets & timpani']), 'Percussion labels: ' + labelsOf('#perc').join(' | ')));
+    tabs('#perc').find(b => b.dataset.id === 'mallets').click(); await frames(2);
+    r.push(ok(location.hash === '#percussion-mallets' && selected('#perc')[0] === 'mallets', 'Percussion sub-tab sets the hash ' + location.hash));
+    if (!wide) {
+      setView('tools'); await frames(1);
+      const tl = document.querySelector('#tools .subtabs');
+      r.push(ok(tl.scrollWidth <= tl.clientWidth + 0.5 && [...tl.children].every(b => b.scrollWidth <= b.clientWidth + 0.5), 'Tools sub-tabs fit at ' + innerWidth + 'px without clipping'));
+      showPerc(); await frames(1);
+      const small = [...document.querySelectorAll('.subtab')].filter(b => b.offsetParent !== null && b.getBoundingClientRect().height < 44);
+      r.push(ok(small.length === 0, 'phone sub-tabs are at least 44px tall'));
+      r.push(ok(document.documentElement.scrollWidth <= innerWidth + 0.5, 'Percussion page does not overflow sideways'));
+    }
+    // reload: last sub per view restored (saved view is Scales)
+    r.push('NAV:|{"ins":"flute","seen":true,"view":"scale","sub":{"scale":"drill","quiz":"cards","learn":"rhythm","tools":"drone"}}|checkSubtabs3');
+    return r;
+  };
+  window.checkSubtabs3 = async () => {
+    const r = [ok(vis('#scales') && selected('#scales')[0] === 'drill' && vis('#drill'), 'reload restores Scales -> Audition drill (' + selected('#scales') + ')')];
+    setView('quiz'); await frames(2); r.push(ok(selected('#quiz')[0] === 'cards', 'reload restores Quiz -> Flashcards'));
+    setView('learn'); await frames(2); r.push(ok(selected('#learn')[0] === 'rhythm', 'reload restores Learn -> Rhythms'));
+    setView('tools'); await frames(2); r.push(ok(selected('#tools')[0] === 'drone', 'reload restores Tools -> Drone'));
     return r;
   };
 })();

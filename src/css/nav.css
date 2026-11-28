@@ -79,13 +79,25 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 /* Desktop (>=720px): text tabs as before; icons hidden. */
 .vt-ico{display:none}
 @media (max-width:719px){
-  main > .vtabs{position:fixed; left:0; right:0; bottom:0; top:auto; z-index:20; box-sizing:border-box; height:calc(64px + env(safe-area-inset-bottom)); margin:0; padding:0 4px env(safe-area-inset-bottom); gap:0; align-items:stretch; background:var(--surface); border-top:1px solid var(--line); border-bottom:0}
+  main > .vtabs{position:fixed; left:0; right:0; bottom:0; top:auto; z-index:20; box-sizing:border-box; height:calc(64px + env(safe-area-inset-bottom)); margin:0; padding:0 0 env(safe-area-inset-bottom); gap:0; align-items:stretch; background:var(--surface); border-top:1px solid var(--line); border-bottom:0}
   .vtabs .vt-home{display:none}
-  .vt{flex:1 1 0; min-width:0; height:54px; margin:4px 2px; padding:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-bottom:0; border-radius:10px; background:none; color:var(--muted); font:inherit}
+  .vt{flex:1 1 0; min-width:0; height:54px; margin:4px 0; padding:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-bottom:0; border-radius:10px; background:none; color:var(--muted); font:inherit}
   .vt-ico{display:block; flex:none; width:22px; height:22px}
   .vt-label{display:none; font:600 10.5px/1.1 var(--f-body); text-align:center}
   .vt.is-on{background:var(--brass-soft); color:var(--brass); border-bottom-color:transparent}
+  .vt-more{display:none}
   .vt.is-on .vt-label, .vt:active .vt-label{display:block}
   main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   footer{padding-bottom:calc(26px + 64px + env(safe-area-inset-bottom))}
 }
+
+/* ===== Navigation: page titles and sub-tabs ===== */
+.view-title{margin:0 0 10px; font:700 28px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; color:var(--ink)}
+.subtabs-host{margin:0 0 14px}
+.subtabs{display:flex; gap:2px; padding:3px; background:var(--surface-2); border-radius:10px}
+.subtab{flex:1 1 0; min-width:0; min-height:44px; padding:8px; border:0; border-radius:8px; background:none; color:var(--muted); font:600 13px/1.2 var(--f-body); text-align:center; cursor:pointer}
+.subtab:hover{color:var(--ink)}
+.subtab.is-on{background:var(--surface); color:var(--ink); font-weight:700}
+.subtabs-long .subtab{font-size:12px}
+.tl-grid > .panel:not(.wide){max-width:640px}
+@media (min-width:720px){ .subtab{min-height:36px} .subtabs{display:inline-flex; min-width:min(100%,420px)} .subtab{padding:8px 16px} }

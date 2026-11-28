@@ -129,8 +129,8 @@ function applyScaleArgs(a){
   SC.start = null;
 }
 
+function scPick(id){ if(SC.sub===id) return; stopScale(); paStop(); SC.sub = id; saveSub('scale', id); if(id==='drill' && !DR.cur) drillPick(); markPush(); renderScale(); }
 function initDrill(){
-  document.querySelectorAll('.sc-subb').forEach(b => b.onclick = () => { if(SC.sub===b.dataset.s) return; stopScale(); paStop(); SC.sub = b.dataset.s; if(SC.sub==='drill' && !DR.cur) drillPick(); markPush(); renderScale(); });
   $('#pa-go').onclick = () => PA.on ? paStop() : paStart();
   $('#sc-share').onclick = async () => {
     const url = location.href.split('#')[0] + '#' + scaleHash(), b = $('#sc-share');
@@ -145,7 +145,7 @@ function initDrill(){
     if(t.closest('#dr-work')){ progSet(S.ins.id, DR.cur, 1); stopScale(); drillPick(); renderScale(); return; }
     if(t.closest('#dr-next')){ stopScale(); drillPick(); renderScale(); return; }
     const st = t.closest('.ck-st'); if(st){ const k = itemFromKey(st.dataset.k), cur = progGet(S.ins.id)[st.dataset.k]||0; progSet(S.ins.id, k, (cur+1)%3); renderChecklist(); return; }
-    const go = t.closest('.ck-go'); if(go){ const k = itemFromKey(go.dataset.k); SC.sub = 'drill'; drillSet(k); DR.t0 = performance.now(); clearInterval(DR.timer); DR.timer = setInterval(drillClock, 250); markPush(); renderScale(); return; }
+    const go = t.closest('.ck-go'); if(go){ const k = itemFromKey(go.dataset.k); SC.sub = 'drill'; saveSub('scale', 'drill'); drillSet(k); DR.t0 = performance.now(); clearInterval(DR.timer); DR.timer = setInterval(drillClock, 250); markPush(); renderScale(); return; }
     if(t.closest('#ck-reset')){ const all = store.get().prog||{}; delete all[S.ins.id]; store.set({prog:all}); renderChecklist(); return; }
   });
   $('#scales').addEventListener('change', e => { if(e.target.id==='dr-skip'){ DR.skip = e.target.checked; } });

@@ -62,3 +62,33 @@ function initPinned(){
     new IntersectionObserver(([e]) => document.body.classList.toggle('is-compact', !e.isIntersecting)).observe($('#pin-sentinel'));
   }
 }
+
+/* ===== Navigation UI: shared sub-tabs ===== */
+// Plain functions and var only: init() runs before this file's top level is evaluated.
+var SUBTAB_REFOCUS = null; // id of the tab to refocus after the owning view re-renders (keyboard users keep their place)
+function savedSub(view){ const s = store.get().sub; return s && typeof s === 'object' ? s[view] : undefined; }
+function saveSub(view, id){ const s = store.get().sub; store.set({sub: Object.assign({}, s && typeof s === 'object' ? s : {}, {[view]: id})}); }
+function viewTitle(text){ return `<h2 class="view-title">${esc(text)}</h2>`; }
+// items: {id, label, hidden?}[]. Hidden items are not drawn. onPick(id) runs on click and on arrow/Home/End keys.
+function renderSubtabs(container, items, activeId, onPick, label){
+  const shown = items.filter(i => !i.hidden);
+  if(!shown.length){ container.innerHTML = ''; return; }
+  const cur = shown.some(i => i.id === activeId) ? activeId : shown[0].id;
+  const long = shown.some(i => i.label.length > 14);
+  container.innerHTML = `<div class="subtabs${long ? ' subtabs-long' : ''}" role="tablist"${label ? ` aria-label="${esc(label)}"` : ''}>${shown.map(i =>
+    `<button type="button" class="subtab${i.id === cur ? ' is-on' : ''}" role="tab" data-id="${esc(i.id)}" aria-selected="${i.id === cur}" tabindex="${i.id === cur ? 0 : -1}">${esc(i.label)}</button>`).join('')}</div>`;
+  const list = container.firstElementChild;
+  const pick = id => {
+    SUBTAB_REFOCUS = id; onPick(id);
+    if(SUBTAB_REFOCUS === id){ SUBTAB_REFOCUS = null; const b = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if(b) b.focus(); } // view did not re-render
+  };
+  list.onclick = e => { const b = e.target.closest('.subtab'); if(b && b.dataset.id !== cur) pick(b.dataset.id); };
+  list.onkeydown = e => {
+    const ids = shown.map(i => i.id), at = ids.indexOf(cur);
+    const to = e.key === 'ArrowRight' ? (at + 1) % ids.length : e.key === 'ArrowLeft' ? (at - 1 + ids.length) % ids.length : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
+    if(to < 0) return;
+    e.preventDefault(); e.stopPropagation(); // the page-wide arrow keys step notes; inside a tablist they move between tabs
+    if(ids[to] !== cur) pick(ids[to]);
+  };
+  if(SUBTAB_REFOCUS){ const b = list.querySelector(`[data-id="${CSS.escape(SUBTAB_REFOCUS)}"]`); if(b){ b.focus(); SUBTAB_REFOCUS = null; } }
+}

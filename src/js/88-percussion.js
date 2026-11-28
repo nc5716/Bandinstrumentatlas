@@ -137,15 +137,17 @@ function rudimentsHtml(){
   return h;
 }
 function percHtml(){
-  const subs = [['rudiments','Rudiments'],['rhythms','Rhythms'],['mallets','Mallets & timpani']];
   let h = `<div class="ihead"><h2 class="pc-title">Percussion</h2><p class="ih-meta">Snare rudiments · rhythm reading · mallet &amp; timpani ranges</p></div>
-    <div class="seg sc-subtabs" role="group" aria-label="Percussion topics">${subs.map(([k,l])=>`<button class="pc-sub ${PC.sub===k?'is-on':''}" data-s="${k}" aria-pressed="${PC.sub===k}">${l}</button>`).join('')}</div>`;
+    <div id="pc-tabs" class="subtabs-host"></div>`;
   if(PC.sub==='rudiments') h += rudimentsHtml();
   else if(PC.sub==='rhythms') h += rhythmsHtml(true);
   else h += `<div class="ln-stack">${renderPerc()}</div>`;
   return h;
 }
-function renderPercPage(){ $('#perc').innerHTML = percHtml(); }
+function renderPercPage(){
+  $('#perc').innerHTML = percHtml();
+  renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics');
+}
 function showPerc(sub){
   if(sub && ['rudiments','rhythms','mallets'].includes(sub)) PC.sub = sub;
   if(!S.perc){ if(typeof leaveView==='function') leaveView(S.view, 'perc'); if(SC.playing) stopScale(); }
@@ -169,7 +171,6 @@ function initPerc(){
   rhBind(box, () => true);
   box.addEventListener('click', e => {
     const t = e.target;
-    const sb = t.closest('.pc-sub'); if(sb){ rudStop(); rhStop(); markPush(); showPerc(sb.dataset.s); return; }
     const f = t.closest('.pc-f'); if(f){ rudStop(); PC.filter = f.dataset.f; renderPercPage(); return; }
     const p = t.closest('.rud-play'); if(p){ const ri = +p.dataset.r; if(PC.play && PC.play.ri===ri) rudStop(); else rudPlay(ri); return; }
     if(t.closest('#tp-hear')){ try{ tone(LN.timp ?? n_('F2'), 0, 2.5, 'tuba'); }catch(e){} return; }

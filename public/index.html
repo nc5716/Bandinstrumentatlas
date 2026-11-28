@@ -498,7 +498,7 @@ footer a{color:var(--brass)}
 @media print{
   :root, :root[data-theme="dark"]{--bg:#fff; --surface:#fff; --surface-2:#eee; --ink:#000; --muted:#333; --line:#bbb; --tube:#eef0f3; --tube-line:#666; --k-off:#fff; --k-line:#222; --k-on:#000; --brass:#7a5208; --brass-soft:#f3e7cc}
   body{background:#fff}
-  header.top, footer, .vtabs, .sc-controls, .sc-subtabs, .strip-wrap, .no-print, #inst-blurb, #persp, .sc-note, .pa-bar, #drill, .xp-bar, .qz-controls, .ck-st + .ck-txt + .ck-go, .ck-go, .panel .row .btn, .btn, .mini{display:none !important}
+  header.top, footer, .vtabs, .sc-controls, .sc-subtabs, .subtabs-host, .view-title, .strip-wrap, .no-print, #inst-blurb, #persp, .sc-note, .pa-bar, #drill, .xp-bar, .qz-controls, .ck-st + .ck-txt + .ck-go, .ck-go, .panel .row .btn, .btn, .mini{display:none !important}
   .print-only{display:block}
   .ihead h2{font-size:28pt}
   .ov, .sc-card, .fcard, .ck, .tt tr{break-inside:avoid}
@@ -807,16 +807,28 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 /* Desktop (>=720px): text tabs as before; icons hidden. */
 .vt-ico{display:none}
 @media (max-width:719px){
-  main > .vtabs{position:fixed; left:0; right:0; bottom:0; top:auto; z-index:20; box-sizing:border-box; height:calc(64px + env(safe-area-inset-bottom)); margin:0; padding:0 4px env(safe-area-inset-bottom); gap:0; align-items:stretch; background:var(--surface); border-top:1px solid var(--line); border-bottom:0}
+  main > .vtabs{position:fixed; left:0; right:0; bottom:0; top:auto; z-index:20; box-sizing:border-box; height:calc(64px + env(safe-area-inset-bottom)); margin:0; padding:0 0 env(safe-area-inset-bottom); gap:0; align-items:stretch; background:var(--surface); border-top:1px solid var(--line); border-bottom:0}
   .vtabs .vt-home{display:none}
-  .vt{flex:1 1 0; min-width:0; height:54px; margin:4px 2px; padding:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-bottom:0; border-radius:10px; background:none; color:var(--muted); font:inherit}
+  .vt{flex:1 1 0; min-width:0; height:54px; margin:4px 0; padding:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-bottom:0; border-radius:10px; background:none; color:var(--muted); font:inherit}
   .vt-ico{display:block; flex:none; width:22px; height:22px}
   .vt-label{display:none; font:600 10.5px/1.1 var(--f-body); text-align:center}
   .vt.is-on{background:var(--brass-soft); color:var(--brass); border-bottom-color:transparent}
+  .vt-more{display:none}
   .vt.is-on .vt-label, .vt:active .vt-label{display:block}
   main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   footer{padding-bottom:calc(26px + 64px + env(safe-area-inset-bottom))}
 }
+
+/* ===== Navigation: page titles and sub-tabs ===== */
+.view-title{margin:0 0 10px; font:700 28px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; color:var(--ink)}
+.subtabs-host{margin:0 0 14px}
+.subtabs{display:flex; gap:2px; padding:3px; background:var(--surface-2); border-radius:10px}
+.subtab{flex:1 1 0; min-width:0; min-height:44px; padding:8px; border:0; border-radius:8px; background:none; color:var(--muted); font:600 13px/1.2 var(--f-body); text-align:center; cursor:pointer}
+.subtab:hover{color:var(--ink)}
+.subtab.is-on{background:var(--surface); color:var(--ink); font-weight:700}
+.subtabs-long .subtab{font-size:12px}
+.tl-grid > .panel:not(.wide){max-width:640px}
+@media (min-width:720px){ .subtab{min-height:36px} .subtabs{display:inline-flex; min-width:min(100%,420px)} .subtab{padding:8px 16px} }
 </style>
 </head>
 <body>
@@ -866,11 +878,12 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
       <div class="ih-more" id="ih-more" hidden><p id="inst-blurb"></p><p id="persp"></p></div>
     </div>
     <nav class="vtabs" aria-label="View">
-      <button class="vt vt-home" data-v="home" aria-pressed="false" aria-label="Home" title="Home"><span class="vt-label">Home</span></button><button class="vt is-on" data-v="note" aria-pressed="true" aria-label="Note" title="Note"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="vt-label">Note</span></button><button class="vt" data-v="range" aria-pressed="false" aria-label="Range chart" title="Range chart"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="vt-label">Range chart</span></button><button class="vt" data-v="scale" aria-pressed="false" aria-label="Scales" title="Scales"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg><span class="vt-label">Scales</span></button><button class="vt" data-v="explore" aria-pressed="false" aria-label="Explore" title="Explore"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="vt-label">Explore</span></button><button class="vt" data-v="quiz" aria-pressed="false" aria-label="Quiz" title="Quiz"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="vt-label">Quiz</span></button><button class="vt" data-v="tools" aria-pressed="false" aria-label="Tools" title="Tools"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="vt-label">Tools</span></button><button class="vt" data-v="learn" aria-pressed="false" aria-label="Learn" title="Learn"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/></svg><span class="vt-label">Learn</span></button>
+      <button class="vt vt-home" data-v="home" aria-pressed="false" aria-label="Home" title="Home"><span class="vt-label">Home</span></button><button class="vt is-on" data-v="note" aria-pressed="true" aria-label="Note" title="Note"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="vt-label">Note</span></button><button class="vt" data-v="range" aria-pressed="false" aria-label="Range chart" title="Range chart"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="vt-label">Range<span class="vt-more"> chart</span></span></button><button class="vt" data-v="scale" aria-pressed="false" aria-label="Scales" title="Scales"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg><span class="vt-label">Scales</span></button><button class="vt" data-v="explore" aria-pressed="false" aria-label="Explore" title="Explore"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="vt-label">Explore</span></button><button class="vt" data-v="quiz" aria-pressed="false" aria-label="Quiz" title="Quiz"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="vt-label">Quiz</span></button><button class="vt" data-v="tools" aria-pressed="false" aria-label="Tools" title="Tools"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="vt-label">Tools</span></button><button class="vt" data-v="learn" aria-pressed="false" aria-label="Learn" title="Learn"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/></svg><span class="vt-label">Learn</span></button>
     </nav>
     <section id="home" hidden></section>
     <section id="scales" hidden>
-      <div class="seg sc-subtabs" role="group" aria-label="Scale tools"><button class="sc-subb" data-s="practice">Scale practice</button><button class="sc-subb" data-s="drill">Audition drill</button><button class="sc-subb" data-s="list">Audition checklist</button></div>
+      <h2 class="view-title">Scales</h2>
+      <div id="sc-tabs" class="subtabs-host"></div>
       <div class="va-only" id="drill" hidden></div>
       <div class="sc-controls">
         <label class="fld pr-only nc"><span>Key</span><select id="sc-key"></select></label>
@@ -906,8 +919,10 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
     </section>
     <section id="perc" hidden></section>
     <section id="tools" hidden>
+      <h2 class="view-title">Tools</h2>
+      <div id="tl-tabs" class="subtabs-host"></div>
       <div class="tl-grid">
-        <div class="panel" id="tn-panel">
+        <div class="panel" id="tn-panel" data-tp="tuner">
           <div class="panel-h"><h3>Tuner</h3><span class="ct" id="tn-ins"></span></div>
           <div class="tn-read idle" id="tn-read">
             <svg class="tn-dial" viewBox="0 0 300 170" aria-hidden="true">
@@ -924,7 +939,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
           <div class="row"><button class="btn primary" id="tn-go">🎤 Start tuner</button><label class="fld inl"><span>A = <b id="tn-a4v">440</b> Hz</span><input id="tn-a4" type="range" min="436" max="446" step="1" value="440"></label></div>
           <p class="fine" id="tn-msg">The tuner only listens while it is on. Nothing is recorded or sent anywhere.</p>
         </div>
-        <div class="panel">
+        <div class="panel" data-tp="drone">
           <div class="panel-h"><h3>Drone</h3><span class="ct">a steady reference pitch to tune and play scales against</span></div>
           <div class="row">
             <label class="fld"><span>Pitch</span><select id="dr-note"></select></label>
@@ -934,7 +949,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
           <p class="nsub" id="dr-written"></p>
           <div class="row"><button class="btn primary" id="dr-go">▶ Start drone</button><button class="btn" id="tl-drone-bb">Concert B♭ tuning note</button><label class="chk"><input type="checkbox" id="dr-fifth"> Add the 5th</label></div>
         </div>
-        <div class="panel">
+        <div class="panel" data-tp="metro">
           <div class="panel-h"><h3>Metronome</h3><span class="ct" id="mt-word"></span></div>
           <div class="mt-top"><button class="btn mt-step" data-d="-1" aria-label="Slower by 1">−</button><p class="mt-bpm"><b id="mt-bpm">90</b><span>BPM</span></p><button class="btn mt-step" data-d="1" aria-label="Faster by 1">+</button></div>
           <input id="mt-tempo" class="mt-range" type="range" min="30" max="240" value="90" aria-label="Tempo">
@@ -945,7 +960,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
           </div>
           <div class="row"><button class="btn primary" id="mt-go">▶ Start</button><button class="btn" id="mt-tap">Tap tempo</button><label class="chk"><input type="checkbox" id="mt-acc" checked> Accent beat 1</label></div>
         </div>
-        <div class="panel wide">
+        <div class="panel wide" data-tp="transpose">
           <div class="panel-h"><h3>Whole-band transposition</h3><span class="ct">what each section reads when the director calls a concert key or pitch</span></div>
           <div class="row"><div class="seg"><button class="tl-tm" data-m="key">Concert key</button><button class="tl-tm" data-m="note">Concert pitch</button></div><select id="tl-trans-key" class="pill-sel" aria-label="Concert key"></select><select id="tl-trans-note" class="pill-sel" aria-label="Concert pitch"></select><button class="btn" onclick="window.print()">🖨 Print</button></div>
           <div id="tl-table" class="tt-wrap"></div>
@@ -2815,10 +2830,12 @@ const SC = { mode:'practice', octsMax:3, type:'major', key:[6,-1], basis:'concer
 function scaleTonics(){ return SC.type==='major' ? MAJOR_KEYS : MINOR_KEYS; }
 const sortKeys = list => list.slice().sort((p,q)=> ((NAT[p[0]]+p[1]+12)%12) - ((NAT[q[0]]+q[1]+12)%12) || p[1]-q[1]);
 function renderScaleControls(){
-  SC.sub = SC.sub || 'practice';
+  // Drill and checklist exist only for All-Virginia audition instruments (the table VA); anything else falls back to Practice
+  const vaOk = !!VA[S.ins.id];
+  SC.sub = subFor('scale', SC.sub || 'practice', vaOk ? ['practice','drill','list'] : ['practice']);
+  renderSubtabs($('#sc-tabs'), [{id:'practice', label:'Scale practice'}, {id:'drill', label:'Audition drill', hidden:!vaOk}, {id:'list', label:'Audition checklist', hidden:!vaOk}], SC.sub, scPick, 'Scale tools');
   SC.mode = SC.sub==='practice' ? 'practice' : 'va';
   const ins = S.ins, va = SC.mode==='va';
-  document.querySelectorAll('.sc-subb').forEach(b => { const on = b.dataset.s===SC.sub; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('.pr-only').forEach(e => e.hidden = va);
   document.querySelectorAll('.va-only').forEach(e => e.hidden = !va);
   $('#drill').hidden = SC.sub!=='drill';
@@ -2974,6 +2991,7 @@ function playScale(){
 function initScales(){
   const sv = store.get().sc;
   if(sv){ if(SCALE_TYPES[sv.type]) SC.type = sv.type; if(Array.isArray(sv.key)) SC.key = sv.key; if(sv.basis) SC.basis = sv.basis; if(sv.octs) SC.octs = sv.octs; if(Array.isArray(sv.vaKey)) SC.vaKey = sv.vaKey; SC.vaChrom = !!sv.vaChrom; if(['practice','drill','list'].includes(sv.sub)) SC.sub = sv.sub; }
+  { const ss = savedSub('scale'); if(['practice','drill','list'].includes(ss)) SC.sub = ss; }
   const re = () => { SC.start = null; stopScale(); renderScale(); };
   $('#sc-key').onchange = e => { SC.key = e.target.value.split(',').map(Number); re(); };
   $('#sc-type').onchange = e => { SC.type = e.target.value; re(); };
@@ -3407,7 +3425,7 @@ function initExplore(){
 }
 
 /* ===== Practice tools: tuner, drone, metronome, whole-band transposition ===== */
-const TL = { a4:440, drone:null, droneMidi:58, droneOct:3, droneVoice:'ins', met:null, bpm:90, beats:4, sub:1, accent:true, taps:[], tuner:false, trans:'key', transKey:[6,-1], transNote:10 };
+const TL = { a4:440, drone:null, droneMidi:58, droneOct:3, droneVoice:'ins', met:null, bpm:90, beats:4, sub:1, accent:true, taps:[], tuner:false, tab:'tuner', trans:'key', transKey:[6,-1], transNote:10 };
 
 /* --- microphone + pitch detection (shared with scale play-along) --- */
 const MIC = { stream:null, an:null, buf:null, users:0 };
@@ -3547,8 +3565,18 @@ function transTable(){
   return `<table class="tt"><thead><tr><th>Instrument</th><th>Pitched in</th><th>Written note</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
+const TOOL_TABS = [['tuner','Tuner'], ['drone','Drone'], ['metro','Metronome'], ['transpose','Transpose']];
+// Leaving the Tuner, Drone or Metronome sub-tab stops that tool's sound
+function toolsPick(id){
+  if(TL.tab===id) return;
+  if(TL.tab==='tuner') tunerStop(); else if(TL.tab==='drone') droneStop(); else if(TL.tab==='metro') metStop();
+  TL.tab = id; saveSub('tools', id); renderTools();
+}
 function renderTools(){
   const ins = S.ins;
+  TL.tab = subFor('tools', TL.tab, TOOL_TABS.map(t => t[0]));
+  renderSubtabs($('#tl-tabs'), TOOL_TABS.map(([id,label]) => ({id, label})), TL.tab, toolsPick, 'Tools');
+  document.querySelectorAll('#tools .tl-grid > .panel').forEach(p => { p.hidden = p.dataset.tp !== TL.tab; });
   $('#tl-trans-key').innerHTML = MAJOR_KEYS.slice().sort((p,q)=>fifthsOf(...p)-fifthsOf(...q)).map(k=>`<option value="${k[0]},${k[1]}" ${k[0]===TL.transKey[0]&&k[1]===TL.transKey[1]?'selected':''}>${tonicName(k[0],k[1])} major</option>`).join('');
   $('#tl-trans-note').innerHTML = PCN.map((n,i)=>`<option value="${i}" ${i===TL.transNote?'selected':''}>${n}</option>`).join('');
   $('#tl-trans-key').hidden = TL.trans!=='key'; $('#tl-trans-note').hidden = TL.trans!=='note';
@@ -3567,6 +3595,7 @@ function renderTools(){
 }
 function leaveView(prev, next){ if(prev==='tools'){ tunerStop(); } if(prev==='learn' && typeof rhStop==='function') rhStop(); if(prev==='scale' && typeof paStop==='function') paStop(); }
 function initTools(){
+  { const st = savedSub('tools'); if(TOOL_TABS.some(t => t[0]===st)) TL.tab = st; }
   $('#tn-go').onclick = tunerToggle;
   $('#tn-a4').oninput = e => { TL.a4 = +e.target.value; $('#tn-a4v').textContent = TL.a4; if(TL.drone) droneStart(); };
   $('#dr-go').onclick = () => TL.drone ? droneStop() : droneStart();
@@ -3688,16 +3717,14 @@ function renderQuiz(){
   if(!QZ.q) qzNext();
   const box = $('#quiz');
   const keys = sortKeys(MAJOR_KEYS).map(k=>`<option value="${k[0]},${k[1]}">${tonicName(k[0],k[1])} major (written)</option>`).join('');
-  const chooseLabel = ins.brass ? 'Pick the fingering' : 'Name the note';
-  let h = `<div class="sc-controls qz-controls">
-    <div class="fld"><span>Mode</span><div class="seg"><button class="qz-m" data-m="build">Build the fingering</button><button class="qz-m" data-m="choose">${chooseLabel}</button><button class="qz-m" data-m="cards">Flashcards</button></div></div>
+    let h = `${viewTitle('Quiz')}<div id="qz-tabs" class="subtabs-host"></div><div class="sc-controls qz-controls">
     <label class="fld"><span>Notes</span><select id="qz-range"><option value="va">${VA[ins.id]?'All-Virginia range':'Full range'}</option><option value="low">Lower 1½ octaves</option><option value="full">Full range</option></select></label>
     <label class="fld"><span>Only notes in</span><select id="qz-key"><option value="all">Any key (all notes)</option>${keys}</select></label>
     <label class="chk"><input type="checkbox" id="qz-name" ${QZ.showName?'checked':''}> Show note names</label>
   </div>`;
   h += qzScore();
   const q = QZ.q;
-  if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p>`; qzSync(); return; }
+  if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p>`; qzMountTabs(); qzSync(); return; }
   if(QZ.mode==='build'){
     h += `<div class="qz-wrap"><div class="xp-dg" id="qz-dg">${xpDiagram(ins, QZ.X)}${xpControls(ins, QZ.X, 'qz')}</div>
       <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves for this note, then check.') : 'Press the keys for this note on the diagram, then check.'}</p>
@@ -3724,11 +3751,16 @@ function renderQuiz(){
     <div class="row qz-cardbtns" id="qz-cardbtns">${qzCardBtns()}</div>`;
   }
   box.innerHTML = h;
+  qzMountTabs();
   qzSync();
+}
+// The mode labels differ by family: brass picks a fingering, woodwinds name a note
+function qzMountTabs(){
+  const chooseLabel = S.ins.brass ? 'Pick the fingering' : 'Name the note';
+  renderSubtabs($('#qz-tabs'), [{id:'build', label:'Build the fingering'}, {id:'choose', label:chooseLabel}, {id:'cards', label:'Flashcards'}], QZ.mode, id => { QZ.mode = id; saveSub('quiz', id); QZ.q = null; renderQuiz(); }, 'Quiz mode');
 }
 function qzSync(){
   const ins = S.ins;
-  document.querySelectorAll('.qz-m').forEach(b=>{ const on = b.dataset.m===QZ.mode; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); });
   $('#qz-range').value = QZ.range; $('#qz-key').value = QZ.key;
   document.querySelectorAll('#qz-dg svg [data-k]').forEach(g => { g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-pressed', g.classList.contains('on')); });
   setHash(ins.id+'-quiz'); store.set({ins:ins.id});
@@ -3749,10 +3781,10 @@ function qzCheckBuild(){
   qzMark(ok, m); QZ.feedback = fb; renderQuiz();
 }
 function initQuiz(){
+  { const sm = savedSub('quiz'); if(['build','choose','cards'].includes(sm)) QZ.mode = sm; }
   const box = $('#quiz');
   box.addEventListener('click', e => {
     const t = e.target;
-    const md = t.closest('.qz-m'); if(md){ QZ.mode = md.dataset.m; QZ.q = null; renderQuiz(); return; }
     const k = t.closest('#qz-dg svg [data-k]'); if(k){ if(!QZ.answered){ xpToggleState(S.ins, QZ.X, k.dataset.k); renderQuiz(); } return; }
     const p = t.closest('#qz-pos button'); if(p){ if(!QZ.answered){ QZ.X.pos = +p.dataset.p; renderQuiz(); } return; }
     const a = t.closest('#qz-att button'); if(a){ if(!QZ.answered){ QZ.X.atts.has(a.dataset.a) ? QZ.X.atts.delete(a.dataset.a) : QZ.X.atts.add(a.dataset.a); renderQuiz(); } return; }
@@ -4079,19 +4111,19 @@ function renderLearnInst(){
 const learnPitch = () => { const ins = S.ins, R = VA[ins.id]; let m = (R ? R.chrom[0] : ins.min) + 7; while(m < ins.max && !fingerings(ins,m).length) m++; return m + ins.tr; };
 function renderLearn(){
   const ins = S.ins, box = $('#learn');
-  if(!['inst','rhythm'].includes(LN.sub)) LN.sub = 'inst';
-  let h = `<div class="seg sc-subtabs" role="group" aria-label="Learn topics"><button class="ln-sub" data-s="inst">${esc(shortName(ins))}</button><button class="ln-sub" data-s="rhythm">Rhythms</button></div>`;
+  LN.sub = subFor('learn', LN.sub, ['inst','rhythm']);
+  let h = `${viewTitle('Learn')}<div id="ln-tabs" class="subtabs-host"></div>`;
   h += LN.sub==='inst' ? `<div class="ln-stack">${renderLearnInst()}</div>` : rhythmsHtml(false);
   box.innerHTML = h;
-  document.querySelectorAll('.ln-sub').forEach(b=>{ const on = b.dataset.s===LN.sub; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); });
+  renderSubtabs($('#ln-tabs'), [{id:'inst', label:shortName(ins)}, {id:'rhythm', label:'Rhythms'}], LN.sub, id => { rhStop(); LN.sub = id; saveSub('learn', id); renderLearn(); }, 'Learn topics');
   setHash(ins.id+'-learn'); store.set({ins:ins.id});
 }
 function initLearn(){
+  { const sl = savedSub('learn'); if(['inst','rhythm'].includes(sl)) LN.sub = sl; }
   const box = $('#learn');
   rhBind(box, () => false);
   box.addEventListener('click', e => {
     const t = e.target;
-    const sb = t.closest('.ln-sub'); if(sb){ rhStop(); LN.sub = sb.dataset.s; renderLearn(); return; }
     const ch = t.closest('.ln-chip, .ln-hear'); if(ch){ playNote(+ch.dataset.n); return; }
     if(t.closest('#ln-series-play')){ seriesList(S.ins).forEach((o,i)=>{ try{ tone(o.m + S.ins.tr, i*.45, .42, voice()); }catch(e){} }); return; }
     const go = t.closest('.ln-go'); if(go){ markPush(); S.note = +go.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); return; }
@@ -4237,15 +4269,17 @@ function rudimentsHtml(){
   return h;
 }
 function percHtml(){
-  const subs = [['rudiments','Rudiments'],['rhythms','Rhythms'],['mallets','Mallets & timpani']];
   let h = `<div class="ihead"><h2 class="pc-title">Percussion</h2><p class="ih-meta">Snare rudiments · rhythm reading · mallet &amp; timpani ranges</p></div>
-    <div class="seg sc-subtabs" role="group" aria-label="Percussion topics">${subs.map(([k,l])=>`<button class="pc-sub ${PC.sub===k?'is-on':''}" data-s="${k}" aria-pressed="${PC.sub===k}">${l}</button>`).join('')}</div>`;
+    <div id="pc-tabs" class="subtabs-host"></div>`;
   if(PC.sub==='rudiments') h += rudimentsHtml();
   else if(PC.sub==='rhythms') h += rhythmsHtml(true);
   else h += `<div class="ln-stack">${renderPerc()}</div>`;
   return h;
 }
-function renderPercPage(){ $('#perc').innerHTML = percHtml(); }
+function renderPercPage(){
+  $('#perc').innerHTML = percHtml();
+  renderSubtabs($('#pc-tabs'), [{id:'rudiments', label:'Rudiments'}, {id:'rhythms', label:'Rhythms'}, {id:'mallets', label:'Mallets & timpani'}], PC.sub, id => { rudStop(); rhStop(); markPush(); showPerc(id); }, 'Percussion topics');
+}
 function showPerc(sub){
   if(sub && ['rudiments','rhythms','mallets'].includes(sub)) PC.sub = sub;
   if(!S.perc){ if(typeof leaveView==='function') leaveView(S.view, 'perc'); if(SC.playing) stopScale(); }
@@ -4269,7 +4303,6 @@ function initPerc(){
   rhBind(box, () => true);
   box.addEventListener('click', e => {
     const t = e.target;
-    const sb = t.closest('.pc-sub'); if(sb){ rudStop(); rhStop(); markPush(); showPerc(sb.dataset.s); return; }
     const f = t.closest('.pc-f'); if(f){ rudStop(); PC.filter = f.dataset.f; renderPercPage(); return; }
     const p = t.closest('.rud-play'); if(p){ const ri = +p.dataset.r; if(PC.play && PC.play.ri===ri) rudStop(); else rudPlay(ri); return; }
     if(t.closest('#tp-hear')){ try{ tone(LN.timp ?? n_('F2'), 0, 2.5, 'tuba'); }catch(e){} return; }
@@ -4482,8 +4515,8 @@ function applyScaleArgs(a){
   SC.start = null;
 }
 
+function scPick(id){ if(SC.sub===id) return; stopScale(); paStop(); SC.sub = id; saveSub('scale', id); if(id==='drill' && !DR.cur) drillPick(); markPush(); renderScale(); }
 function initDrill(){
-  document.querySelectorAll('.sc-subb').forEach(b => b.onclick = () => { if(SC.sub===b.dataset.s) return; stopScale(); paStop(); SC.sub = b.dataset.s; if(SC.sub==='drill' && !DR.cur) drillPick(); markPush(); renderScale(); });
   $('#pa-go').onclick = () => PA.on ? paStop() : paStart();
   $('#sc-share').onclick = async () => {
     const url = location.href.split('#')[0] + '#' + scaleHash(), b = $('#sc-share');
@@ -4498,7 +4531,7 @@ function initDrill(){
     if(t.closest('#dr-work')){ progSet(S.ins.id, DR.cur, 1); stopScale(); drillPick(); renderScale(); return; }
     if(t.closest('#dr-next')){ stopScale(); drillPick(); renderScale(); return; }
     const st = t.closest('.ck-st'); if(st){ const k = itemFromKey(st.dataset.k), cur = progGet(S.ins.id)[st.dataset.k]||0; progSet(S.ins.id, k, (cur+1)%3); renderChecklist(); return; }
-    const go = t.closest('.ck-go'); if(go){ const k = itemFromKey(go.dataset.k); SC.sub = 'drill'; drillSet(k); DR.t0 = performance.now(); clearInterval(DR.timer); DR.timer = setInterval(drillClock, 250); markPush(); renderScale(); return; }
+    const go = t.closest('.ck-go'); if(go){ const k = itemFromKey(go.dataset.k); SC.sub = 'drill'; saveSub('scale', 'drill'); drillSet(k); DR.t0 = performance.now(); clearInterval(DR.timer); DR.timer = setInterval(drillClock, 250); markPush(); renderScale(); return; }
     if(t.closest('#ck-reset')){ const all = store.get().prog||{}; delete all[S.ins.id]; store.set({prog:all}); renderChecklist(); return; }
   });
   $('#scales').addEventListener('change', e => { if(e.target.id==='dr-skip'){ DR.skip = e.target.checked; } });
@@ -4957,6 +4990,36 @@ function initPinned(){
   if(window.IntersectionObserver){
     new IntersectionObserver(([e]) => document.body.classList.toggle('is-compact', !e.isIntersecting)).observe($('#pin-sentinel'));
   }
+}
+
+/* ===== Navigation UI: shared sub-tabs ===== */
+// Plain functions and var only: init() runs before this file's top level is evaluated.
+var SUBTAB_REFOCUS = null; // id of the tab to refocus after the owning view re-renders (keyboard users keep their place)
+function savedSub(view){ const s = store.get().sub; return s && typeof s === 'object' ? s[view] : undefined; }
+function saveSub(view, id){ const s = store.get().sub; store.set({sub: Object.assign({}, s && typeof s === 'object' ? s : {}, {[view]: id})}); }
+function viewTitle(text){ return `<h2 class="view-title">${esc(text)}</h2>`; }
+// items: {id, label, hidden?}[]. Hidden items are not drawn. onPick(id) runs on click and on arrow/Home/End keys.
+function renderSubtabs(container, items, activeId, onPick, label){
+  const shown = items.filter(i => !i.hidden);
+  if(!shown.length){ container.innerHTML = ''; return; }
+  const cur = shown.some(i => i.id === activeId) ? activeId : shown[0].id;
+  const long = shown.some(i => i.label.length > 14);
+  container.innerHTML = `<div class="subtabs${long ? ' subtabs-long' : ''}" role="tablist"${label ? ` aria-label="${esc(label)}"` : ''}>${shown.map(i =>
+    `<button type="button" class="subtab${i.id === cur ? ' is-on' : ''}" role="tab" data-id="${esc(i.id)}" aria-selected="${i.id === cur}" tabindex="${i.id === cur ? 0 : -1}">${esc(i.label)}</button>`).join('')}</div>`;
+  const list = container.firstElementChild;
+  const pick = id => {
+    SUBTAB_REFOCUS = id; onPick(id);
+    if(SUBTAB_REFOCUS === id){ SUBTAB_REFOCUS = null; const b = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if(b) b.focus(); } // view did not re-render
+  };
+  list.onclick = e => { const b = e.target.closest('.subtab'); if(b && b.dataset.id !== cur) pick(b.dataset.id); };
+  list.onkeydown = e => {
+    const ids = shown.map(i => i.id), at = ids.indexOf(cur);
+    const to = e.key === 'ArrowRight' ? (at + 1) % ids.length : e.key === 'ArrowLeft' ? (at - 1 + ids.length) % ids.length : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
+    if(to < 0) return;
+    e.preventDefault(); e.stopPropagation(); // the page-wide arrow keys step notes; inside a tablist they move between tabs
+    if(ids[to] !== cur) pick(ids[to]);
+  };
+  if(SUBTAB_REFOCUS){ const b = list.querySelector(`[data-id="${CSS.escape(SUBTAB_REFOCUS)}"]`); if(b){ b.focus(); SUBTAB_REFOCUS = null; } }
 }
 </script>
 </body>

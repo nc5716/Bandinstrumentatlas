@@ -115,19 +115,19 @@ function renderLearnInst(){
 const learnPitch = () => { const ins = S.ins, R = VA[ins.id]; let m = (R ? R.chrom[0] : ins.min) + 7; while(m < ins.max && !fingerings(ins,m).length) m++; return m + ins.tr; };
 function renderLearn(){
   const ins = S.ins, box = $('#learn');
-  if(!['inst','rhythm'].includes(LN.sub)) LN.sub = 'inst';
-  let h = `<div class="seg sc-subtabs" role="group" aria-label="Learn topics"><button class="ln-sub" data-s="inst">${esc(shortName(ins))}</button><button class="ln-sub" data-s="rhythm">Rhythms</button></div>`;
+  LN.sub = subFor('learn', LN.sub, ['inst','rhythm']);
+  let h = `${viewTitle('Learn')}<div id="ln-tabs" class="subtabs-host"></div>`;
   h += LN.sub==='inst' ? `<div class="ln-stack">${renderLearnInst()}</div>` : rhythmsHtml(false);
   box.innerHTML = h;
-  document.querySelectorAll('.ln-sub').forEach(b=>{ const on = b.dataset.s===LN.sub; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); });
+  renderSubtabs($('#ln-tabs'), [{id:'inst', label:shortName(ins)}, {id:'rhythm', label:'Rhythms'}], LN.sub, id => { rhStop(); LN.sub = id; saveSub('learn', id); renderLearn(); }, 'Learn topics');
   setHash(ins.id+'-learn'); store.set({ins:ins.id});
 }
 function initLearn(){
+  { const sl = savedSub('learn'); if(['inst','rhythm'].includes(sl)) LN.sub = sl; }
   const box = $('#learn');
   rhBind(box, () => false);
   box.addEventListener('click', e => {
     const t = e.target;
-    const sb = t.closest('.ln-sub'); if(sb){ rhStop(); LN.sub = sb.dataset.s; renderLearn(); return; }
     const ch = t.closest('.ln-chip, .ln-hear'); if(ch){ playNote(+ch.dataset.n); return; }
     if(t.closest('#ln-series-play')){ seriesList(S.ins).forEach((o,i)=>{ try{ tone(o.m + S.ins.tr, i*.45, .42, voice()); }catch(e){} }); return; }
     const go = t.closest('.ln-go'); if(go){ markPush(); S.note = +go.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); return; }

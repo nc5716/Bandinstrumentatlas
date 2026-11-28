@@ -106,10 +106,12 @@ const SC = { mode:'practice', octsMax:3, type:'major', key:[6,-1], basis:'concer
 function scaleTonics(){ return SC.type==='major' ? MAJOR_KEYS : MINOR_KEYS; }
 const sortKeys = list => list.slice().sort((p,q)=> ((NAT[p[0]]+p[1]+12)%12) - ((NAT[q[0]]+q[1]+12)%12) || p[1]-q[1]);
 function renderScaleControls(){
-  SC.sub = SC.sub || 'practice';
+  // Drill and checklist exist only for All-Virginia audition instruments (the table VA); anything else falls back to Practice
+  const vaOk = !!VA[S.ins.id];
+  SC.sub = subFor('scale', SC.sub || 'practice', vaOk ? ['practice','drill','list'] : ['practice']);
+  renderSubtabs($('#sc-tabs'), [{id:'practice', label:'Scale practice'}, {id:'drill', label:'Audition drill', hidden:!vaOk}, {id:'list', label:'Audition checklist', hidden:!vaOk}], SC.sub, scPick, 'Scale tools');
   SC.mode = SC.sub==='practice' ? 'practice' : 'va';
   const ins = S.ins, va = SC.mode==='va';
-  document.querySelectorAll('.sc-subb').forEach(b => { const on = b.dataset.s===SC.sub; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('.pr-only').forEach(e => e.hidden = va);
   document.querySelectorAll('.va-only').forEach(e => e.hidden = !va);
   $('#drill').hidden = SC.sub!=='drill';
@@ -265,6 +267,7 @@ function playScale(){
 function initScales(){
   const sv = store.get().sc;
   if(sv){ if(SCALE_TYPES[sv.type]) SC.type = sv.type; if(Array.isArray(sv.key)) SC.key = sv.key; if(sv.basis) SC.basis = sv.basis; if(sv.octs) SC.octs = sv.octs; if(Array.isArray(sv.vaKey)) SC.vaKey = sv.vaKey; SC.vaChrom = !!sv.vaChrom; if(['practice','drill','list'].includes(sv.sub)) SC.sub = sv.sub; }
+  { const ss = savedSub('scale'); if(['practice','drill','list'].includes(ss)) SC.sub = ss; }
   const re = () => { SC.start = null; stopScale(); renderScale(); };
   $('#sc-key').onchange = e => { SC.key = e.target.value.split(',').map(Number); re(); };
   $('#sc-type').onchange = e => { SC.type = e.target.value; re(); };

@@ -1,5 +1,5 @@
 /* ===== Practice tools: tuner, drone, metronome, whole-band transposition ===== */
-const TL = { a4:440, drone:null, droneMidi:58, droneOct:3, droneVoice:'ins', met:null, bpm:90, beats:4, sub:1, accent:true, taps:[], tuner:false, trans:'key', transKey:[6,-1], transNote:10 };
+const TL = { a4:440, drone:null, droneMidi:58, droneOct:3, droneVoice:'ins', met:null, bpm:90, beats:4, sub:1, accent:true, taps:[], tuner:false, tab:'tuner', trans:'key', transKey:[6,-1], transNote:10 };
 
 /* --- microphone + pitch detection (shared with scale play-along) --- */
 const MIC = { stream:null, an:null, buf:null, users:0 };
@@ -139,8 +139,18 @@ function transTable(){
   return `<table class="tt"><thead><tr><th>Instrument</th><th>Pitched in</th><th>Written note</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
+const TOOL_TABS = [['tuner','Tuner'], ['drone','Drone'], ['metro','Metronome'], ['transpose','Transpose']];
+// Leaving the Tuner, Drone or Metronome sub-tab stops that tool's sound
+function toolsPick(id){
+  if(TL.tab===id) return;
+  if(TL.tab==='tuner') tunerStop(); else if(TL.tab==='drone') droneStop(); else if(TL.tab==='metro') metStop();
+  TL.tab = id; saveSub('tools', id); renderTools();
+}
 function renderTools(){
   const ins = S.ins;
+  TL.tab = subFor('tools', TL.tab, TOOL_TABS.map(t => t[0]));
+  renderSubtabs($('#tl-tabs'), TOOL_TABS.map(([id,label]) => ({id, label})), TL.tab, toolsPick, 'Tools');
+  document.querySelectorAll('#tools .tl-grid > .panel').forEach(p => { p.hidden = p.dataset.tp !== TL.tab; });
   $('#tl-trans-key').innerHTML = MAJOR_KEYS.slice().sort((p,q)=>fifthsOf(...p)-fifthsOf(...q)).map(k=>`<option value="${k[0]},${k[1]}" ${k[0]===TL.transKey[0]&&k[1]===TL.transKey[1]?'selected':''}>${tonicName(k[0],k[1])} major</option>`).join('');
   $('#tl-trans-note').innerHTML = PCN.map((n,i)=>`<option value="${i}" ${i===TL.transNote?'selected':''}>${n}</option>`).join('');
   $('#tl-trans-key').hidden = TL.trans!=='key'; $('#tl-trans-note').hidden = TL.trans!=='note';
@@ -159,6 +169,7 @@ function renderTools(){
 }
 function leaveView(prev, next){ if(prev==='tools'){ tunerStop(); } if(prev==='learn' && typeof rhStop==='function') rhStop(); if(prev==='scale' && typeof paStop==='function') paStop(); }
 function initTools(){
+  { const st = savedSub('tools'); if(TOOL_TABS.some(t => t[0]===st)) TL.tab = st; }
   $('#tn-go').onclick = tunerToggle;
   $('#tn-a4').oninput = e => { TL.a4 = +e.target.value; $('#tn-a4v').textContent = TL.a4; if(TL.drone) droneStart(); };
   $('#dr-go').onclick = () => TL.drone ? droneStop() : droneStart();

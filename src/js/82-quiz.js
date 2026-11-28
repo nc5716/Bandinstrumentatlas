@@ -96,16 +96,14 @@ function renderQuiz(){
   if(!QZ.q) qzNext();
   const box = $('#quiz');
   const keys = sortKeys(MAJOR_KEYS).map(k=>`<option value="${k[0]},${k[1]}">${tonicName(k[0],k[1])} major (written)</option>`).join('');
-  const chooseLabel = ins.brass ? 'Pick the fingering' : 'Name the note';
-  let h = `<div class="sc-controls qz-controls">
-    <div class="fld"><span>Mode</span><div class="seg"><button class="qz-m" data-m="build">Build the fingering</button><button class="qz-m" data-m="choose">${chooseLabel}</button><button class="qz-m" data-m="cards">Flashcards</button></div></div>
+    let h = `${viewTitle('Quiz')}<div id="qz-tabs" class="subtabs-host"></div><div class="sc-controls qz-controls">
     <label class="fld"><span>Notes</span><select id="qz-range"><option value="va">${VA[ins.id]?'All-Virginia range':'Full range'}</option><option value="low">Lower 1½ octaves</option><option value="full">Full range</option></select></label>
     <label class="fld"><span>Only notes in</span><select id="qz-key"><option value="all">Any key (all notes)</option>${keys}</select></label>
     <label class="chk"><input type="checkbox" id="qz-name" ${QZ.showName?'checked':''}> Show note names</label>
   </div>`;
   h += qzScore();
   const q = QZ.q;
-  if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p>`; qzSync(); return; }
+  if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p>`; qzMountTabs(); qzSync(); return; }
   if(QZ.mode==='build'){
     h += `<div class="qz-wrap"><div class="xp-dg" id="qz-dg">${xpDiagram(ins, QZ.X)}${xpControls(ins, QZ.X, 'qz')}</div>
       <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves for this note, then check.') : 'Press the keys for this note on the diagram, then check.'}</p>
@@ -132,11 +130,16 @@ function renderQuiz(){
     <div class="row qz-cardbtns" id="qz-cardbtns">${qzCardBtns()}</div>`;
   }
   box.innerHTML = h;
+  qzMountTabs();
   qzSync();
+}
+// The mode labels differ by family: brass picks a fingering, woodwinds name a note
+function qzMountTabs(){
+  const chooseLabel = S.ins.brass ? 'Pick the fingering' : 'Name the note';
+  renderSubtabs($('#qz-tabs'), [{id:'build', label:'Build the fingering'}, {id:'choose', label:chooseLabel}, {id:'cards', label:'Flashcards'}], QZ.mode, id => { QZ.mode = id; saveSub('quiz', id); QZ.q = null; renderQuiz(); }, 'Quiz mode');
 }
 function qzSync(){
   const ins = S.ins;
-  document.querySelectorAll('.qz-m').forEach(b=>{ const on = b.dataset.m===QZ.mode; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); });
   $('#qz-range').value = QZ.range; $('#qz-key').value = QZ.key;
   document.querySelectorAll('#qz-dg svg [data-k]').forEach(g => { g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-pressed', g.classList.contains('on')); });
   setHash(ins.id+'-quiz'); store.set({ins:ins.id});
@@ -157,10 +160,10 @@ function qzCheckBuild(){
   qzMark(ok, m); QZ.feedback = fb; renderQuiz();
 }
 function initQuiz(){
+  { const sm = savedSub('quiz'); if(['build','choose','cards'].includes(sm)) QZ.mode = sm; }
   const box = $('#quiz');
   box.addEventListener('click', e => {
     const t = e.target;
-    const md = t.closest('.qz-m'); if(md){ QZ.mode = md.dataset.m; QZ.q = null; renderQuiz(); return; }
     const k = t.closest('#qz-dg svg [data-k]'); if(k){ if(!QZ.answered){ xpToggleState(S.ins, QZ.X, k.dataset.k); renderQuiz(); } return; }
     const p = t.closest('#qz-pos button'); if(p){ if(!QZ.answered){ QZ.X.pos = +p.dataset.p; renderQuiz(); } return; }
     const a = t.closest('#qz-att button'); if(a){ if(!QZ.answered){ QZ.X.atts.has(a.dataset.a) ? QZ.X.atts.delete(a.dataset.a) : QZ.X.atts.add(a.dataset.a); renderQuiz(); } return; }

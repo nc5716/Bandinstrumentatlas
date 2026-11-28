@@ -486,7 +486,7 @@ footer a{color:var(--brass)}
 @media print{
   :root, :root[data-theme="dark"]{--bg:#fff; --surface:#fff; --surface-2:#eee; --ink:#000; --muted:#333; --line:#bbb; --tube:#eef0f3; --tube-line:#666; --k-off:#fff; --k-line:#222; --k-on:#000; --brass:#7a5208; --brass-soft:#f3e7cc}
   body{background:#fff}
-  header.top, footer, .vtabs, .sc-controls, .sc-subtabs, .strip-wrap, .no-print, #inst-blurb, #persp, .sc-note, .pa-bar, #drill, .xp-bar, .qz-controls, .ck-st + .ck-txt + .ck-go, .ck-go, .panel .row .btn, .btn, .mini{display:none !important}
+  header.top, footer, .vtabs, .sc-controls, .sc-subtabs, .subtabs-host, .view-title, .strip-wrap, .no-print, #inst-blurb, #persp, .sc-note, .pa-bar, #drill, .xp-bar, .qz-controls, .ck-st + .ck-txt + .ck-go, .ck-go, .panel .row .btn, .btn, .mini{display:none !important}
   .print-only{display:block}
   .ihead h2{font-size:28pt}
   .ov, .sc-card, .fcard, .ck, .tt tr{break-inside:avoid}
