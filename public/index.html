@@ -673,6 +673,7 @@ main > .vtabs{margin-bottom:16px}
 .dg .mpc-ring{stroke:var(--tube-line); stroke-width:1}
 .dg .on .klab.ext,.dg .tr .klab.ext{fill:var(--muted)}
 
+.foot .credit{order:3; flex-basis:100%; margin:0; font-size:12.5px}
 /* ===== UI cleanup (Packages A + C) ===== */
 .ico{display:inline-block; vertical-align:-3px; flex:none}
 .sr-only{position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
@@ -717,6 +718,25 @@ body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; heig
 /* Heading scale 32 / 22 / 14, sentence case */
 .sec-h h3, .panel-h h3{font:700 22px/1.1 var(--f-display); text-transform:none; letter-spacing:.01em}
 .ln-tt{font-size:14px}
+
+/* ===== Instrument page (#<instrument>-about) ===== */
+#about{padding:16px 0}
+.ab-grid{display:grid; gap:14px}
+.ab-card{min-width:0; padding:18px 20px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+.ab-card h3{margin:0 0 10px; font:700 22px var(--f-body); color:var(--ink)}
+.ab-top{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px}
+.ab-name{margin:0; font:700 32px/1.1 var(--f-body); color:var(--ink)}
+.ab-change{min-height:44px; padding:0 16px}
+.ab-dg{display:flex; justify-content:center; padding:16px 0}
+.ab-dg svg{display:block; width:auto; max-width:100%; height:auto; max-height:260px}
+.ab-shown{margin:0; color:var(--muted)} .ab-shown b{color:var(--ink); font-family:var(--f-mono)}
+.ab-facts{margin:0}
+.ab-facts > div{display:grid; grid-template-columns:minmax(96px, 35%) minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid var(--line)}
+.ab-facts > div:first-child{border-top:0}
+.ab-facts dt{color:var(--muted)} .ab-facts dd{margin:0; font-weight:600; color:var(--ink)}
+.ab-history p{margin:0; line-height:1.6}
+.ab-care ul{margin:0; padding-left:20px; line-height:1.6} .ab-care li + li{margin-top:4px}
+@media (min-width:720px){ .ab-grid{grid-template-columns:repeat(2, minmax(0,1fr))} }
 /* ===== teacher editor ===== */
 #editor{position:fixed; inset:0; z-index:300; background:var(--bg); overflow:auto; -webkit-overflow-scrolling:touch}
 html.ed-open body{overflow:hidden}
@@ -770,40 +790,55 @@ html.ed-open body{overflow:hidden}
 .ed-save{position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; align-items:center; gap:10px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--line); font-size:14px; color:var(--muted); z-index:2}
 .ed-save.on{color:var(--ink); font-weight:700; box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 @media (max-width:640px){ .ed-wrap{padding:14px 16px 120px} .ed-top h2{font-size:23px} .ed-restore{margin-left:0} }
+/* Editor tabs: Fingerings / Home info */
+.ed-tabs{display:flex; gap:6px; margin:14px 0 0}
+.ed-tab{min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font:600 14px var(--f-body); cursor:pointer}
+.ed-tab.is-on{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+.ed-info{display:grid; gap:14px; max-width:720px; margin:6px 0 20px}
+.ed-info .fld{display:flex; flex-direction:column; gap:6px}
+.ed-info input, .ed-info textarea{font:15px/1.5 var(--f-body); padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); min-height:44px; width:100%; box-sizing:border-box}
+.ed-info textarea{resize:vertical}
 /* ===== Navigation: Home overview ===== */
 .vt-home{display:none}
 #home{display:block}
-.home-body{display:flex; flex-direction:column; gap:12px; padding:16px 0}
-.home-welcome{background:var(--ink); color:var(--bg); border-radius:16px; padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:10px}
-.home-welcome h2{margin:0; font:700 22px var(--f-body); color:var(--bg)}
-.home-welcome p{margin:0; font-size:13.5px; color:color-mix(in srgb, var(--bg) 85%, transparent); max-width:60ch}
-.home-pick{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border:0; border-radius:10px; background:var(--brass-soft); color:var(--brass); font:600 14px var(--f-body); cursor:pointer}
-.home-hero{display:grid; gap:12px}
-.home-now{display:none}
-.home-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
-.home-card,.home-tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; color:var(--ink); font-family:var(--f-body)}
-.home-card:hover,.home-tile:hover{border-color:var(--brass)}
-.home-card{display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; padding:14px; min-height:44px}
+.home-body{display:flex; flex-direction:column; gap:14px; padding:16px 0}
+/* Blueprint hero: #1F4E8C, 16px grid at white 7%, 80px grid at white 14%, patent drawing at 50% */
+.hm-hero{position:relative; overflow:hidden; border-radius:16px; color:#fff; background-color:#1F4E8C;
+  background-image:linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size:80px 80px, 80px 80px, 16px 16px, 16px 16px}
+.hm-art{display:block; width:100%; height:auto; opacity:.5; pointer-events:none; user-select:none}
+.hm-art[hidden]{display:none}
+.hm-words{position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:4px 20px 22px}
+.hm-words h2{margin:0; font:700 28px/1.15 var(--f-body); color:#fff}
+.hm-words p{margin:0; font-size:15px; color:#fff; max-width:44ch}
+.hm-pick{min-height:44px; padding:0 16px; border:0; border-radius:10px; background:#F3E7CC; color:#6B4A0C; font:600 14px var(--f-body); cursor:pointer}
+.hm-pick:hover{background:#fff}
+.hm-pick:focus-visible{outline:2px solid #fff; outline-offset:2px}
+.hm-inst{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; padding:18px 20px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+.hm-kicker{margin:0; font:600 12px var(--f-body); letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.hm-name{margin:2px 0 4px; font:700 24px var(--f-body); color:var(--ink)}
+.hm-sub{margin:0; color:var(--muted)}
+.hm-inst .btn.primary{min-height:44px; padding:0 18px}
+.hm-band{display:grid; gap:12px; padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+.hm-bh h3{margin:0; font:700 24px var(--f-body); color:var(--ink)}
+.hm-bh p{margin:4px 0 0; color:var(--muted)}
+.hm-cards{display:grid; gap:10px}
+.home-card{display:flex; align-items:flex-start; gap:12px; min-height:44px; padding:14px; text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:var(--r); color:var(--ink); font-family:var(--f-body); cursor:pointer}
+.home-card:hover{border-color:var(--brass)}
+.hc-ic{flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:10px; background:var(--brass-soft); color:var(--brass)}
+.hc-ic svg{width:24px; height:24px}
+.hc-tx{display:flex; flex-direction:column; gap:2px; min-width:0}
 .hc-t{font-weight:600; font-size:15px; color:var(--ink)}
-.hc-mini{display:flex; align-items:flex-end; gap:10px; width:100%; min-height:96px}
-.hc-mini svg{display:block; height:96px; width:auto; max-width:100%}
-.hc-range{gap:6px}
-.hc-rn{display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; min-width:0}
-.hc-rn svg{height:72px}
-.hc-nm{font:600 13px var(--f-mono); color:var(--muted)}
-.home-tiles{grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
-.home-tile{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px 8px; min-height:44px; text-align:center}
-.home-tile .hc-t{text-align:center}
-.home-tile svg{width:40px; height:40px; color:var(--brass)}
-@media (min-width:720px){ .vt-home{display:inline-block} .home-tiles{grid-template-columns:repeat(6,minmax(0,1fr))} .hc-mini{min-height:140px} .hc-mini svg{height:140px} .hc-rn svg{height:110px} }
-@media (min-width:1024px){
-  .home-hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:stretch}
-  .home-now{display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
-  .home-now h2{margin:0; font:700 22px var(--f-display)}
-  .hn-note{margin:0; color:var(--muted)} .hn-note b{color:var(--ink); font-family:var(--f-mono)}
-  .hn-dg{flex:1; display:flex; align-items:center} .hn-dg svg{height:200px; width:auto; max-width:100%}
+.hc-d{font-size:13.5px; color:var(--muted)}
+@media (min-width:720px){
+  .vt-home{display:inline-block}
+  .hm-art{position:absolute; top:0; right:0; width:58%; height:100%; object-fit:contain; object-position:right center}
+  .hm-words{padding:30px 28px; min-height:260px; justify-content:center; max-width:52%}
+  .hm-words h2{font-size:34px}
+  .hm-band{grid-template-columns:170px minmax(0,1fr); align-items:center}
+  .hm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:719px){ .home-grid{grid-template-columns:1fr} }
 
 /* ===== Navigation: pinned bar ===== */
 body{overflow-anchor:none}
@@ -912,8 +947,8 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .perc-back:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
 @media (max-width:719px){ .in-perc .chip-txt{display:none} .in-perc .pin-bar .inst-pick{width:44px; height:44px} .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} .perc-back span{white-space:normal; line-height:1.1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere} }
 
-.hc-dg{display:flex; justify-content:center; min-width:0}
-.home-card .hc-mini > .hc-dg{flex:none}
+/* Tablet widths: keep the drawing clear of the hero words */
+@media (min-width:720px) and (max-width:1023px){ .hm-art{width:50%} .hm-words{max-width:46%} }
 </style>
 </head>
 <body>
@@ -967,6 +1002,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
       <button class="vt vt-home" data-v="home" aria-pressed="false" aria-label="Home" title="Home"><span class="vt-label">Home</span></button><button class="vt is-on" data-v="note" aria-pressed="true" aria-label="Note" title="Note"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="vt-label">Note</span></button><button class="vt" data-v="range" aria-pressed="false" aria-label="Range chart" title="Range chart"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="vt-label">Range<span class="vt-more"> chart</span></span></button><button class="vt" data-v="scale" aria-pressed="false" aria-label="Scales" title="Scales"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><circle cx="6" cy="16" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="8" r="2"/><path d="M8 16V7M14 12V5M20 8V3"/></svg><span class="vt-label">Scales</span></button><button class="vt" data-v="explore" aria-pressed="false" aria-label="Explore" title="Explore"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="vt-label">Explore</span></button><button class="vt" data-v="quiz" aria-pressed="false" aria-label="Quiz" title="Quiz"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="vt-label">Quiz</span></button><button class="vt" data-v="tools" aria-pressed="false" aria-label="Tools" title="Tools"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="vt-label">Tools</span></button><button class="vt" data-v="learn" aria-pressed="false" aria-label="Learn" title="Learn"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg><span class="vt-label">Learn</span></button>
     </nav>
     <section id="home" hidden></section>
+    <section id="about" hidden aria-label="Instrument page"></section>
     <section id="scales" hidden>
       <h2 class="view-title">Scales</h2>
       <div id="sc-tabs" class="subtabs-host"></div>
@@ -1103,6 +1139,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 <footer>
   <div class="wrap foot">
     <details class="srcs"><summary>Sources</summary><ul id="sources"></ul></details>
+    <p class="credit">Hero drawing: U.S. Patent 901,913 (1908). Source: United States Patent and Trademark Office.</p>
     <p class="copy">© New Phrase Collective 2026 · Created by Nathan Vaughn-Childs</p>
   </div>
 </footer>
@@ -2461,6 +2498,87 @@ const INSTRUMENTS = [
   {id:'sousaphone', name:'Sousaphone', short:'Sousa', fam:'Brass', key:'C', tr:0, clef:'bass', diagram:'valves', min:28, max:60, brass:{type:'valve', valves:3, fund:22, partials:[2,3,4,5,6,7,8,9], fam:'low'}, blurb:'BB♭ sousaphone (3 valves), concert pitch. Same fingerings as a 3-valve BB♭ tuba; the valves sit in front of you, played with the right hand.', src:['everett'], al:['sousaphone','sousa']},
 ];
 
+/* ===== Home page: instrument info (made of, section role, history, care tips) =====
+   Built-in drafts below. The teacher editor (#editor, "Home info" tab) saves edits to Firestore as atlas/info_<id>,
+   which infoFor() prefers over these. Family, pitch, range and clef come from INSTRUMENTS, not from here. */
+const CARE = {
+  flute: ['Swab the inside after every playing session.', 'Hold the body and headjoint, not the keys, when putting it together.', 'Wipe fingerprints off with a soft cloth; never oil the pads.', 'Keep it in its case when you are not playing it.'],
+  dreed: ['Soak the reed for a minute before playing and store it in a reed case, never loose.', 'Swab every joint after playing so water does not sit in the tone holes.', 'Put a little cork grease on the tenon corks when joints get stiff.', 'Keep it away from heat, cold and sudden temperature changes; wood can crack.'],
+  clar: ['Take the reed off after playing and store it in a reed guard.', 'Swab every joint after playing.', 'Press the ring keys while joining the upper and lower joints so the bridge key does not bend.', 'Grease the tenon corks when joints get stiff, and keep wooden clarinets away from heat and cold.'],
+  lowclar: ['Take the reed off after playing and store it in a reed guard.', 'Swab the body and neck after playing.', 'Hold it by the body, not the long key rods, and use the floor peg or a stand.', 'Grease the tenon corks when joints get stiff.'],
+  sax: ['Take the reed off after playing and store it in a reed guard.', 'Swab the body and the neck after every playing session.', 'Hold it by the body, not the keys, and keep the octave-key mechanism from getting bumped.', 'Put a little cork grease on the neck cork when the mouthpiece gets hard to turn.'],
+  valve: ['Oil the valves a few times a week, one valve at a time.', 'Grease the tuning slides when they get stiff.', 'Give it a bath in lukewarm, soapy water every month or two.', 'If the mouthpiece gets stuck, ask your director to use a mouthpiece puller; never pliers.'],
+  rotor: ['Oil the rotors with rotor oil a few times a month.', 'Grease the slides when they get stiff.', 'Empty the water by turning the horn or pulling slides, not by shaking it.', 'Never force the valve levers or their linkages.'],
+  slide: ['Keep the slide clean and moving with slide cream or slide oil plus a water spray.', 'Lock the slide whenever you are not playing.', 'Never let the outer slide drop; even a small dent makes it stick.', 'Clean the inside with a cleaning snake every month or two.'],
+  big: ['Oil the valves a few times a week, one valve at a time.', 'Grease the tuning slides when they get stiff.', 'Empty water through the water key or by pulling the slides.', 'Set it down on its side or in its stand, never on the bell.']
+};
+const INFO = {
+  piccolo:{made:'Metal, wood or plastic', role:'Highest voice; doubles the melody an octave up', care:CARE.flute,
+    history:'The piccolo is a half-size flute that sounds an octave higher than written. It took on Theobald Boehm\'s key system in the 1800s and is famous for its solo in "The Stars and Stripes Forever."'},
+  flute:{made:'Usually silver-plated nickel silver', role:'Melody and high harmony', care:CARE.flute,
+    history:'Side-blown flutes go back centuries, first in wood. In 1847 Theobald Boehm redesigned the flute in metal with a new key system, and nearly every flute played today uses his design.'},
+  altoflute:{made:'Silver-plated metal', role:'Warm, dark color below the flute', care:[...CARE.flute.slice(0, 3), 'Rest the weight on your right thumb or a thumb rest; it is heavier than a flute.'],
+    history:'Theobald Boehm built an alto flute in the 1850s. Pitched in G, it sounds a fourth lower than written and is prized for its breathy, mellow sound in band and film music.'},
+  oboe:{made:'Grenadilla wood (student oboes are often plastic)', role:'Melody and solo color; orchestras tune to its A', care:CARE.dreed,
+    history:'The oboe ("hautbois," French for "high wood") grew out of the older shawm in 17th-century France. Keys were added through the 1800s, leading to the conservatoire system most oboists play today.'},
+  englishhorn:{made:'Grenadilla wood', role:'Alto double-reed solo voice', care:[...CARE.dreed.slice(0, 3), 'Handle the curved bocal gently and store it in its case slot.'],
+    history:'The English horn is an alto oboe in F from the early 1700s; it is neither English nor a horn. Its most famous solo is the Largo of Dvořák\'s "New World" Symphony.'},
+  bassoon:{made:'Maple wood', role:'Bass and tenor voice of the woodwinds', care:[CARE.dreed[0], 'Swab the wing joint and the boot after playing; the boot holds water in its U-shaped tube.', 'Handle the bocal by its wide end and never bend it.', CARE.dreed[3]],
+    history:'The bassoon grew out of the dulcian, a one-piece Renaissance instrument. In the 1800s the Heckel family in Germany developed the modern system that most bassoonists use.'},
+  contrabassoon:{made:'Maple wood with metal tubing', role:'Lowest woodwind; deep bass foundation', care:[CARE.dreed[0], 'Swab it and empty the water key after playing.', 'Handle the bocal by its wide end and never bend it.', CARE.dreed[3]],
+    history:'The contrabassoon sounds an octave below the bassoon. Early versions date from the 1700s, and the modern design came from the Heckel workshop in the late 1800s.'},
+  clarinet:{made:'Grenadilla wood or plastic (student)', role:'Core melody and harmony; the largest woodwind section', care:CARE.clar,
+    history:'Johann Christoph Denner of Nuremberg created the clarinet around 1700 by improving an older instrument, the chalumeau. The Boehm-system clarinet from the 1840s is the standard in the United States.'},
+  altoclarinet:{made:'Plastic or wood with a metal neck', role:'Harmony between the clarinets and bass clarinet', care:CARE.lowclar,
+    history:'The alto clarinet in E♭ was developed in the 1800s. It appears mostly in concert bands and clarinet choirs, filling the gap between the B♭ clarinet and the bass clarinet.'},
+  ebclarinet:{made:'Grenadilla wood or plastic', role:'High, bright melody above the clarinets', care:CARE.clar,
+    history:'The small E♭ clarinet has been part of bands since the 1800s. Berlioz gave it a famous shrill solo in the last movement of his "Symphonie fantastique."'},
+  bassclarinet:{made:'Plastic or wood with a metal neck and bell', role:'Bass line and low harmony', care:CARE.lowclar,
+    history:'Bass clarinets were tried in the 1700s, and Adolphe Sax patented an improved design in 1838. It sounds an octave below the B♭ clarinet and is a regular part of concert band.'},
+  contraalto:{made:'Plastic or metal', role:'Very low bass; an octave below the alto clarinet', care:CARE.lowclar,
+    history:'The contra-alto clarinet in E♭ was developed in the 1800s and is found mostly in concert bands and clarinet choirs, where it adds a deep, dark bass.'},
+  contrabass:{made:'Plastic or metal', role:'Lowest clarinet; an octave below the bass clarinet', care:CARE.lowclar,
+    history:'Contrabass clarinets in B♭ were built in the 1800s, and practical modern models appeared in the 1890s. It is used in concert bands and clarinet choirs for the deepest bass notes.'},
+  sopranosax:{made:'Brass, lacquered or plated', role:'High melody and solo color', care:CARE.sax,
+    history:'Adolphe Sax, a Belgian instrument maker, patented the saxophone family in 1846. It is made of brass but counts as a woodwind because it uses a single reed.'},
+  altosax:{made:'Brass, lacquered or plated', role:'Melody and harmony; a lead voice in jazz band', care:CARE.sax,
+    history:'Adolphe Sax patented the saxophone family in 1846, hoping to blend woodwinds and brass. The alto is the most common saxophone in school bands.'},
+  tenorsax:{made:'Brass, lacquered or plated', role:'Tenor voice; melody and harmony in jazz and concert band', care:CARE.sax,
+    history:'Adolphe Sax patented the saxophone family in 1846. The tenor became a star of jazz in the 1900s through players like Coleman Hawkins and John Coltrane.'},
+  barisax:{made:'Brass, lacquered or plated', role:'Bass line of the saxophone section', care:[...CARE.sax.slice(0, 3), 'Use a harness or a floor peg to carry the weight.'],
+    history:'The baritone saxophone is part of the family Adolphe Sax patented in 1846. Its low A key extends the range down to concert C.'},
+  trumpet:{made:'Brass, lacquered or silver-plated', role:'Lead melody, fanfares and bright harmony', care:CARE.valve,
+    history:'Valves were patented in 1818, turning the natural trumpet into an instrument that can play every note. The cornet, developed in France in the 1820s, became a star of 1800s brass bands.'},
+  flugelhorn:{made:'Brass, lacquered or silver-plated', role:'Mellow melody and solo color', care:CARE.valve,
+    history:'The flugelhorn grew out of the valved bugle in 1800s Germany and Austria. Its wide, cone-shaped tubing gives a darker sound than the trumpet, and it is popular in jazz.'},
+  mellophone:{made:'Brass, lacquered or silver-plated', role:'Horn part in marching band', care:CARE.valve,
+    history:'The modern marching mellophone in F became standard in the late 1900s. Its bell faces forward, so it projects outdoors where a horn\'s backward bell would be lost.'},
+  horn:{made:'Brass, lacquered or plated', role:'Harmony that blends brass and woodwinds', care:CARE.rotor,
+    history:'The horn comes from hunting horns. Valves were added in the 1800s, and Fritz Kruspe built the double horn in F and B♭ in 1897; it is now the standard horn.'},
+  hornf:{made:'Brass, lacquered or plated', role:'Harmony that blends brass and woodwinds', care:CARE.rotor,
+    history:'The horn comes from hunting horns, and valves were added in the 1800s. The single horn in F is lighter and simpler than the double horn, which makes it common for beginners.'},
+  trombone:{made:'Brass, lacquered', role:'Tenor voice of the brass; melody and harmony', care:CARE.slide,
+    history:'The trombone comes from the sackbut of the 1400s and has worked the same way ever since: a slide changes the length of the tubing to change the note.'},
+  basstrombone:{made:'Brass, lacquered', role:'Bass voice of the trombone section', care:[...CARE.slide.slice(0, 3), 'Oil both rotors a few times a month.'],
+    history:'The bass trombone has a wider bore and two valves for low notes. With independent valves, each valve works on its own or together, which opens up more slide positions.'},
+  basstrombonedep:{made:'Brass, lacquered', role:'Bass voice of the trombone section', care:[...CARE.slide.slice(0, 3), 'Oil both rotors a few times a month.'],
+    history:'The bass trombone has a wider bore and valves for low notes. On a dependent (stacked) model, the second valve only works together with the first.'},
+  euphonium:{made:'Brass, lacquered or silver-plated', role:'Tenor melody and countermelody', care:CARE.valve,
+    history:'The euphonium was developed in Germany in the 1840s as a tenor tuba. Its name comes from the Greek for "sweet-voiced," and it is a featured solo voice in band music.'},
+  euphonium3:{made:'Brass, lacquered or silver-plated', role:'Tenor melody and countermelody', care:CARE.valve,
+    history:'The euphonium was developed in Germany in the 1840s as a tenor tuba. Three-valve models are common in schools; a fourth valve, when present, helps with low notes and tuning.'},
+  baritonetc:{made:'Brass, lacquered or silver-plated', role:'Tenor melody and countermelody', care:CARE.valve,
+    history:'Euphonium and baritone parts are often written in treble clef so trumpet players can switch easily. Treble clef parts sound a ninth lower than written.'},
+  tuba:{made:'Brass, lacquered or silver-plated', role:'Bass foundation of the band', care:CARE.big,
+    history:'Wilhelm Wieprecht and Johann Moritz patented the bass tuba in Berlin in 1835. The BB♭ tuba is the most common tuba in American school bands.'},
+  tuba3:{made:'Brass, lacquered or silver-plated', role:'Bass foundation of the band', care:CARE.big,
+    history:'Wilhelm Wieprecht and Johann Moritz patented the bass tuba in Berlin in 1835. Three-valve tubas are lighter and common in schools; low notes use alternate fingerings.'},
+  sousaphone:{made:'Brass or fiberglass', role:'Bass foundation of the marching band', care:[...CARE.big.slice(0, 3), 'Lift it with the neck pipe and bell removed, and store the bell in its own case.'],
+    history:'The sousaphone was first built in 1893 at John Philip Sousa\'s request: a tuba that wraps around the body and points its bell up and forward, so it can be carried in parades.'}
+};
+// Saved editor changes (Firestore atlas/info_<id>), applied by 95-firebase-editor.js
+const INFO_OVR = {};
+function infoFor(id){ return Object.assign({made:'', role:'', history:'', care:[]}, INFO[id] || {}, INFO_OVR[id] || {}); }
 /* ===== Build woodwind data per instrument ===== */
 const PARSED = {}, BRASS_OVR = {};
 function buildWW(ins){
@@ -2858,8 +2976,11 @@ function renderOverview(){
 }
 const VIEWS = {
   home:{sec:'#home'}, note:{sec:'#note'}, range:{sec:'#overview', h:'range'}, scale:{sec:'#scales', h:'scales'},
-  explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'}
+  explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'},
+  about:{sec:'#about', h:'about'} // the instrument page: not a tab
 };
+// Views without a current-note bar (no piano strip, note readout or instrument header)
+const noteless = v => v==='home' || v==='about';
 const HASHV = Object.fromEntries(Object.entries(VIEWS).filter(([k,v])=>v.h).map(([k,v])=>[v.h,k]));
 function renderView(fresh){
   const v = S.view;
@@ -2871,6 +2992,7 @@ function renderView(fresh){
   else if(v==='tools') renderTools();
   else if(v==='learn') renderLearn();
   else if(v==='home') renderHome();
+  else if(v==='about') renderAbout();
   else { renderNote(); requestAnimationFrame(scrollStrip); }
 }
 function setView(v){
@@ -2881,7 +3003,7 @@ function setView(v){
   document.querySelectorAll('.vt').forEach(b => { const on = b.dataset.v===v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==v;
   syncPinned();
-  document.querySelector('main > .ihead').hidden = v==='home';
+  document.querySelector('main > .ihead').hidden = noteless(v);
   document.body.classList.toggle('on-note', v==='note');
   { const i = $('#ih-info'); if(i){ if(v==='note') i.removeAttribute('aria-label'); else i.setAttribute('aria-label', 'Instrument info'); } }
   renderView(prev!==v);
@@ -2894,6 +3016,33 @@ function setAcc(a){
   renderInst(); updatePinnedNote();
   renderView(false);
   const q = $('#q'); if(q.value.trim() && !$('#results').hidden) renderResults(search(q.value));
+}
+/* ===== Instrument page (#<instrument>-about): diagram, key facts, history, care tips =====
+   Facts come from INSTRUMENTS; Made of, Section role, History and Care tips from infoFor() (42-instrument-info.js),
+   which may hold teacher edits from Firestore, so every string is escaped. */
+function aboutFacts(ins){
+  const i = infoFor(ins.id), tr = transText(ins);
+  const pitch = ins.key==='C' ? 'C instrument, ' + tr[0].toLowerCase() + tr.slice(1) : ins.key + ' instrument, ' + tr[0].toLowerCase() + tr.slice(1);
+  return [['Family', ins.fam==='Woodwinds' ? 'Woodwind' : ins.fam], ['Pitch', pitch], ['Written range', nm(ins.min) + ' - ' + nm(ins.max)],
+    ['Clef', ins.clef[0].toUpperCase() + ins.clef.slice(1)], ['Made of', i.made], ['Section role', i.role]].filter(([, v]) => v);
+}
+// Full-size diagram of the first fingering for the current note.
+function aboutDiagram(ins, m){
+  const f = fingerings(ins, m)[0]; if(!f) return '';
+  if(!ins.brass) return svgWW(ins.layout, f, ins.exclude);
+  return ins.brass.type==='slide' ? svgSlide(f) : ins.brass.type==='horn' ? svgHorn(f) : svgValves(f, ins);
+}
+function renderAbout(){
+  const box = $('#about'), ins = S.ins, i = infoFor(ins.id);
+  box.innerHTML = `<div class="ab-grid">
+      <div class="ab-card"><div class="ab-top"><h2 class="ab-name">${esc(ins.name)}</h2><button class="btn ab-change" id="ab-change" type="button">Change instrument</button></div>
+        <div class="ab-dg">${aboutDiagram(ins, S.note)}</div><p class="ab-shown">Shown: <b>${esc(nm(S.note))}</b></p></div>
+      <div class="ab-card"><h3>Key facts</h3><dl class="ab-facts">${aboutFacts(ins).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+      ${i.history ? `<div class="ab-card ab-history"><h3>History</h3><p>${esc(i.history)}</p></div>` : ''}
+      ${i.care.length ? `<div class="ab-card ab-care"><h3>Care tips</h3><ul>${i.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+    </div>`;
+  setHash(ins.id+'-about'); store.set({ins:ins.id});
+  $('#ab-change').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
 }
 /* ===== Scales ===== */
 const NAT = [0,2,4,5,7,9,11], LETTERS = 'CDEFGAB';
@@ -3385,7 +3534,7 @@ function init(){
   $('#opt-anim').onchange = e => { S.anim = e.target.checked; store.set({anim:S.anim}); document.documentElement.classList.toggle('no-anim', !S.anim); };
   document.addEventListener('keydown', e => {
     if(e.target.closest('input,textarea')) return;
-    const noNote = S.view==='home' || S.perc; // arrows step notes only where a note applies
+    const noNote = noteless(S.view) || S.perc; // arrows step notes only where a note applies
     if(!noNote && e.key==='ArrowRight'){ const m=findStep(1); if(m!=null){ selectNote(m); e.preventDefault(); } }
     if(!noNote && e.key==='ArrowLeft'){ const m=findStep(-1); if(m!=null){ selectNote(m); e.preventDefault(); } }
     if(e.key==='/'){ e.preventDefault(); openSearch(); }
@@ -4743,7 +4892,7 @@ const edName = m => ED_SP[m%12] + (Math.floor(m/12)-1);
 
 /* ---------- applying saved edits ---------- */
 function ovrApply(docs){
-  const changedWW = new Set(), changedBr = new Set();
+  const changedWW = new Set(), changedBr = new Set(), changedInfo = new Set();
   const ids = new Set([...Object.keys(OVR_DOCS), ...Object.keys(docs)]);
   for(const id of ids){
     const v = docs[id] || null;
@@ -4753,11 +4902,25 @@ function ovrApply(docs){
     try{
       if(kind==='ww' && BUILTIN_WW[key]!=null){ WW_DATA[key] = v ? JSON.parse(v).text : BUILTIN_WW[key]; changedWW.add(key); }
       if(kind==='brass'){ if(v) BRASS_OVR[key] = JSON.parse(v).notes; else delete BRASS_OVR[key]; changedBr.add(key); }
+      if(kind==='info'){ changedInfo.add(key); delete INFO_OVR[key]; if(v) INFO_OVR[key] = infoClean(JSON.parse(v)); }
     }catch(e){ console.warn('bad override', id, e); }
   }
   for(const ins of INSTRUMENTS) if(!ins.brass && changedWW.has(ins.data)){ buildWW(ins); if(typeof XP_IDX!=='undefined') delete XP_IDX[ins.id]; }
+  // Home and the instrument page show instrument info: redraw them in place (before init(), S.ins is not set yet)
+  if(changedInfo.size && S.ins){   // S.ins is set by init(), which runs after ED exists
+    if(!S.perc && noteless(S.view)) renderView(false);
+    // an open Home info form with no typing yet picks up saved edits that arrive late, so Save never writes old drafts back
+    if(ED.info && !ED.infoDirty && changedInfo.has(ED.info.id)){ edInfoLoad(ED.info.id); edRender(); }
+  }
   if(changedWW.size || changedBr.size){ if(typeof INDEX!=='undefined') INDEX = null; return true; }
   return false;
+}
+// Keeps only the info fields the site shows, as plain strings (saved docs are data, never markup).
+function infoClean(o){
+  const out = {}; if(!o || typeof o !== 'object') return out;
+  for(const k of ['made','role','history']) if(typeof o[k] === 'string') out[k] = o[k];
+  if(Array.isArray(o.care)) out.care = o.care.filter(t => typeof t === 'string' && t.trim()).map(t => t.trim());
+  return out;
 }
 function ovrFromFirestore(json){
   const docs = {};
@@ -4770,6 +4933,8 @@ function ovrFromFirestore(json){
 function ovrCacheGet(){ try{ return JSON.parse(localStorage.getItem('atlas-ovr')||'{}'); }catch(e){ return {}; } }
 function ovrCacheSet(d){ try{ localStorage.setItem('atlas-ovr', JSON.stringify(d)); }catch(e){} }
 ovrApply(ovrCacheGet());     // runs before init(), so cached edits show with no flash
+// init() rewrites the hash on load, so remember a #editor deep link before it runs
+const ED_DEEP_LINK = location.hash==='#editor';
 
 function ovrRefreshPage(){
   if(!S.ins || S.perc) return;
@@ -4787,7 +4952,8 @@ async function ovrFetch(){
 }
 
 /* ---------- auth + writes (editor only) ---------- */
-const ED = { user:null, auth:null, mod:null, inst:'clarinet', note:null, dirty:false, work:null, msg:'', arm:null };
+const ED = { user:null, auth:null, mod:null, inst:'clarinet', note:null, dirty:false, work:null, msg:'', arm:null,
+  tab:'fing', info:null, infoDirty:false };   // tab: 'fing' (fingerings) or 'info' (Home info)
 async function fbConfig(){
   if(FB.config) return FB.config;
   try{ const r = await fetch('/__/firebase/init.json'); if(r.ok){ const c = await r.json(); if(c && c.apiKey) return c; } }catch(e){}
@@ -4939,12 +5105,63 @@ function edBrassCard(o, i, m){
     <label class="ed-cmt"><span>Note shown under this fingering</span><input type="text" class="ed-bn" data-i="${i}" maxlength="160" value="${esc(o.note||'')}"></label>
   </article>`;
 }
-function edRender(){
-  const box = $('#editor'); if(!box || box.hidden) return;
-  const ins = edIns(), ww = edIsWW(), [lo, hi] = edRange(), m = ED.note;
-  const who = ED.user ? `<span class="ed-who">Signed in as <b>${esc(ED.user.email||'')}</b></span><button class="btn" id="ed-out">Sign out</button>`
+function edWho(){
+  return ED.user ? `<span class="ed-who">Signed in as <b>${esc(ED.user.email||'')}</b></span><button class="btn" id="ed-out">Sign out</button>`
     : ED.msg==='nocfg' ? `<span class="ed-who warn">Sign-in isn’t set up yet (no Firebase web app found).</span>`
     : `<button class="btn ed-primary" id="ed-in">Sign in with Google</button>`;
+}
+function edTabs(){
+  return `<div class="ed-tabs" role="group" aria-label="What to edit">${[['fing','Fingerings'],['info','Home info']].map(([k,t]) => `<button class="ed-tab ${ED.tab===k?'is-on':''}" type="button" data-tab="${k}" aria-pressed="${ED.tab===k}">${t}</button>`).join('')}</div>`;
+}
+/* ---------- Home info tab: Made of, Section role, History, Care tips per instrument (Firestore info_<id>) ---------- */
+function edInfoLoad(id){
+  const i = infoFor(id);
+  ED.info = {id, made:i.made, role:i.role, history:i.history, care:i.care.join('\n')}; ED.infoDirty = false;
+}
+function edInfoRender(box, who){
+  if(!ED.info) edInfoLoad(S.ins ? S.ins.id : 'clarinet');
+  const f = ED.info, edited = !!OVR_DOCS['info_'+f.id], ins = INSTRUMENTS.find(i => i.id===f.id);
+  const opts = ['Woodwinds','Brass'].map(fam => `<optgroup label="${fam}">${INSTRUMENTS.filter(i => i.fam===fam).map(i => `<option value="${i.id}" ${i.id===f.id?'selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`).join('');
+  box.innerHTML = `<div class="ed-wrap">
+    <header class="ed-top"><div><h2>Home info</h2><p class="nsub">What the instrument page shows. Changes go live for everyone as soon as you save.</p></div><div class="ed-acct">${who}<button class="btn" id="ed-close">Close</button></div></header>
+    ${edTabs()}
+    ${ED.msg && ED.msg!=='nocfg' ? `<p class="ed-msg">${esc(ED.msg)}</p>`:''}
+    <div class="ed-bar"><label class="fld"><span>Instrument</span><select id="ed-info-inst">${opts}</select></label>
+      <button class="btn ed-restore" id="ed-info-restore" type="button" ${edited && edCanSave() ? '' : 'disabled'}>${ED.arm==='info-restore' ? 'Click again to confirm' : 'Restore built-in '+esc(ins ? ins.name : '')+' info'}</button></div>
+    <div class="ed-info">
+      <label class="fld"><span>Made of</span><input id="ed-info-made" type="text" value="${esc(f.made)}"></label>
+      <label class="fld"><span>Section role</span><input id="ed-info-role" type="text" value="${esc(f.role)}"></label>
+      <label class="fld"><span>History (2-3 sentences)</span><textarea id="ed-info-history" rows="4">${esc(f.history)}</textarea></label>
+      <label class="fld"><span>Care tips (one per line)</span><textarea id="ed-info-care" rows="6">${esc(f.care)}</textarea></label>
+    </div>
+    <div class="ed-save ${ED.infoDirty?'on':''}"><span>${ED.infoDirty?'Unsaved changes':(edited?'Saved edits in use':'Using the built-in info')}</span>
+      <button class="btn" id="ed-info-discard" type="button" ${ED.infoDirty?'':'disabled'}>Discard</button>
+      <button class="btn ed-primary" id="ed-info-save" type="button" ${ED.infoDirty&&edCanSave()?'':'disabled'}>${edCanSave()?'Save and publish':'Sign in to save'}</button></div>
+  </div>`;
+}
+async function edInfoSave(){
+  const f = ED.info, id = 'info_'+f.id;
+  const obj = {made:f.made.trim(), role:f.role.trim(), history:f.history.trim(), care:f.care.split('\n').map(t => t.trim()).filter(Boolean)};
+  $('#ed-info-save').disabled = true; $('#ed-info-save').textContent = 'Saving…';
+  try{
+    await fbWrite(id, obj);
+    const docs = Object.assign({}, OVR_DOCS); docs[id] = JSON.stringify(obj);
+    ovrCacheSet(docs); ovrApply(docs); ED.msg = ''; edInfoLoad(f.id); edRender();
+  }catch(e){ ED.msg = e.message; edRender(); }
+}
+async function edInfoRestore(){
+  const f = ED.info, id = 'info_'+f.id;
+  try{
+    await fbDelete(id);
+    const docs = Object.assign({}, OVR_DOCS); delete docs[id];
+    ovrCacheSet(docs); ovrApply(docs); ED.msg = ''; edInfoLoad(f.id); edRender();
+  }catch(e){ ED.msg = e.message; edRender(); }
+}
+function edRender(){
+  const box = $('#editor'); if(!box || box.hidden) return;
+  const who = edWho();
+  if(ED.tab==='info') return edInfoRender(box, who);
+  const ins = edIns(), ww = edIsWW(), [lo, hi] = edRange(), m = ED.note;
   const opts = WW_GROUPS.map(g=>`<option value="${g.data}" ${ED.inst===g.data?'selected':''}>${g.name}</option>`).join('')
     + `<optgroup label="Brass">${INSTRUMENTS.filter(i=>i.brass).map(i=>`<option value="${i.id}" ${ED.inst===i.id?'selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`;
   const shared = ww ? INSTRUMENTS.filter(i=>i.data===ED.inst).map(i=>i.name) : [];
@@ -4970,6 +5187,7 @@ function edRender(){
   const bad = !ww && Object.values(ED.work).some(a=>a.some(o=>o.p==null));
   box.innerHTML = `<div class="ed-wrap">
     <header class="ed-top"><div><h2>Fingering editor</h2><p class="nsub">Changes go live for everyone as soon as you save.</p></div><div class="ed-acct">${who}<button class="btn" id="ed-close">Close</button></div></header>
+    ${edTabs()}
     ${ED.msg && ED.msg!=='nocfg' ? `<p class="ed-msg">${esc(ED.msg)}</p>`:''}
     <div class="ed-bar"><label class="fld"><span>Instrument</span><select id="ed-inst">${opts}</select></label>
       ${shared.length>1?`<p class="ed-share">Also changes: ${esc(shared.filter(n=>n!==ins.name).join(', '))}</p>`:''}
@@ -5036,7 +5254,11 @@ function initEditor(){
   const box = $('#editor');
   box.addEventListener('click', e => {
     const t = e.target;
-    if(ED.arm && !t.closest('#ed-restore')){ ED.arm = null; }
+    if(ED.arm && !t.closest('#ed-restore, #ed-info-restore')){ ED.arm = null; }
+    const tb = t.closest('.ed-tab'); if(tb){ ED.tab = tb.dataset.tab; ED.msg = ''; return edRender(); }
+    if(t.closest('#ed-info-save')) return edInfoSave();
+    if(t.closest('#ed-info-discard')){ edInfoLoad(ED.info.id); return edRender(); }
+    if(t.closest('#ed-info-restore')){ if(!edCanSave()){ ED.msg='Sign in to restore.'; return edRender(); } if(ED.arm==='info-restore'){ ED.arm=null; return edInfoRestore(); } ED.arm='info-restore'; return edRender(); }
     if(t.closest('#ed-close')) return edClose();
     if(t.closest('#ed-in')) return fbSignIn();
     if(t.closest('#ed-out')) return ED.mod.signOut(ED.auth);
@@ -5080,6 +5302,10 @@ function initEditor(){
   });
   box.addEventListener('change', e => {
     const t = e.target;
+    if(t.id==='ed-info-inst'){
+      if(ED.infoDirty){ ED.msg = 'Save or discard your changes before switching instruments.'; t.value = ED.info.id; return edRender(); }
+      ED.msg = ''; edInfoLoad(t.value); return edRender();
+    }
     if(t.id==='ed-inst'){
       if(ED.dirty){ ED.msg = 'Save or discard your changes before switching instruments.'; t.value = ED.inst; return edRender(); }
       ED.inst = t.value; ED.msg = ''; edLoadWork(); const [lo,hi] = edRange(); if(ED.note<lo||ED.note>hi) ED.note = Math.round((lo+hi)/2); return edRender();
@@ -5089,14 +5315,18 @@ function initEditor(){
   });
   box.addEventListener('input', e => {
     const t = e.target;
+    const fk = {'ed-info-made':'made', 'ed-info-role':'role', 'ed-info-history':'history', 'ed-info-care':'care'}[t.id];
+    if(fk){ ED.info[fk] = t.value;
+      if(!ED.infoDirty){ ED.infoDirty = true; const s = $('#editor .ed-save'); s.classList.add('on'); s.querySelector('span').textContent = 'Unsaved changes'; $('#ed-info-discard').disabled = false; if(edCanSave()) $('#ed-info-save').disabled = false; }
+      return; }
     if(t.matches('.ed-cmt input:not(.ed-bn)')){ ED.work[+t.dataset.i].note = t.value; if(!ED.dirty){ ED.dirty = true; const s = $('#editor .ed-save'); s.classList.add('on'); s.querySelector('span').textContent='Unsaved changes'; $('#ed-discard').disabled=false; if(edCanSave()) $('#ed-save').disabled=false; } }
     if(t.matches('.ed-bn')){ const m = ED.note, list = edBrassList(m).map(o=>({...o})); list[+t.dataset.i].note = t.value; ED.work[m] = list;
       if(!ED.dirty){ ED.dirty = true; const s = $('#editor .ed-save'); s.classList.add('on'); s.querySelector('span').textContent='Unsaved changes'; $('#ed-discard').disabled=false; if(edCanSave()) $('#ed-save').disabled=false; } }
   });
-  addEventListener('beforeunload', e => { if(ED.dirty && !$('#editor').hidden){ e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if((ED.dirty || ED.infoDirty) && !$('#editor').hidden){ e.preventDefault(); e.returnValue = ''; } });
   const check = () => { if(location.hash==='#editor' && $('#editor').hidden) edOpen(); };
   addEventListener('hashchange', check);
-  check();
+  if(ED_DEEP_LINK && $('#editor').hidden) edOpen(); else check();
   ovrFetch();
 }
 
@@ -5111,49 +5341,49 @@ if(typeof initEditor==='function') initEditor();
 
 /* ===== Navigation UI: Home overview ===== */
 // A function, not a top-level const: init() runs before this file's top level is evaluated
-function homeCards(){ return [
-  ['note','Note','How to play any note, plus alternates and trills.'],
-  ['range','Range chart','Every note on your instrument at a glance.'],
-  ['scale','Scales','Practice, audition drill, and your checklist.'],
-  ['explore','Explore','Press keys and see what note you get.'],
-  ['quiz','Quiz','Build it, name it, or flashcards.'],
-  ['tools','Tools','Tuner, drone, metronome, band transposition.'],
-  ['learn','Learn','Trouble notes, articulations, rhythms.'],
-  ['perc','Percussion','Rudiments, rhythms, mallets and timpani.']
+// Home bands (spec B1): [band, band line, cards [view, title, description]]
+function homeBands(){ return [
+  ['Play', 'Find and hear any note', [
+    ['note','Note','How to play any note, with alternates and trills'],
+    ['range','Range chart','Every note on your instrument at a glance'],
+    ['explore','Explore','Press keys and see what note you get']]],
+  ['Practice', 'Scales, tuner and drills', [
+    ['scale','Scales','Practice, audition drill and checklist'],
+    ['tools','Tools','Tuner, drone, metronome, transposition']]],
+  ['Learn', 'Check yourself and go deeper', [
+    ['quiz','Quiz','Build it, name it, or flashcards'],
+    ['learn','Learn','Trouble notes, articulations, rhythms'],
+    ['perc','Percussion','Rudiments, rhythms, mallets and timpani']]]
 ]; }
-// The note shown in Home's pick-up panel: the saved note, or (first visit) the note Note would open on.
-function heroNote(){ const b = store.get(); return { note: S.note, fresh: b.note == null }; }
-// Small picture of a fingering: woodwind mini diagram or brass valves/slide.
-function homeMini(ins, m, big){ const f = fingerings(ins, m)[0]; if(!f) return ''; return ins.brass ? miniBrass(f, ins) : svgWW(ins.layout, f, ins.exclude, !big); }
+// The same icon the tab bar uses for that view (Percussion has no tab, so it gets the drum icon).
 function homeTileIcon(k){
-  if(k === 'perc') return icon('drum', 40);
+  if(k === 'perc') return icon('drum', 24);
   const s = document.querySelector(`.vt[data-v="${k}"] svg`);
-  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="40" height="40"') : '';
+  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="24" height="24"') : '';
 }
 function renderHome(){
-  const box = $('#home'), ins = S.ins, h = heroNote(), cards = homeCards();
-  const range = []; for(let m = h.note; m <= ins.max && range.length < 4; m++) if(fingerings(ins, m).length) range.push(m);
+  const box = $('#home'), ins = S.ins, label = ins.name.replace(/\s*\(.*\)\s*$/, ''); // full name, minus any "(...)" note
   box.innerHTML = `<div class="home-body">
-      <div class="home-hero">
-        <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
-          <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-        <div class="home-now"><h2>${h.fresh ? 'Try a note' : 'Pick up where you left off'}</h2>
-          <p class="hn-note"><b>${esc(nm(h.note))}</b> on ${esc(ins.name)}</p>
-          <div class="hn-dg">${homeMini(ins, h.note, true)}</div>
-          <button class="btn primary" id="home-open" type="button">Open Note</button></div>
+      <div class="hm-hero">
+        <img class="hm-art" src="flute-patent-901913.webp" alt="" width="1245" height="794" decoding="async">
+        <div class="hm-words"><h2>Welcome to Band Atlas</h2><p>Pick an instrument, then find any note, scale or practice tool.</p>
+          <button class="hm-pick" id="home-pick" type="button">Pick your instrument</button></div>
       </div>
-      <div class="home-grid">
-        ${cards.slice(0, 2).map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-mini${k==='range'?' hc-range':''}" aria-hidden="true">${k==='note' ? `<span class="hc-dg">${homeMini(ins, h.note)}</span><span class="hc-nm">${esc(nm(h.note))}</span>` : range.map(m => `<span class="hc-rn"><span class="hc-dg">${homeMini(ins, m)}</span><span class="hc-nm">${esc(nm(m))}</span></span>`).join('')}</span></button>`).join('')}
-        <div class="home-tiles">${cards.slice(2).map(([k,t,d]) => `<button class="home-tile" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span>${homeTileIcon(k)}</button>`).join('')}</div>
-      </div>
+      <div class="hm-inst"><div><p class="hm-kicker">Your instrument</p><h2 class="hm-name">${esc(ins.name)}</h2><p class="hm-sub">Diagram, key facts, history and care tips.</p></div>
+        <button class="btn primary" id="home-about" type="button">Open ${esc(label)} page</button></div>
+      ${homeBands().map(([band, line, cards]) => `<section class="hm-band" aria-label="${esc(band)}"><div class="hm-bh"><h3>${esc(band)}</h3><p>${esc(line)}</p></div>
+        <div class="hm-cards">${cards.map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-ic" aria-hidden="true">${homeTileIcon(k)}</span><span class="hc-tx"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></span></button>`).join('')}</div></section>`).join('')}
     </div>`;
+  const art = box.querySelector('.hm-art');
+  art.addEventListener('error', () => { art.hidden = true; });
+  if(art.complete && !art.naturalWidth && art.getAttribute('src')) art.hidden = true;
   $('#home-pick').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
-  $('#home-open').onclick = () => { store.set({seen:true}); markPush(); setView('note'); focusViewHeading(VIEWS.note.sec); };
-  $('.home-grid').onclick = e => {
-    const b = e.target.closest('.home-card, .home-tile'); if(!b) return;
+  $('#home-about').onclick = () => { store.set({seen:true}); markPush(); setView('about'); if(VIEWS.about) focusViewHeading(VIEWS.about.sec); };
+  box.querySelectorAll('.hm-cards').forEach(g => g.onclick = e => {
+    const b = e.target.closest('.home-card'); if(!b) return;
     store.set({seen:true}); markPush();
     if(b.dataset.go==='perc'){ showPerc(undefined, homeLeave()); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
-  };
+  });
 }
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
 // Returns true when it was Home, so the caller can tell showPerc not to save a return point.
@@ -5194,7 +5424,7 @@ function percBack(){
   window.scrollTo(0, 0);
 }
 function syncPinned(){
-  const off = S.view==='home' || !!S.perc;
+  const off = noteless(S.view) || !!S.perc;
   const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc){ const full = percTarget().ins.name; $('#perc-back-t').textContent = 'Back to ' + full.replace(/\s*\(.*\)\s*$/, ''); pb.setAttribute('aria-label', 'Back to ' + full); pb.title = 'Back to ' + full; } }
   const sel = $('#inst-sel'); if(sel) sel.setAttribute('aria-label', S.perc ? 'Choose an instrument (currently Percussion)' : 'Choose an instrument');
   document.body.classList.toggle('in-perc', !!S.perc);
