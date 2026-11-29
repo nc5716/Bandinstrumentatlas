@@ -22,7 +22,7 @@ const edName = m => ED_SP[m%12] + (Math.floor(m/12)-1);
 
 /* ---------- applying saved edits ---------- */
 function ovrApply(docs){
-  const changedWW = new Set(), changedBr = new Set(); let changedInfo = false;
+  const changedWW = new Set(), changedBr = new Set(), changedInfo = new Set();
   const ids = new Set([...Object.keys(OVR_DOCS), ...Object.keys(docs)]);
   for(const id of ids){
     const v = docs[id] || null;
@@ -32,12 +32,16 @@ function ovrApply(docs){
     try{
       if(kind==='ww' && BUILTIN_WW[key]!=null){ WW_DATA[key] = v ? JSON.parse(v).text : BUILTIN_WW[key]; changedWW.add(key); }
       if(kind==='brass'){ if(v) BRASS_OVR[key] = JSON.parse(v).notes; else delete BRASS_OVR[key]; changedBr.add(key); }
-      if(kind==='info'){ changedInfo = true; delete INFO_OVR[key]; if(v) INFO_OVR[key] = infoClean(JSON.parse(v)); }
+      if(kind==='info'){ changedInfo.add(key); delete INFO_OVR[key]; if(v) INFO_OVR[key] = infoClean(JSON.parse(v)); }
     }catch(e){ console.warn('bad override', id, e); }
   }
   for(const ins of INSTRUMENTS) if(!ins.brass && changedWW.has(ins.data)){ buildWW(ins); if(typeof XP_IDX!=='undefined') delete XP_IDX[ins.id]; }
   // Home and the instrument page show instrument info: redraw them in place (before init(), S.ins is not set yet)
-  if(changedInfo && S.ins && !S.perc && noteless(S.view)) renderView(false);
+  if(changedInfo.size && S.ins){   // S.ins is set by init(), which runs after ED exists
+    if(!S.perc && noteless(S.view)) renderView(false);
+    // an open Home info form with no typing yet picks up saved edits that arrive late, so Save never writes old drafts back
+    if(ED.info && !ED.infoDirty && changedInfo.has(ED.info.id)){ edInfoLoad(ED.info.id); edRender(); }
+  }
   if(changedWW.size || changedBr.size){ if(typeof INDEX!=='undefined') INDEX = null; return true; }
   return false;
 }

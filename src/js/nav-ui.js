@@ -21,7 +21,7 @@ function homeTileIcon(k){
   return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="24" height="24"') : '';
 }
 function renderHome(){
-  const box = $('#home'), ins = S.ins, label = ins.short || ins.name;
+  const box = $('#home'), ins = S.ins, label = ins.name.replace(/\s*\(.*\)\s*$/, ''); // full name, minus any "(...)" note
   box.innerHTML = `<div class="home-body">
       <div class="hm-hero">
         <img class="hm-art" src="flute-patent-901913.webp" alt="" width="1245" height="794" decoding="async">

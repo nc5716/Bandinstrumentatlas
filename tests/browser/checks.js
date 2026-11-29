@@ -493,7 +493,8 @@
     const card = home.querySelector('.hm-inst');
     r.push(ok(card && card.innerText.includes(S.ins.name), 'Your instrument card shows ' + S.ins.name));
     const open = card && card.querySelector('button');
-    r.push(ok(open && open.textContent.trim() === 'Open ' + (S.ins.short || S.ins.name) + ' page', 'card button "Open ' + (S.ins.short || S.ins.name) + ' page" (' + (open && open.textContent.trim()) + ')'));
+    const full = S.ins.name.replace(/\s*\(.*\)\s*$/, '');
+    r.push(ok(open && open.textContent.trim() === 'Open ' + full + ' page', 'card button "Open ' + full + ' page" (' + (open && open.textContent.trim()) + ')'));
     const bands = [...home.querySelectorAll('.hm-band')].map(b => [b.querySelector('h3').textContent.trim(), [...b.querySelectorAll('.home-card .hc-t')].map(t => t.textContent)]);
     r.push(ok(JSON.stringify(bands) === JSON.stringify([['Play', ['Note','Range chart','Explore']], ['Practice', ['Scales','Tools']], ['Learn', ['Quiz','Learn','Percussion']]]), 'bands Play / Practice / Learn hold the right cards: ' + JSON.stringify(bands)));
     const cards = [...home.querySelectorAll('.home-card')];
@@ -506,6 +507,12 @@
     if (innerWidth < 720) {
       r.push(ok(document.documentElement.scrollWidth <= 390, 'phone: nothing wider than 390 (' + document.documentElement.scrollWidth + ')'));
       r.push(ok(img && img.getBoundingClientRect().bottom <= hero.querySelector('h2').getBoundingClientRect().top + 0.5, 'phone: drawing sits above the words'));
+    }
+    if (innerWidth >= 720 && img) {
+      // drawn image area (object-fit: contain, right-aligned) must start right of every line of hero text
+      const b = img.getBoundingClientRect(), drawnLeft = b.right - Math.min(b.width, b.height * img.naturalWidth / img.naturalHeight);
+      const textRight = Math.max(...[...hero.querySelectorAll('.hm-words h2, .hm-words p, .hm-words button')].map(el => { const rg = document.createRange(); rg.selectNodeContents(el); return Math.max(...[...rg.getClientRects()].map(q => q.right)); }));
+      r.push(ok(drawnLeft >= textRight + 8, 'drawing starts right of the hero words (drawing ' + Math.round(drawnLeft) + ', words ' + Math.round(textRight) + ')'));
     }
     if (img) { img.src = 'missing-file.webp'; await new Promise(res => setTimeout(res, 300)); }
     r.push(ok(img && img.naturalWidth === 0 && (img.hidden || cs(img).display === 'none' || cs(img).visibility === 'hidden'), 'missing drawing is hidden, no broken image'));
@@ -582,6 +589,12 @@
     r.push(ok(val('ed-info-made') === i.made && val('ed-info-role') === i.role, 'Made of and Section role prefilled'));
     r.push(ok(val('ed-info-history') === i.history, 'History prefilled'));
     r.push(ok(val('ed-info-care') === i.care.join('\n'), 'Care tips prefilled, one per line'));
+    ovrApply({info_trumpet: JSON.stringify({history:'Saved by teacher'})}); await tick();
+    r.push(ok(val('ed-info-history') === 'Saved by teacher', 'saved info arriving later refreshes untouched fields'));
+    const h0 = document.getElementById('ed-info-history'); if (h0) { h0.value = 'Typing'; h0.dispatchEvent(new Event('input', {bubbles:true})); }
+    ovrApply({info_trumpet: JSON.stringify({history:'Second save'})}); await tick();
+    r.push(ok(val('ed-info-history') === 'Typing', 'saved info arriving later never overwrites unsaved typing'));
+    ovrApply({}); await tick(); const dc = document.getElementById('ed-info-discard'); if (dc) { dc.click(); await tick(); }
     const sel = document.getElementById('ed-info-inst');
     r.push(ok(sel && sel.options.length === INSTRUMENTS.length && sel.value === 'trumpet', 'instrument select lists all ' + INSTRUMENTS.length + ' (' + (sel && sel.options.length) + ')'));
     const save = document.getElementById('ed-info-save'), rest = document.getElementById('ed-info-restore');
