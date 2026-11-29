@@ -28,12 +28,17 @@ Remove the "cliché AI" look (boxes everywhere, grey instruction captions, emoji
 5. **Type** - no uppercase on `.xp-k` and `.drill-name`; PRESS sequences in JetBrains Mono.
 6. **Tab icons** - Scales = three rising notes on a line; Learn = graduation cap.
 
-## B. Home with pictures
-- **Phone (B1):** feature cards with live mini previews (Mini / Fingering, Mini / Range), then small tiles.
-- **Small tiles:** title on top, centered; large 40px centered line icon below; no sub-line text.
-- **Desktop (B2):** hero right side = current-note panel: "Pick up where you left off" + live fingering + "Open Note" as the single brass primary. "WHAT YOU CAN DO HERE" removed.
-- **First-time visitors (no last note):** default chosen, Nathan to confirm - panel shows a starter note for the selected instrument, titled "Try a note" instead of "Pick up where you left off".
-- Fix while building (Figma nits): header shows the real current instrument/view; desktop feature-card minis sized up.
+## B. Home = instrument page (REVISED Nov 29 from Nathan's whiteboard sketch; replaces the first B)
+Nathan's sketch: "Band Atlas Home - layout sketch" whiteboard. Mockup: `mock-home-full.png` (flute).
+- **Instrument card** (top left): instrument name (32px), "Change instrument" button (opens the instrument picker), full diagram of the current note, caption "Shown: <note>".
+- **Key facts** (top right): label/value rows with hairlines. Auto from site data: Family, Pitch (key + concert/transposition), Written range, Clef. From instrument info: Made of, Section role.
+- **History** (bottom left): 2-3 sentences. **Care tips** (bottom right): 3-5 bullets.
+- **Tiles**: all 8 destinations (Note, Range chart, Scales, Explore, Quiz, Tools, Learn, Percussion), title on top, 40px icon below, same icons as the tab bar. Range chart and Scales icons must differ (Range uses the tab bar's range icon, Scales the three rising notes).
+- Removed: welcome box, "Pick up where you left off" panel, Note and Range picture cards.
+- Layout: desktop (>=1024px) 2 columns, tiles 8 across; phone 1 column, tiles 4 across.
+- Everything follows the selected instrument. First visit shows the default instrument.
+- **Content:** Claude drafts made of / role / history / care tips for all 31 instruments (`src/js/42-instrument-info.js`); Nathan checks before go-live.
+- **Teacher editor:** new "Home info" tab at #editor edits Made of, Section role, History and Care tips (one tip per line) for the selected instrument. Saves to Firestore `atlas/info_<id>` (existing rules: only nc5716@ccpsweb.org can write). Saved info overrides the built-in draft for everyone; "Restore built-in" deletes the saved doc. All info text is escaped before display (no HTML).
 
 ## C. Less boxy
 1. Remove wrapper cards on Learn, Tools panels and Scales settings; hairline dividers instead.
