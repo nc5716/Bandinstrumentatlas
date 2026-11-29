@@ -350,4 +350,23 @@
     r.push(ok(vis('#note') && S.ins.id === 'trumpet' && document.querySelector('#inst-sel').value === 'trumpet', 'Note tab shows Trumpet (got ' + S.ins.id + ', note ' + vis('#note') + ', sel ' + document.querySelector('#inst-sel').value + ')'));
     return r;
   };
+  // ===== UI cleanup (2026-11-29) =====
+  const tick = () => new Promise(r => setTimeout(r, 30));
+  window.checkHelp = async () => {
+    const host = document.createElement('div'); host.innerHTML = helpBtn('Test text');
+    document.querySelector('#note').prepend(host); document.querySelector('#note').hidden = false;
+    const b = host.querySelector('.help-btn'), pop = () => document.getElementById('help-pop');
+    const r = [ok(icon('play').startsWith('<svg') && icon('play').includes('aria-hidden="true"'), 'icon() returns hidden svg')];
+    b.click(); await tick();
+    r.push(ok(pop() && !pop().hidden && pop().textContent === 'Test text', 'click opens #help-pop with the text'));
+    r.push(ok(b.getAttribute('aria-expanded') === 'true', 'aria-expanded true when open'));
+    b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await tick();
+    r.push(ok(pop().hidden, 'Esc closes'), ok(document.activeElement === b, 'focus returns to the button'), ok(b.getAttribute('aria-expanded') === 'false', 'aria-expanded false after close'));
+    b.click(); await tick(); document.body.click(); await tick();
+    r.push(ok(pop().hidden, 'outside click closes'));
+    b.click(); await tick(); b.click(); await tick();
+    r.push(ok(pop().hidden, 'second click on the button closes'));
+    const hb = b.getBoundingClientRect(); r.push(ok(hb.width >= 44 && hb.height >= 44, 'help button hit area >= 44px (' + hb.width + 'x' + hb.height + ')'));
+    return r;
+  };
 })();
