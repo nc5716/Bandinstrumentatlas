@@ -512,6 +512,44 @@
     r.push(ok(localStorage.getItem('bfa') === null, 'first visit still writes nothing'));
     return r;
   };
+  // Instrument page (spec B2)
+  window.checkAbout = () => ['NAV:#trumpet-about|{"ins":"trumpet"}|checkAbout2'];
+  const aboutRows = () => Object.fromEntries([...document.querySelectorAll('#about .ab-facts > div')].map(d => [d.querySelector('dt').textContent.trim(), d.querySelector('dd').textContent.trim()]));
+  const aboutCheck = (id, label) => {
+    const i = infoFor(id), rows = aboutRows(), ab = document.querySelector('#about') || document.createElement('div');
+    return [ok(vis('#about') && !vis('#home') && !vis('#note'), label + ': #about visible alone'),
+      ok(ab.querySelector('h2') && ab.querySelector('h2').textContent.trim() === S.ins.name, label + ': h2 is ' + S.ins.name),
+      ok(JSON.stringify(Object.keys(rows)) === JSON.stringify(['Family','Pitch','Written range','Clef','Made of','Section role']), label + ': fact rows ' + JSON.stringify(Object.keys(rows))),
+      ok(rows['Made of'] === i.made && rows['Section role'] === i.role, label + ': Made of / Section role from infoFor'),
+      ok(ab.querySelector('.ab-history p') && ab.querySelector('.ab-history p').textContent === i.history, label + ': history text'),
+      ok(ab.querySelectorAll('.ab-care li').length === i.care.length, label + ': ' + i.care.length + ' care tips'),
+      ok(ab.querySelector('.ab-dg svg') && ab.querySelector('.ab-dg svg').getBoundingClientRect().width > 0, label + ': diagram visible'),
+      ok(ab.innerText.includes('Shown: ' + nm(S.note)), label + ': caption "Shown: ' + nm(S.note) + '"'),
+      ok(!vis('.strip-wrap'), label + ': piano strip hidden')];
+  };
+  window.checkAbout2 = async () => {
+    const r = [ok(S.ins.id === 'trumpet' && S.view === 'about', 'deep link #trumpet-about opens the trumpet page'), ...aboutCheck('trumpet', 'trumpet')];
+    const ab = document.querySelector('#about') || document.createElement('div'), cols = new Set([...ab.querySelectorAll('.ab-grid > *')].map(e => Math.round(e.getBoundingClientRect().left)));
+    if (innerWidth < 720) r.push(ok(cols.size === 1, 'phone: one column'), ok(document.documentElement.scrollWidth <= 390, 'phone: nothing wider than 390 (' + document.documentElement.scrollWidth + ')'));
+    else r.push(ok(cols.size === 2, 'desktop: two columns (' + cols.size + ')'));
+    const ch = [...ab.querySelectorAll('button')].find(b => b.textContent.trim() === 'Change instrument');
+    if (ch) { ch.click(); await tick(); }
+    r.push(ok(ch && document.activeElement === document.getElementById('inst-sel'), '"Change instrument" focuses #inst-sel'));
+    selectInst('flute'); await tick();
+    r.push(ok(S.view === 'about' && location.hash === '#flute-about', 'switching to flute stays on the page, hash #flute-about (' + location.hash + ')'), ...aboutCheck('flute', 'flute'));
+    r.push('NAV:#flute-about|{"ins":"flute"}|checkAbout3');
+    return r;
+  };
+  window.checkAbout3 = async () => {
+    const r = [ok(S.view === 'about' && S.ins.id === 'flute', 'refresh keeps #flute-about')];
+    goHome(); await tick();
+    document.getElementById('home-about').click(); await tick();
+    r.push(ok(vis('#about') && location.hash === '#flute-about', 'Home "Open Fl page" opens #flute-about'));
+    r.push(ok(document.activeElement && document.activeElement.closest('#about'), 'focus moves into the page'));
+    history.back(); await new Promise(res => setTimeout(res, 300));
+    r.push(ok(vis('#home') && !location.hash, 'Back returns to Home (' + location.hash + ')'));
+    return r;
+  };
   window.checkReviewFixes = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkReviewFixes2'];
   window.checkReviewFixes2 = async () => {
     const r = [];

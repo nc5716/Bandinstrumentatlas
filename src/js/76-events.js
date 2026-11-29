@@ -47,7 +47,7 @@ function init(){
   $('#opt-anim').onchange = e => { S.anim = e.target.checked; store.set({anim:S.anim}); document.documentElement.classList.toggle('no-anim', !S.anim); };
   document.addEventListener('keydown', e => {
     if(e.target.closest('input,textarea')) return;
-    const noNote = S.view==='home' || S.perc; // arrows step notes only where a note applies
+    const noNote = noteless(S.view) || S.perc; // arrows step notes only where a note applies
     if(!noNote && e.key==='ArrowRight'){ const m=findStep(1); if(m!=null){ selectNote(m); e.preventDefault(); } }
     if(!noNote && e.key==='ArrowLeft'){ const m=findStep(-1); if(m!=null){ selectNote(m); e.preventDefault(); } }
     if(e.key==='/'){ e.preventDefault(); openSearch(); }

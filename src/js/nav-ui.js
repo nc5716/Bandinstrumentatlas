@@ -83,7 +83,7 @@ function percBack(){
   window.scrollTo(0, 0);
 }
 function syncPinned(){
-  const off = S.view==='home' || !!S.perc;
+  const off = noteless(S.view) || !!S.perc;
   const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc){ const full = percTarget().ins.name; $('#perc-back-t').textContent = 'Back to ' + full.replace(/\s*\(.*\)\s*$/, ''); pb.setAttribute('aria-label', 'Back to ' + full); pb.title = 'Back to ' + full; } }
   const sel = $('#inst-sel'); if(sel) sel.setAttribute('aria-label', S.perc ? 'Choose an instrument (currently Percussion)' : 'Choose an instrument');
   document.body.classList.toggle('in-perc', !!S.perc);

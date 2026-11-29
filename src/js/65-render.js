@@ -97,8 +97,11 @@ function renderOverview(){
 }
 const VIEWS = {
   home:{sec:'#home'}, note:{sec:'#note'}, range:{sec:'#overview', h:'range'}, scale:{sec:'#scales', h:'scales'},
-  explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'}
+  explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'},
+  about:{sec:'#about', h:'about'} // the instrument page: not a tab
 };
+// Views without a current-note bar (no piano strip, note readout or instrument header)
+const noteless = v => v==='home' || v==='about';
 const HASHV = Object.fromEntries(Object.entries(VIEWS).filter(([k,v])=>v.h).map(([k,v])=>[v.h,k]));
 function renderView(fresh){
   const v = S.view;
@@ -110,6 +113,7 @@ function renderView(fresh){
   else if(v==='tools') renderTools();
   else if(v==='learn') renderLearn();
   else if(v==='home') renderHome();
+  else if(v==='about') renderAbout();
   else { renderNote(); requestAnimationFrame(scrollStrip); }
 }
 function setView(v){
@@ -120,7 +124,7 @@ function setView(v){
   document.querySelectorAll('.vt').forEach(b => { const on = b.dataset.v===v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==v;
   syncPinned();
-  document.querySelector('main > .ihead').hidden = v==='home';
+  document.querySelector('main > .ihead').hidden = noteless(v);
   document.body.classList.toggle('on-note', v==='note');
   { const i = $('#ih-info'); if(i){ if(v==='note') i.removeAttribute('aria-label'); else i.setAttribute('aria-label', 'Instrument info'); } }
   renderView(prev!==v);
