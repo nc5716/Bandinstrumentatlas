@@ -28,17 +28,23 @@ Remove the "cliché AI" look (boxes everywhere, grey instruction captions, emoji
 5. **Type** - no uppercase on `.xp-k` and `.drill-name`; PRESS sequences in JetBrains Mono.
 6. **Tab icons** - Scales = three rising notes on a line; Learn = graduation cap.
 
-## B. Home = instrument page (REVISED Nov 29 from Nathan's whiteboard sketch; replaces the first B)
-Nathan's sketch: "Band Atlas Home - layout sketch" whiteboard. Mockup: `mock-home-full.png` (flute).
-- **Instrument card** (top left): instrument name (32px), "Change instrument" button (opens the instrument picker), full diagram of the current note, caption "Shown: <note>".
-- **Key facts** (top right): label/value rows with hairlines. Auto from site data: Family, Pitch (key + concert/transposition), Written range, Clef. From instrument info: Made of, Section role.
-- **History** (bottom left): 2-3 sentences. **Care tips** (bottom right): 3-5 bullets.
-- **Tiles**: all 8 destinations (Note, Range chart, Scales, Explore, Quiz, Tools, Learn, Percussion), title on top, 40px icon below, same icons as the tab bar. Range chart and Scales icons must differ (Range uses the tab bar's range icon, Scales the three rising notes).
-- Removed: welcome box, "Pick up where you left off" panel, Note and Range picture cards.
-- Layout: desktop (>=1024px) 2 columns, tiles 8 across; phone 1 column, tiles 4 across.
-- Everything follows the selected instrument. First visit shows the default instrument.
-- **Content:** Claude drafts made of / role / history / care tips for all 31 instruments (`src/js/42-instrument-info.js`); Nathan checks before go-live.
-- **Teacher editor:** new "Home info" tab at #editor edits Made of, Section role, History and Care tips (one tip per line) for the selected instrument. Saves to Firestore `atlas/info_<id>` (existing rules: only nc5716@ccpsweb.org can write). Saved info overrides the built-in draft for everyone; "Restore built-in" deletes the saved doc. All info text is escaped before display (no HTML).
+## B. Two pages: overview Home + instrument page (REVISED again Nov 29; replaces both earlier B versions)
+Nathan picked option 3 (two pages) and mockup C. Mockups: repo `docs/superpowers/specs/2026-11-29-home-mock-C4.png` (overview) and `2026-11-29-home-mock.png` (instrument page).
+
+### B1. Overview Home (mockup C)
+- **Blueprint hero:** blueprint blue (#1F4E8C) with a fine grid (16px minor / 80px major white lines); "Welcome to Band Atlas", one-line intro, "Pick your instrument" button. Behind it, Sheet 1 of U.S. Patent 901,913 (D. Julliot, Flute, 1908), converted to white lines on transparent, at 50% opacity, on the right (desktop) or above the text (phone). Text must stay readable (no lines behind the words on phone).
+- **"Your instrument" card:** instrument name, "Diagram, key facts, history and care tips.", and "Open <instrument> page" as the one brass primary.
+- **Three bands, no background images:** Play (Note, Range chart, Explore), Practice (Scales, Tools), Learn (Quiz, Learn, Percussion). Each feature card: tab-bar icon in a brass-soft square, title, one-line description. Range chart and Scales icons differ.
+- **Footer credit:** "Hero drawing: U.S. Patent 901,913 (1908). Source: United States Patent and Trademark Office."
+- Removed: the earlier welcome box, "Pick up where you left off" panel, Note/Range picture cards, small 40px tiles.
+
+### B2. Instrument page (Nathan's whiteboard sketch)
+- New view `about`, hash `#<instrument>-about` (not a tab). Reached from the "Your instrument" card; Back returns to Home.
+- **Instrument card:** name (32px), "Change instrument", full diagram of the current note, caption "Shown: <note>".
+- **Key facts:** Family, Pitch, Written range, Clef (from site data) + Made of, Section role (instrument info), label/value rows with hairlines.
+- **History** (2-3 sentences) and **Care tips** (3-5 bullets). Desktop 2 columns, phone 1.
+- **Content:** Claude-drafted for all 31 instruments (`src/js/42-instrument-info.js`); Nathan checks before go-live.
+- **Teacher editor "Home info" tab:** edits Made of, Section role, History, Care tips (one per line) per instrument; saves Firestore `atlas/info_<id>` (existing rules: only nc5716@ccpsweb.org writes); "Restore built-in" deletes it. All info text is escaped (no HTML).
 
 ## C. Less boxy
 1. Remove wrapper cards on Learn, Tools panels and Scales settings; hairline dividers instead.
