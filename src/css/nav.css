@@ -41,9 +41,17 @@ body{overflow-anchor:none}
 .pin-bar .search .mag{top:11px}
 .pin-bar #results{top:46px}
 .pin-bar .strip-wrap{margin:0 auto; padding-bottom:8px}
-.pin-bar #strip{padding:0; gap:3px; height:44px; overflow-y:hidden}
-.pin-bar .nk{height:44px; width:40px; padding-bottom:4px; transition:height .12s, width .12s}
-.pin-bar .nk.blk{height:36px}
+/* piano strip: real-piano keys at the top of the page (same look in light and dark) */
+.pin-bar #strip{padding:0; gap:2px; height:100px; overflow-y:hidden; align-items:flex-start}
+.pin-bar .nk{height:100px; width:42px; padding-bottom:8px; border-radius:0 0 7px 7px; border-top:0; background:#F8F9FB; border-color:#B9C2CF; color:#16202F; transition:height .12s, width .12s}
+.pin-bar .nk .nk-o{color:#5A6577}
+.pin-bar .nk.blk{height:62px; width:30px; margin:0 -16px; position:relative; z-index:1; background:#16202F; border-color:#16202F; color:#F3F5F8; border-radius:0 0 5px 5px; padding-bottom:6px; box-shadow:0 2px 3px rgb(0 0 0 / .25)}
+.pin-bar .nk.blk .nk-n{font-size:11.5px}
+.pin-bar .nk.blk .nk-o{color:#C9D0DA}
+.pin-bar .nk.cc{border-left:2px solid var(--brass)}
+.pin-bar .nk:hover:not(:disabled){border-color:var(--brass)}
+.pin-bar .nk.is-on, .pin-bar .nk.blk.is-on{background:#9A6A12; border-color:#9A6A12; color:#fff}
+.pin-bar .nk.is-on .nk-o{color:#fff; opacity:.85}
 /* compact strip: 26px tall, note and octave on one line */
 .is-compact .pin-bar .top-in{padding-block:6px}
 .is-compact .pin-bar .strip-wrap{padding-bottom:4px}
@@ -51,6 +59,9 @@ body{overflow-anchor:none}
 .is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{height:26px; width:auto; min-width:34px; padding:0 6px; flex-direction:row; align-items:center; justify-content:center; gap:1px; align-self:center; border-radius:6px}
 .is-compact .nk-n{font-size:12px}
 .is-compact .nk-o{font-size:9px}
+.is-compact .pin-bar #strip{align-items:center}
+.is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{margin:0; border-top:1px solid; box-shadow:none}
+.is-compact .pin-bar .nk:not(.blk):not(.is-on){border-color:#B9C2CF}
 @media (max-width:719px){
   .pin-bar .top-in{gap:2px; padding-block:6px}
   .pin-bar .brand{font-size:0}

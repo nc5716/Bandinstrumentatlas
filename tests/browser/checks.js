@@ -460,6 +460,25 @@
     const rn = document.querySelector('#ov-grid .ov-n'); r.push(ok(rn && cs(rn).fontSize === '28px', 'Range card note names 28px'));
     return r;
   };
+  window.checkPiano = () => ['NAV:#flute-note|{"ins":"flute"}|checkPiano2'];
+  window.checkPiano2 = async () => {
+    const r = [], cs = el => getComputedStyle(el);
+    for (const theme of ['light', 'dark']) {
+      document.documentElement.dataset.theme = theme; window.scrollTo(0, 0); await frames(3); await new Promise(res => setTimeout(res, 300));
+      const w = document.querySelector('#strip .nk:not(.blk):not(.is-on)'), k = document.querySelector('#strip .nk.blk:not(.is-on)');
+      r.push(ok(Math.round(w.getBoundingClientRect().height) === 100, theme + ': white key 100px (' + w.getBoundingClientRect().height + ')'));
+      r.push(ok(Math.round(k.getBoundingClientRect().height) === 62, theme + ': black key 62px'));
+      r.push(ok(cs(k).backgroundColor === 'rgb(22, 32, 47)', theme + ': black key #16202F (' + cs(k).backgroundColor + ')'));
+      r.push(ok(cs(w).backgroundColor === 'rgb(248, 249, 251)', theme + ': white key stays light (' + cs(w).backgroundColor + ')'));
+      const prev = k.previousElementSibling.getBoundingClientRect(), kb = k.getBoundingClientRect();
+      r.push(ok(kb.left < prev.right, theme + ': black key overlaps the white key before it'));
+      r.push(ok(cs(w).borderTopLeftRadius === '0px' && parseFloat(cs(w).borderBottomLeftRadius) > 0, theme + ': flat top, rounded bottom'));
+      const on = document.querySelector('#strip .nk.is-on'); r.push(ok(on && cs(on).backgroundColor === 'rgb(154, 106, 18)', theme + ': selected key gold #9A6A12'));
+      window.scrollTo(0, 1500); await frames(3);
+      r.push(ok(Math.round(document.querySelector('#strip').getBoundingClientRect().height) === 26, theme + ': compact strip still 26px'));
+    }
+    window.scrollTo(0, 0); return r;
+  };
   window.checkTapWording = async () => {
     const want = innerWidth < 720 ? 'Tap' : 'Click';
     const r = [ok(tapWord() === want, 'tapWord() = ' + want)];
