@@ -550,6 +550,52 @@
     r.push(ok(vis('#home') && !location.hash, 'Back returns to Home (' + location.hash + ')'));
     return r;
   };
+  // Saved instrument info (Firestore info_<id>) over the drafts
+  window.checkInfoOverride = () => ['NAV:#flute-about|{"ins":"flute"}|checkInfoOverride2'];
+  window.checkInfoOverride2 = async () => {
+    const made = infoFor('flute').made, trumpetHist = infoFor('trumpet').history;
+    ovrApply({info_flute: JSON.stringify({history:'<b>x</b> & y', care:[]})}); await tick();
+    const ab = document.querySelector('#about'), h = ab.querySelector('.ab-history p');
+    const r = [ok(h && h.textContent === '<b>x</b> & y', 'saved history shows as literal text'),
+      ok(!ab.querySelector('.ab-history b'), 'no <b> element from saved text'),
+      ok(!ab.querySelector('.ab-care'), 'empty care list hides Care tips'),
+      ok([...ab.querySelectorAll('.ab-facts dd')].some(d => d.textContent === made), 'Made of keeps the draft'),
+      ok(infoFor('trumpet').history === trumpetHist, 'trumpet unaffected')];
+    ovrApply({info_flute: JSON.stringify({history:'', care:['One','Two']})}); await tick();
+    r.push(ok(!document.querySelector('#about .ab-history') && document.querySelectorAll('#about .ab-care li').length === 2, 'empty history hidden, 2 saved tips shown'));
+    ovrApply({info_flute: 'not json'}); await tick();
+    r.push(ok(vis('#about') && infoFor('flute').made === made, 'bad saved JSON is ignored'));
+    ovrApply({}); await tick();
+    r.push(ok(document.querySelector('#about .ab-history p').textContent === infoFor('flute').history && infoFor('flute').history.length > 20, 'ovrApply({}) restores the draft'));
+    goHome(); await tick(); ovrApply({info_flute: JSON.stringify({made:'Glass'})}); await tick();
+    r.push(ok(vis('#home'), 'Home still shows after an info change')); ovrApply({});
+    return r;
+  };
+  // Teacher editor "Home info" tab (signed out)
+  window.checkEditorInfo = () => ['NAV:#editor|{"ins":"trumpet"}|checkEditorInfo2'];
+  window.checkEditorInfo2 = async () => {
+    await tick();
+    const ed = document.querySelector('#editor'), tab = ed && [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Home info');
+    const r = [ok(ed && !ed.hidden, '#editor opens'), ok(!!tab, '"Home info" tab button')];
+    if (tab) { tab.click(); await tick(); }
+    const i = infoFor('trumpet'), val = id => { const el = document.getElementById(id); return el ? el.value : null; };
+    r.push(ok(val('ed-info-made') === i.made && val('ed-info-role') === i.role, 'Made of and Section role prefilled'));
+    r.push(ok(val('ed-info-history') === i.history, 'History prefilled'));
+    r.push(ok(val('ed-info-care') === i.care.join('\n'), 'Care tips prefilled, one per line'));
+    const sel = document.getElementById('ed-info-inst');
+    r.push(ok(sel && sel.options.length === INSTRUMENTS.length && sel.value === 'trumpet', 'instrument select lists all ' + INSTRUMENTS.length + ' (' + (sel && sel.options.length) + ')'));
+    const save = document.getElementById('ed-info-save'), rest = document.getElementById('ed-info-restore');
+    r.push(ok(save && save.disabled && save.textContent.trim() === 'Sign in to save', 'Save disabled with "Sign in to save"'));
+    r.push(ok(rest && rest.disabled, 'Restore disabled when signed out'));
+    if (sel) { sel.value = 'flute'; sel.dispatchEvent(new Event('change', {bubbles:true})); await tick(); }
+    r.push(ok(val('ed-info-history') === infoFor('flute').history, 'switching to Flute loads flute info'));
+    const hist = document.getElementById('ed-info-history');
+    if (hist) { hist.value = 'Draft change'; hist.dispatchEvent(new Event('input', {bubbles:true})); }
+    const fing = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Fingerings');
+    if (fing) { fing.click(); await tick(); } const back = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Home info'); if (back) { back.click(); await tick(); }
+    r.push(ok(fing && val('ed-info-history') === 'Draft change', 'unsaved text survives switching tabs'));
+    return r;
+  };
   window.checkReviewFixes = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkReviewFixes2'];
   window.checkReviewFixes2 = async () => {
     const r = [];
