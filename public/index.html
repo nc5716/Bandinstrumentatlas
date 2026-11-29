@@ -673,6 +673,50 @@ main > .vtabs{margin-bottom:16px}
 .dg .mpc-ring{stroke:var(--tube-line); stroke-width:1}
 .dg .on .klab.ext,.dg .tr .klab.ext{fill:var(--muted)}
 
+/* ===== UI cleanup (Packages A + C) ===== */
+.ico{display:inline-block; vertical-align:-3px; flex:none}
+.sr-only{position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+.help-btn{display:inline-grid; place-items:center; width:44px; height:44px; margin:-12px -10px; padding:0; border:0; background:none; color:var(--muted); cursor:pointer; vertical-align:middle; border-radius:999px}
+.help-btn:hover,.help-btn[aria-expanded="true"]{color:var(--ink)}
+#help-pop{position:fixed; z-index:15; display:block; box-sizing:border-box; padding:10px 12px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-size:14px; line-height:1.45}
+.badge{display:inline-block; font:600 12px/1 var(--f-body); padding:4px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink); vertical-align:2px}
+.chip{display:inline-block; font:600 12.5px/1 var(--f-mono); padding:5px 9px; border-radius:999px; background:var(--surface-2); color:var(--ink)}
+/* #inst-meta on Note only; an "i" button opens it elsewhere */
+.ih-info-i,.ih-meta-copy{display:none}
+body:not(.on-note) #inst-meta{display:none}
+body:not(.on-note) .ih-meta-copy{display:block; margin:0; color:var(--muted)}
+body:not(.on-note) .ih-info-t{display:none}
+body:not(.on-note) .ih-info{display:inline-grid; place-items:center; width:44px; height:44px; margin:-10px; text-decoration:none}
+body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; height:24px; border:1.5px solid currentColor; border-radius:50%; font:700 14px/1 Georgia, serif; color:var(--muted)}
+.xp-how{margin:4px 0 12px}
+.xp-how summary{cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center}
+.xp-how p{margin:0 0 4px; color:var(--muted)}
+.tn-priv{display:flex; align-items:center; gap:6px; margin:8px 0 0}
+.tn-priv .help-btn{margin:-12px -8px}
+/* Type: uppercase only for form labels; PRESS sequences in mono */
+.xp-k{font:700 14px var(--f-body); letter-spacing:0; text-transform:none; color:var(--ink)}
+.drill-name{text-transform:none}
+.fc-press{font-family:var(--f-mono); font-size:13px}
+.fc-press .lbl{font-family:var(--f-body)}
+.btn .ico,.mini .ico{margin-right:2px}
+/* ===== Package C: less boxy ===== */
+/* No wrapper cards on Learn, Tools and Scales settings; hairlines separate sections */
+#tools .panel, #learn .panel{background:none; border:0; border-radius:0; padding:0; box-shadow:none}
+.tl-grid > .panel + .panel, .ln-stack > .panel + .panel{border-top:1px solid var(--line); padding-top:20px}
+.sc-controls{background:none; border:0; border-radius:0; padding:0 0 18px; border-bottom:1px solid var(--line)}
+/* Print and Copy link: 44px icon-only ghost buttons */
+.ghost-ico{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; border-radius:10px; color:var(--muted); cursor:pointer; flex:none}
+.ghost-ico:hover{background:var(--surface-2); color:var(--ink)}
+.sh-btns{display:inline-flex; gap:2px; margin-left:auto}
+/* Quiet buttons: only the one primary is brass-filled */
+.btn:not(.primary){border-color:transparent; background:var(--surface-2)}
+.btn:not(.primary):hover:not(:disabled){border-color:var(--line)}
+.tl-grid > .panel:not([hidden]) ~ .panel:not([hidden]) .btn.primary{background:none; border-color:var(--brass); color:var(--brass)}
+/* Bigger note names on Range and Scales cards */
+.ov-n{font-size:28px}
+/* Heading scale 32 / 22 / 14, sentence case */
+.sec-h h3, .panel-h h3{font:700 22px/1.1 var(--f-display); text-transform:none; letter-spacing:.01em}
+.ln-tt{font-size:14px}
 /* ===== teacher editor ===== */
 #editor{position:fixed; inset:0; z-index:300; background:var(--bg); overflow:auto; -webkit-overflow-scrolling:touch}
 html.ed-open body{overflow:hidden}
@@ -734,16 +778,32 @@ html.ed-open body{overflow:hidden}
 .home-welcome h2{margin:0; font:700 22px var(--f-body); color:var(--bg)}
 .home-welcome p{margin:0; font-size:13.5px; color:color-mix(in srgb, var(--bg) 85%, transparent); max-width:60ch}
 .home-pick{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border:0; border-radius:10px; background:var(--brass-soft); color:var(--brass); font:600 14px var(--f-body); cursor:pointer}
-.home-label{margin:6px 0 0; font:700 11px var(--f-body); letter-spacing:.1em; color:var(--muted)}
-.home-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
-.home-card{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:12px; min-height:44px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; color:var(--ink); font-family:var(--f-body)}
-.home-card:hover{border-color:var(--brass)}
+.home-hero{display:grid; gap:12px}
+.home-now{display:none}
+.home-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.home-card,.home-tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; color:var(--ink); font-family:var(--f-body)}
+.home-card:hover,.home-tile:hover{border-color:var(--brass)}
+.home-card{display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; padding:14px; min-height:44px}
 .hc-t{font-weight:600; font-size:15px; color:var(--ink)}
-.hc-d{font-size:12.5px; color:var(--muted)}
-@media (min-width:720px){ .vt-home{display:inline-block} }
-@media (max-width:719px){
-  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hc-mini{display:flex; align-items:flex-end; gap:10px; width:100%; min-height:96px}
+.hc-mini svg{display:block; height:96px; width:auto; max-width:100%}
+.hc-range{gap:6px}
+.hc-rn{display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; min-width:0}
+.hc-rn svg{height:72px}
+.hc-nm{font:600 13px var(--f-mono); color:var(--muted)}
+.home-tiles{grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.home-tile{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px 8px; min-height:44px; text-align:center}
+.home-tile .hc-t{text-align:center}
+.home-tile svg{width:40px; height:40px; color:var(--brass)}
+@media (min-width:720px){ .vt-home{display:inline-block} .home-tiles{grid-template-columns:repeat(6,minmax(0,1fr))} .hc-mini{min-height:140px} .hc-mini svg{height:140px} .hc-rn svg{height:110px} }
+@media (min-width:1024px){
+  .home-hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:stretch}
+  .home-now{display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+  .home-now h2{margin:0; font:700 22px var(--f-display)}
+  .hn-note{margin:0; color:var(--muted)} .hn-note b{color:var(--ink); font-family:var(--f-mono)}
+  .hn-dg{flex:1; display:flex; align-items:center} .hn-dg svg{height:200px; width:auto; max-width:100%}
 }
+@media (max-width:719px){ .home-grid{grid-template-columns:1fr} }
 
 /* ===== Navigation: pinned bar ===== */
 body{overflow-anchor:none}
@@ -769,9 +829,19 @@ body{overflow-anchor:none}
 .pin-bar .search .mag{top:11px}
 .pin-bar #results{top:46px}
 .pin-bar .strip-wrap{margin:0 auto; padding-bottom:8px}
-.pin-bar #strip{padding:0; gap:3px; height:44px; overflow-y:hidden}
-.pin-bar .nk{height:44px; width:40px; padding-bottom:4px; transition:height .12s, width .12s}
-.pin-bar .nk.blk{height:36px}
+/* piano strip: real-piano keys at the top of the page (same look in light and dark) */
+.pin-bar #strip{padding:0; gap:2px; height:100px; overflow-y:hidden; align-items:flex-start}
+.pin-bar .nk{height:100px; width:42px; padding-bottom:8px; border-radius:0 0 7px 7px; border-top:0; background:#F8F9FB; border-color:#B9C2CF; color:#16202F; transition:height .12s, width .12s}
+.pin-bar .nk .nk-o{color:#5A6577}
+.pin-bar .nk.blk{height:62px; width:30px; margin:0 -16px; position:relative; z-index:1; background:#16202F; border-color:#16202F; color:#F3F5F8; border-radius:0 0 5px 5px; padding-bottom:6px; box-shadow:0 2px 3px rgb(0 0 0 / .25)}
+.pin-bar .nk.blk .nk-n{font-size:11.5px}
+.pin-bar .nk.blk:first-child{margin-left:0}
+.pin-bar .nk.blk:last-child{margin-right:0}
+.pin-bar .nk.blk .nk-o{color:#C9D0DA}
+.pin-bar .nk.cc{border-left:2px solid var(--brass)}
+.pin-bar .nk:hover:not(:disabled){border-color:var(--brass)}
+.pin-bar .nk.is-on, .pin-bar .nk.blk.is-on{background:#9A6A12; border-color:#9A6A12; color:#fff}
+.pin-bar .nk.is-on .nk-o{color:#fff; opacity:.85}
 /* compact strip: 26px tall, note and octave on one line */
 .is-compact .pin-bar .top-in{padding-block:6px}
 .is-compact .pin-bar .strip-wrap{padding-bottom:4px}
@@ -779,6 +849,9 @@ body{overflow-anchor:none}
 .is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{height:26px; width:auto; min-width:34px; padding:0 6px; flex-direction:row; align-items:center; justify-content:center; gap:1px; align-self:center; border-radius:6px}
 .is-compact .nk-n{font-size:12px}
 .is-compact .nk-o{font-size:9px}
+.is-compact .pin-bar #strip{align-items:center}
+.is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{margin:0; border-top:1px solid; box-shadow:none}
+.is-compact .pin-bar .nk:not(.blk):not(.is-on){border-color:#B9C2CF}
 @media (max-width:719px){
   .pin-bar .top-in{gap:2px; padding-block:6px}
   .pin-bar .brand{font-size:0}
@@ -820,7 +893,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 }
 
 /* ===== Navigation: page titles and sub-tabs ===== */
-.view-title{margin:0 0 10px; font:700 28px/1.1 var(--f-display); text-transform:uppercase; letter-spacing:.02em; color:var(--ink)}
+.view-title{margin:0 0 14px; font:800 32px/1.05 var(--f-display); text-transform:none; letter-spacing:0; color:var(--ink)}
 .subtabs-host{margin:0 0 14px}
 .subtabs{display:flex; gap:2px; padding:3px; background:var(--surface-2); border-radius:10px}
 .subtab{flex:1 1 0; min-width:0; min-height:44px; padding:8px 2px; border:0; border-radius:8px; background:none; color:var(--muted); font:600 13px/1.2 var(--f-body); text-align:center; cursor:pointer}
@@ -838,6 +911,9 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .perc-back:hover{box-shadow:inset 0 0 0 1.5px var(--brass)}
 .perc-back:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
 @media (max-width:719px){ .in-perc .chip-txt{display:none} .in-perc .pin-bar .inst-pick{width:44px; height:44px} .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} .perc-back span{white-space:normal; line-height:1.1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere} }
+
+.hc-dg{display:flex; justify-content:center; min-width:0}
+.home-card .hc-mini > .hc-dg{flex:none}
 </style>
 </head>
 <body>
@@ -884,11 +960,11 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
   <main>
     <div class="ihead">
       <div class="ih-row"><h2 id="inst-name">Clarinet</h2><div id="inst-var"></div></div>
-      <p class="ih-meta"><span id="inst-meta"></span><button class="ih-info" id="ih-info" aria-expanded="false" aria-controls="ih-more">About this diagram</button></p>
+      <p class="ih-meta"><span id="inst-meta"></span><button class="ih-info" id="ih-info" aria-expanded="false" aria-controls="ih-more"><span class="ih-info-t">About this diagram</span><span class="ih-info-i" aria-hidden="true">i</span></button></p>
       <div class="ih-more" id="ih-more" hidden><p id="inst-blurb"></p><p id="persp"></p></div>
     </div>
     <nav class="vtabs" aria-label="View">
-      <button class="vt vt-home" data-v="home" aria-pressed="false" aria-label="Home" title="Home"><span class="vt-label">Home</span></button><button class="vt is-on" data-v="note" aria-pressed="true" aria-label="Note" title="Note"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="vt-label">Note</span></button><button class="vt" data-v="range" aria-pressed="false" aria-label="Range chart" title="Range chart"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="vt-label">Range<span class="vt-more"> chart</span></span></button><button class="vt" data-v="scale" aria-pressed="false" aria-label="Scales" title="Scales"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg><span class="vt-label">Scales</span></button><button class="vt" data-v="explore" aria-pressed="false" aria-label="Explore" title="Explore"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="vt-label">Explore</span></button><button class="vt" data-v="quiz" aria-pressed="false" aria-label="Quiz" title="Quiz"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="vt-label">Quiz</span></button><button class="vt" data-v="tools" aria-pressed="false" aria-label="Tools" title="Tools"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="vt-label">Tools</span></button><button class="vt" data-v="learn" aria-pressed="false" aria-label="Learn" title="Learn"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/></svg><span class="vt-label">Learn</span></button>
+      <button class="vt vt-home" data-v="home" aria-pressed="false" aria-label="Home" title="Home"><span class="vt-label">Home</span></button><button class="vt is-on" data-v="note" aria-pressed="true" aria-label="Note" title="Note"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="vt-label">Note</span></button><button class="vt" data-v="range" aria-pressed="false" aria-label="Range chart" title="Range chart"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="vt-label">Range<span class="vt-more"> chart</span></span></button><button class="vt" data-v="scale" aria-pressed="false" aria-label="Scales" title="Scales"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><circle cx="6" cy="16" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="8" r="2"/><path d="M8 16V7M14 12V5M20 8V3"/></svg><span class="vt-label">Scales</span></button><button class="vt" data-v="explore" aria-pressed="false" aria-label="Explore" title="Explore"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="vt-label">Explore</span></button><button class="vt" data-v="quiz" aria-pressed="false" aria-label="Quiz" title="Quiz"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="vt-label">Quiz</span></button><button class="vt" data-v="tools" aria-pressed="false" aria-label="Tools" title="Tools"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="vt-label">Tools</span></button><button class="vt" data-v="learn" aria-pressed="false" aria-label="Learn" title="Learn"><svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg><span class="vt-label">Learn</span></button>
     </nav>
     <section id="home" hidden></section>
     <section id="scales" hidden>
@@ -902,30 +978,28 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
         <div class="fld pr-only nc"><span>Octaves</span><div class="seg" id="sc-octs"><button class="sc-oct" data-o="1">1</button><button class="sc-oct" data-o="2">2</button><button class="sc-oct" data-o="3">3</button></div></div>
         <label class="fld pr-only nc"><span>Start on</span><select id="sc-start"></select></label>
         <label class="fld pr-only"><span>Tempo <b id="sc-bpm">90</b></span><input id="sc-tempo" type="range" min="50" max="160" value="90"></label>
-        <button class="btn primary" id="sc-play">▶ Play scale</button>
-        <button class="btn" id="pa-go" title="Play the scale on your instrument; the site listens and lights up each note you hit">🎤 Play along</button>
+        <button class="btn primary" id="sc-play"><span data-ico="play"></span> Play scale</button>
+        <button class="btn" id="pa-go" title="Play the scale on your instrument; the site listens and lights up each note you hit"><span data-ico="mic"></span> Play along</button>
         <p class="va-info va-only" id="va-info"></p>
       </div>
       <div id="pa-bar" class="pa-bar" hidden></div>
       <div id="sc-checklist" hidden></div>
       <div id="sc-body">
-      <div class="sec-h sc-head"><h3 id="sc-title">Scale</h3><span class="sh-btns no-print"><button class="mini" id="sc-share">🔗 Copy link</button><button class="mini" onclick="window.print()">🖨 Print</button></span></div>
+      <div class="sec-h sc-head"><h3 id="sc-title">Scale</h3><span class="sh-btns no-print"><button class="ghost-ico" id="sc-share" aria-label="Copy link" title="Copy link"><span data-ico="link"></span></button><button class="ghost-ico" onclick="window.print()" aria-label="Print" title="Print"><span data-ico="print"></span></button></span></div>
       <p class="sc-sub" id="sc-sub"></p>
       <div class="sc-staff" id="sc-staff"></div>
       <div class="sc-scroll"><div id="sc-grid" class="ov-grid"></div></div>
       <div class="sec-h" id="sc-down-h" hidden style="margin-top:16px"><h3>On the way down</h3><span class="ct">melodic minor lowers the 6th and 7th when descending</span></div>
       <div class="sc-scroll"><div id="sc-grid-down" class="ov-grid"></div></div>
-      <p class="sc-note">Cards light up going up, then in reverse coming down. Select any card for alternates and trills.</p>
-      </div>
+            </div>
     </section>
     <section id="explore" hidden>
-      <div class="sec-h"><h3>Explore: build a fingering</h3><span class="ct" id="xp-hint"></span></div>
+      <div class="sec-h"><h3>Explore: build a fingering</h3></div><details class="xp-how" open><summary>How to use</summary><p id="xp-hint"></p></details>
       <div class="xp-bar"><select id="xp-load" aria-label="Start from a note's standard fingering"></select><button class="btn" id="xp-clear">Release everything</button></div>
       <div class="xp-wrap">
         <div class="xp-dg" id="xp-dg"></div>
         <div class="xp-res" id="xp-res" aria-live="polite"></div>
       </div>
-      <p class="sc-note">Results come from the same standard and alternate charts used everywhere else on the site. A combination that isn't in them may still squeak out a pitch on a real instrument, but it isn't one players use.</p>
     </section>
     <section id="perc" hidden></section>
     <section id="tools" hidden>
@@ -933,7 +1007,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
       <div id="tl-tabs" class="subtabs-host"></div>
       <div class="tl-grid" id="tl-panel">
         <div class="panel" id="tn-panel" data-tp="tuner">
-          <div class="panel-h"><h3>Tuner</h3><span class="ct" id="tn-ins"></span></div>
+          <div class="panel-h"><h3>Tuner</h3><span class="ct keep" id="tn-ins"></span></div>
           <div class="tn-read idle" id="tn-read">
             <svg class="tn-dial" viewBox="0 0 300 170" aria-hidden="true">
               <path class="tn-arc" d="M30 150 A120 120 0 0 1 270 150"/>
@@ -946,8 +1020,8 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
             <p class="tn-cents" id="tn-cents"></p>
             <p class="nsub" id="tn-sub"></p>
           </div>
-          <div class="row"><button class="btn primary" id="tn-go">🎤 Start tuner</button><label class="fld inl"><span>A = <b id="tn-a4v">440</b> Hz</span><input id="tn-a4" type="range" min="436" max="446" step="1" value="440"></label></div>
-          <p class="fine" id="tn-msg">The tuner only listens while it is on. Nothing is recorded or sent anywhere.</p>
+          <div class="row"><button class="btn primary" id="tn-go"><span data-ico="mic"></span> Start tuner</button><label class="fld inl"><span>A = <b id="tn-a4v">440</b> Hz</span><input id="tn-a4" type="range" min="436" max="446" step="1" value="440"></label></div>
+          <p class="fine tn-priv">Mic stays on this device <span id="tn-priv-help"></span></p><p class="fine" id="tn-msg" aria-live="polite"></p>
         </div>
         <div class="panel" data-tp="drone">
           <div class="panel-h"><h3>Drone</h3><span class="ct">a steady reference pitch to tune and play scales against</span></div>
@@ -957,10 +1031,10 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
             <label class="fld"><span>Sound</span><select id="dr-voice"><option value="ins" id="dr-ins">Your instrument</option><option value="pure">Pure tone</option><option value="horn">Horn</option><option value="clarinet">Clarinet</option></select></label>
           </div>
           <p class="nsub" id="dr-written"></p>
-          <div class="row"><button class="btn primary" id="dr-go">▶ Start drone</button><button class="btn" id="tl-drone-bb">Concert B♭ tuning note</button><label class="chk"><input type="checkbox" id="dr-fifth"> Add the 5th</label></div>
+          <div class="row"><button class="btn primary" id="dr-go"><span data-ico="play"></span> Start drone</button><button class="btn" id="tl-drone-bb">Concert B♭ tuning note</button><label class="chk"><input type="checkbox" id="dr-fifth"> Add the 5th</label></div>
         </div>
         <div class="panel" data-tp="metro">
-          <div class="panel-h"><h3>Metronome</h3><span class="ct" id="mt-word"></span></div>
+          <div class="panel-h"><h3>Metronome</h3><span class="ct keep" id="mt-word"></span></div>
           <div class="mt-top"><button class="btn mt-step" data-d="-1" aria-label="Slower by 1">−</button><p class="mt-bpm"><b id="mt-bpm">90</b><span>BPM</span></p><button class="btn mt-step" data-d="1" aria-label="Faster by 1">+</button></div>
           <input id="mt-tempo" class="mt-range" type="range" min="30" max="240" value="90" aria-label="Tempo">
           <div class="mt-dots" id="mt-dots" aria-hidden="true"></div>
@@ -968,11 +1042,11 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
             <div class="fld"><span>Beats</span><div class="seg"><button class="mt-b" data-b="2">2</button><button class="mt-b" data-b="3">3</button><button class="mt-b" data-b="4">4</button><button class="mt-b" data-b="6">6</button></div></div>
             <div class="fld"><span>Clicks per beat</span><div class="seg"><button class="mt-s" data-s="1">♩</button><button class="mt-s" data-s="2">♫ 2</button><button class="mt-s" data-s="3">3</button><button class="mt-s" data-s="4">4</button></div></div>
           </div>
-          <div class="row"><button class="btn primary" id="mt-go">▶ Start</button><button class="btn" id="mt-tap">Tap tempo</button><label class="chk"><input type="checkbox" id="mt-acc" checked> Accent beat 1</label></div>
+          <div class="row"><button class="btn primary" id="mt-go"><span data-ico="play"></span> Start</button><button class="btn" id="mt-tap">Tap tempo</button><label class="chk"><input type="checkbox" id="mt-acc" checked> Accent beat 1</label></div>
         </div>
         <div class="panel wide" data-tp="transpose">
           <div class="panel-h"><h3>Whole-band transposition</h3><span class="ct">what each section reads when the director calls a concert key or pitch</span></div>
-          <div class="row"><div class="seg"><button class="tl-tm" data-m="key">Concert key</button><button class="tl-tm" data-m="note">Concert pitch</button></div><select id="tl-trans-key" class="pill-sel" aria-label="Concert key"></select><select id="tl-trans-note" class="pill-sel" aria-label="Concert pitch"></select><button class="btn" onclick="window.print()">🖨 Print</button></div>
+          <div class="row"><div class="seg"><button class="tl-tm" data-m="key">Concert key</button><button class="tl-tm" data-m="note">Concert pitch</button></div><select id="tl-trans-key" class="pill-sel" aria-label="Concert key"></select><select id="tl-trans-note" class="pill-sel" aria-label="Concert pitch"></select><button class="ghost-ico" onclick="window.print()" aria-label="Print" title="Print"><span data-ico="print"></span></button></div>
           <div id="tl-table" class="tt-wrap"></div>
         </div>
       </div>
@@ -980,7 +1054,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
     <section id="quiz" hidden></section>
     <section id="learn" hidden></section>
     <section id="overview" hidden>
-      <div class="sec-h"><h3 id="ov-title">Full range</h3><span class="ct">Standard fingering for every written note. Select one for alternates and trills.</span><span class="sh-btns no-print"><button class="mini" onclick="window.print()">🖨 Print chart</button></span></div>
+      <div class="sec-h"><h3 id="ov-title">Full range</h3><span class="ct keep">Select a note for alternates and trills.</span><span class="sh-btns no-print"><button class="ghost-ico" onclick="window.print()" aria-label="Print chart" title="Print chart"><span data-ico="print"></span></button></span></div>
       <div id="ov-grid" class="ov-grid"></div>
     </section>
     <section id="note" aria-live="polite">
@@ -992,7 +1066,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
           <p class="nsub" id="n-concert"></p>
           <p class="nsub" id="n-count"></p>
           <div class="nbtns" style="margin-top:10px">
-            <button class="btn primary" id="play">▶ Hear it</button>
+            <button class="btn primary" id="play"><span data-ico="play"></span> Hear it</button>
           </div>
         </div>
         <details class="lg-d" id="lg-d"><summary>Diagram key</summary>
@@ -1015,7 +1089,7 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
           <div id="alts" class="grid"></div>
         </div>
         <div id="trills-wrap">
-          <div class="sec-h"><h3 id="tr-from-h">Trills</h3><span class="ct">half and whole steps</span></div>
+          <div class="sec-h"><h3 id="tr-from-h">Trills</h3><span class="ct keep badge">½ / whole step</span></div>
           <div id="tr-from" class="grid"></div>
           <div class="sec-h" style="margin-top:18px"><h3 id="tr-to-h">Trills to</h3></div>
           <div id="tr-to" class="grid"></div>
@@ -1079,6 +1153,25 @@ function subFor(view, saved, allowed){
 }
 if (typeof module!=='undefined') module.exports = {parseHash, buildHash, isFirstVisit, startRoute, subFor};
 const GLYPH={"treble": "M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z", "bass": "M564 704Q582 704 594.5 691.0Q607 678 607.0 661.0Q607 644 593.0 631.0Q579 618 563 618Q521 618 521 663Q521 681 534.0 692.5Q547 704 564 704ZM607 469Q607 450 594.0 437.0Q581 424 564 424Q521 424 521 469Q521 485 533.5 498.0Q546 511 564.0 511.0Q582 511 594.5 497.0Q607 483 607 469ZM285 757Q366 757 421.0 701.5Q476 646 476 569Q476 531 465.5 495.0Q455 459 432.0 426.5Q409 394 386.0 367.0Q363 340 326.0 313.0Q289 286 264.0 267.5Q239 249 196.5 226.0Q154 203 135.5 193.5Q117 184 80 166L75 182Q76 183 102.0 200.0Q128 217 144.0 227.5Q160 238 191.5 263.0Q223 288 244.0 309.5Q265 331 291.5 363.5Q318 396 334.0 427.0Q350 458 361.5 498.0Q373 538 373 578Q373 735 262 735Q225 735 199.0 725.5Q173 716 161.5 702.0Q150 688 145.0 677.5Q140 667 140 659Q140 644 160 644Q168 644 179.0 647.5Q190 651 194 651Q221 651 239.0 634.0Q257 617 257 592Q257 563 235.0 544.0Q213 525 183 525Q144 525 119.0 548.0Q94 571 94 607Q94 673 150.5 715.0Q207 757 285 757Z", "sharp": "M365 24 319 6V-193L275 -209V-10L138 -63V-262L94 -279V-80L50 -96V0L94 17V262L50 245V341L94 358V589L138 606V376L275 429V659L319 675V446L365 464V366L319 348V104L365 122ZM275 88V332L138 279V34Z", "flat": "M222 441Q275 441 302.0 408.0Q329 375 329 317Q329 273 299.5 234.0Q270 195 192.5 117.0Q115 39 56 -34V783L99 802V402Q148 441 222 441ZM232 308Q232 373 183 373Q159 373 134.5 358.5Q110 344 99 319V87Q159 155 195.5 214.5Q232 274 232 308Z", "dsharp": "M328 232Q310 232 299.0 216.5Q288 201 288 178Q288 126 328 126H413V-7H276V78Q276 117 222 117Q200 117 184.0 105.0Q168 93 168 78V-7H37V126H122Q161 126 161 178Q161 201 149.5 216.5Q138 232 122 232H37V366H168V281Q168 263 184.0 251.5Q200 240 222 240Q276 240 276 281V366H413V232Z", "dflat": "M232 308Q232 373 183 373Q159 373 134.5 358.5Q110 344 99 319V87Q159 155 195.5 214.5Q232 274 232 308ZM462 308Q462 373 413 373Q389 373 364.5 358.5Q340 344 329 319V87Q389 155 425.5 214.5Q462 274 462 308ZM452 441Q505 441 532.0 408.0Q559 375 559 317Q559 273 529.5 234.0Q500 195 422.5 117.0Q345 39 286 -34V217Q270 197 192.0 117.0Q114 37 56 -34V783L99 802V402Q148 441 222 441Q261 441 286 423V783L329 802V402Q378 441 452 441Z", "natural": "M324 -273 280 -290V3L56 -87V656L99 675V344L324 433ZM280 93V328L99 254V19Z"};
+/* ===== Line icons (replace emoji in buttons) ===== */
+const ICON_PATHS = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  play: '<path d="M7 5v14l11-7z" fill="currentColor"/>',
+  replay: '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>',
+  scales: '<path d="M4 20h16"/><circle cx="6" cy="16" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="8" r="2"/><path d="M8 16V7M14 12V5M20 8V3"/>',
+  drum: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v9c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 11l16 0M15 3l5-2M9 3 4 1"/>',
+  learn: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'
+};
+function icon(name, size = 18){
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ''}</svg>`;
+}
+// Static markup uses <span data-ico="name"> placeholders; swap in the SVGs once at startup.
+document.querySelectorAll('[data-ico]').forEach(e => { e.outerHTML = icon(e.dataset.ico); });
 /* ===== Woodwind fingering data =====
    Format: NOTE = keys ; note        (standard fingering)
            NOTE + keys ; note        (alternate)
@@ -2393,6 +2486,72 @@ const store = {
 };
 const S = { ins:null, note:null, labels:true, anim:true, acc:'mixed', view:'note' };
 
+/* ===== "?" help buttons: one shared popover keeps instruction text off the page until asked for ===== */
+function helpBtn(text, label = 'More info'){
+  return `<button class="help-btn" type="button" aria-expanded="false" aria-label="${esc(label)}" data-help="${esc(text)}">${icon('help', 16)}</button>`;
+}
+(function(){
+  let openBtn = null;
+  const pop = () => {
+    let p = document.getElementById('help-pop');
+    if(!p){ p = document.createElement('div'); p.id = 'help-pop'; p.setAttribute('role', 'note'); p.hidden = true; document.body.appendChild(p); }
+    return p;
+  };
+  function close(refocus){
+    if(!openBtn) return;
+    pop().hidden = true; openBtn.setAttribute('aria-expanded', 'false');
+    if(refocus) openBtn.focus();
+    openBtn = null;
+  }
+  function open(b){
+    // Right after its button in the DOM, so screen readers reach the text next; drawn fixed under the button.
+    const p = pop(); p.textContent = b.dataset.help; b.after(p); p.hidden = false;
+    const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 16);
+    p.style.width = w + 'px';
+    p.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
+    const below = r.bottom + 6, h = p.offsetHeight;
+    p.style.top = (below + h > innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : below) + 'px';
+    b.setAttribute('aria-controls', 'help-pop'); b.setAttribute('aria-expanded', 'true'); openBtn = b;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target instanceof Element ? e.target : e.target.parentElement; if(!t) return;
+    const b = t.closest('.help-btn');
+    if(b){ const same = b === openBtn; close(false); if(!same) open(b); return; }
+    if(openBtn && !t.closest('#help-pop')) close(false);
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && openBtn) close(true); });
+  // The page moves under a fixed box (and the pinned bar shrinks on scroll), so close instead of drifting.
+  addEventListener('scroll', () => close(false), { passive: true });
+  addEventListener('resize', () => close(false));
+})();
+// "Tap" on phones and touch screens, "Click" with a mouse.
+function tapWord(){ return (matchMedia('(pointer:coarse)').matches || innerWidth < 720) ? 'Tap' : 'Click'; }
+// Grey heading captions (.sec-h .ct / .panel-h .ct) move behind a "?" next to the heading.
+// Captions marked .keep stay visible (live values, badges, status lines).
+function upgradeCaptions(root = document){
+  root.querySelectorAll('.sec-h .ct:not(.keep), .panel-h .ct:not(.keep)').forEach(ct => {
+    const t = ct.textContent.trim(); if(!t) return;
+    const h = ct.parentElement.querySelector('h3') || ct;
+    h.insertAdjacentHTML('afterend', helpBtn(t)); ct.remove();
+  });
+}
+const HELP = {
+  close: "Results come from the same standard and alternate charts used everywhere else on the site. A combination that isn't in them may still squeak out a pitch on a real instrument, but it isn't one players use.",
+  cards: 'Cards light up going up, then in reverse coming down. Select any card for alternates and trills.',
+  mic: 'The tuner only listens while it is on. Nothing is recorded or sent anywhere.'
+};
+// Static page: captions behind "?", plus the helpers that sit beside controls.
+(function initHelpText(){
+  upgradeCaptions();
+  const play = document.getElementById('sc-play'); if(play) play.insertAdjacentHTML('afterend', helpBtn(HELP.cards, 'About Play scale'));
+  const mic = document.getElementById('tn-priv-help'); if(mic) mic.outerHTML = helpBtn(HELP.mic, 'Mic privacy');
+  const more = document.getElementById('ih-more'); if(more) more.insertAdjacentHTML('afterbegin', '<p class="ih-meta-copy" id="ih-meta-copy"></p>');
+})();
+// A panel heading that just repeats the active sub-tab ("Tools > Tuner" over a "Tuner" heading) stays for screen readers only.
+function quietHeadings(){
+  const on = [...document.querySelectorAll('.subtab.is-on')].map(b => b.textContent.trim().toLowerCase());
+  document.querySelectorAll('.panel-h h3, .sec-h h3').forEach(h => h.classList.toggle('sr-only', on.includes(h.textContent.trim().toLowerCase())));
+}
 /* ===== Woodwind diagram ===== */
 function shortName(k){ return k.name.replace(/\s*\(.*\)$/,''); }
 function pressText(L, f){
@@ -2623,6 +2782,7 @@ function renderInst(){
   $('#inst-name').textContent = ins.name;
   const trTxt = transText(ins);
   $('#inst-meta').textContent = [ins.key==='C' ? 'C instrument' : ins.key+' instrument', ins.tr ? trTxt[0].toLowerCase()+trTxt.slice(1) : 'concert pitch', (ins.tr?'written ':'')+nm(ins.min)+'–'+nm(ins.max), ins.clef+' clef'].join(' · ');
+  { const c = $('#ih-meta-copy'); if(c) c.textContent = $('#inst-meta').textContent; }
   const base = ins.variantOf || ins.id, group = INSTRUMENTS.filter(i => i.id===base || i.variantOf===base);
   $('#inst-var').innerHTML = group.length > 1 ? `<span class="seg var-seg" role="group" aria-label="Instrument version">${group.map(i=>`<button class="var-b ${i===ins?'is-on':''}" data-id="${i.id}" aria-pressed="${i===ins}">${esc(i.vlabel||i.name)}</button>`).join('')}</span>` : '';
   $('#inst-blurb').textContent = ins.blurb;
@@ -2722,7 +2882,10 @@ function setView(v){
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==v;
   syncPinned();
   document.querySelector('main > .ihead').hidden = v==='home';
+  document.body.classList.toggle('on-note', v==='note');
+  { const i = $('#ih-info'); if(i){ if(v==='note') i.removeAttribute('aria-label'); else i.setAttribute('aria-label', 'Instrument info'); } }
   renderView(prev!==v);
+  quietHeadings();
 }
 function setAcc(a){
   S.acc = a; PCN = SPELL[a]; store.set({acc:a});
@@ -2935,11 +3098,11 @@ function renderScale(){
     const T = SCALE_TYPES[SC.type];
     const wName = `${tonicName(c.wL,c.wA)} ${T.name.toLowerCase()}`, cName = `${tonicName(c.cL,c.cA)} ${T.name.toLowerCase()}`;
     title = ins.tr ? `Concert ${cName} = written ${wName}` : cName[0].toUpperCase()+cName.slice(1);
-    sub = `${c.octs} octave${c.octs>1?'s':''}, up and back down.`;
+    sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
     if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub').textContent = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
     notes = scaleNotes(c.start, c.wL, SC.type, c.octs);
   }
-  $('#sc-title').textContent = title; $('#sc-sub').textContent = sub;
+  $('#sc-title').textContent = title; $('#sc-sub')[sub.startsWith('<span class="chip"') ? 'innerHTML' : 'textContent'] = sub;
   SC.notes = notes; SC.cur = c;
   $('#sc-staff').innerHTML = staffMulti(notes.map(n=>({...n})), ins.clef);
   const horiz = !ins.brass && LAYOUTS[ins.layout].flute;
@@ -2972,7 +3135,7 @@ function renderScale(){
 let SC_TIMERS = [];
 function stopScale(){ SC_TIMERS.forEach(clearTimeout); SC_TIMERS = [];
   if(SC.bus){ const bus = SC.bus; SC.bus = null; try{ bus.gain.cancelScheduledValues(AC.currentTime); bus.gain.setValueAtTime(bus.gain.value, AC.currentTime); bus.gain.linearRampToValueAtTime(0, AC.currentTime + .04); setTimeout(()=>{ try{ bus.disconnect(); }catch(e){} }, 80); }catch(e){} }
-  document.querySelectorAll('.sc-card.is-play,.sn.is-play').forEach(e=>e.classList.remove('is-play')); const b = $('#sc-play'); if(b) b.textContent = '▶ Play scale'; SC.playing = false; }
+  document.querySelectorAll('.sc-card.is-play,.sn.is-play').forEach(e=>e.classList.remove('is-play')); const b = $('#sc-play'); if(b) b.innerHTML = icon('play') + ' Play scale'; SC.playing = false; }
 function playScale(){
   if(SC.playing){ stopScale(); return; }
   const notes = SC.notes, c = SC.cur; if(!notes) return;
@@ -3033,7 +3196,7 @@ function renderNote(){
   else {
     tw.hidden = false;
     const all = PARSED[ins.id].trills, from = all.filter(t=>t.lo===m), to = all.filter(t=>t.hi===m);
-    const card = t => wwCard(t.f, ins, false, `<div class="tr-head"><span class="mono">${nm(t.lo)} ⇄ ${nm(t.hi)}</span><span class="iv">${IV[t.hi-t.lo]||''}</span><button class="mini play-tr" data-lo="${t.lo}" data-hi="${t.hi}" aria-label="Play the trill ${nm(t.lo)} to ${nm(t.hi)}">▶ Hear</button></div>`);
+    const card = t => wwCard(t.f, ins, false, `<div class="tr-head"><span class="mono">${nm(t.lo)} ⇄ ${nm(t.hi)}</span><span class="iv">${IV[t.hi-t.lo]||''}</span><button class="mini play-tr" data-lo="${t.lo}" data-hi="${t.hi}" aria-label="Play the trill ${nm(t.lo)} to ${nm(t.hi)}">${icon('play')} Hear</button></div>`);
     $('#tr-from').innerHTML = from.length ? from.map(card).join('') : `<p class="empty">No special trill fingering starting on ${nm(m)}. Use the regular fingerings for both notes.</p>`;
     $('#tr-to-h').hidden = !to.length;
     $('#tr-to').innerHTML = to.map(card).join('');
@@ -3195,14 +3358,14 @@ function init(){
   if(id==='percussion') id = ids.includes(saved.lastIns) ? saved.lastIns : null;
   selectInst(id || 'clarinet', note);
   setView(S.view);
-  if(route==='home'){ goHome(true); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
+  if(route==='home'){ goHome(true); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} renderHome(); } } // a first visit stays first until a card or instrument is picked
   if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined, true);
   document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(b.dataset.v==='home'){ if(S.view!=='home' || S.perc){ goHome(); window.scrollTo(0, 0); } } else if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });
 
   if(matchMedia('(min-width: 981px)').matches) $('#lg-d').open = true;
-  $('#ih-info').onclick = () => { const m = $('#ih-more'), open = m.hidden; m.hidden = !open; $('#ih-info').setAttribute('aria-expanded', open); $('#ih-info').textContent = open ? 'Hide details' : 'About this diagram'; };
+  $('#ih-info').onclick = () => { const m = $('#ih-more'), open = m.hidden; m.hidden = !open; $('#ih-info').setAttribute('aria-expanded', open); $('#ih-info').querySelector('.ih-info-t').textContent = open ? 'Hide details' : 'About this diagram'; };
   const sb = $('#set-btn'), sp = $('#set-pop');
   sb.onclick = e => { e.stopPropagation(); sp.hidden = !sp.hidden; sb.setAttribute('aria-expanded', !sp.hidden); };
   document.addEventListener('click', e => { if(!sp.hidden && !e.target.closest('.set')){ sp.hidden = true; sb.setAttribute('aria-expanded', false); } });
@@ -3335,13 +3498,13 @@ function xpResultWW(ins){
   if(hits.length){
     const uniq = [...new Map(hits.map(e=>[e.m,e])).values()];
     h += `<div class="xp-hit"><p class="xp-k">This fingering plays</p>`;
-    h += uniq.map((e,i)=>`<div class="xp-note"><div class="xp-staff">${svgStaff(e.m, ins.clef)}</div><div><p class="xp-nm">${xpNoteLine(ins,e.m)}</p><p class="nsub">${hits.some(x=>x.m===e.m&&x.std)?'Standard fingering':'Alternate fingering'}${ins.tr?` · sounds ${nm(e.m+ins.tr)} concert`:''}</p><div class="nbtns"><button class="btn primary xp-play" data-n="${e.m}">▶ Hear it</button><button class="btn xp-go" data-n="${e.m}">Open note →</button></div></div></div>`).join('');
+    h += uniq.map((e,i)=>`<div class="xp-note"><div class="xp-staff">${svgStaff(e.m, ins.clef)}</div><div><p class="xp-nm">${xpNoteLine(ins,e.m)}</p><p class="nsub">${hits.some(x=>x.m===e.m&&x.std)?'Standard fingering':'Alternate fingering'}${ins.tr?` · sounds ${nm(e.m+ins.tr)} concert`:''}</p><div class="nbtns"><button class="btn primary xp-play" data-n="${e.m}">${icon('play')} Hear it</button><button class="btn xp-go" data-n="${e.m}">Open note →</button></div></div></div>`).join('');
     if(uniq.length>1) h += `<p class="fc-note">Same fingering, different notes: you choose between them with air speed and embouchure${ins.layout==='flute'||ins.layout==='piccolo'?' (overblowing)':''}.</p>`;
     h += `</div>`;
     return h;
   }
   if(!Object.keys(XP.keys).length && !idx.map.has('')){
-    h += `<div class="xp-miss"><p class="xp-k">Nothing pressed</p><p>All keys open isn't a standard fingering on the ${esc(ins.name)}. Click keys on the diagram to press them down.</p></div>`;
+    h += `<div class="xp-miss"><p class="xp-k">Nothing pressed</p><p>All keys open isn't a standard fingering on the ${esc(ins.name)}.</p></div>`;
   } else {
     h += `<div class="xp-miss"><p class="xp-k">No standard note</p><p>This combination wouldn't normally sound a usable note on the ${esc(ins.name)}. It isn't a standard or alternate fingering in our charts.</p></div>`;
   }
@@ -3355,7 +3518,7 @@ function xpResultWW(ins){
   near.sort((a,b)=>a.diff.length-b.diff.length || b.e.std-a.e.std || a.e.m-b.e.m);
   const seen = new Set(), show = near.filter(x=>{ const k = x.e.m+'|'+x.diff.join(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,6);
   if(show.length){
-    h += `<p class="xp-k" style="margin-top:14px">Close by</p><ul class="xp-near">` + show.map(({e,diff}) => {
+    h += `<p class="xp-k" style="margin-top:14px">Close by ${helpBtn(HELP.close, 'About Close by')}</p><ul class="xp-near">` + show.map(({e,diff}) => {
       const steps = diff.map(id => { const from = cur[id]||'', to = e.f.keys[id]||''; const n = xpKeyName(ins,id);
         return !to ? 'lift '+n : to==='c' ? (from?'fully cover ':'press ')+n : (to==='h'?'half-cover ':to==='q'?'cover ¼ of ':'cover ¾ of ')+n; });
       return `<li><button class="xp-apply" data-n="${e.m}" data-i="${idx.all.indexOf(e)}"><span>${esc((s=>s[0].toUpperCase()+s.slice(1))(steps.join(', then ')))}</span> <b>→ ${nm(e.m)}</b>${e.std?'':' <small>(alt)</small>'}</button></li>`;
@@ -3374,10 +3537,10 @@ function xpResultBrass(ins){
   if(!r.notes.length){
     return h + `<div class="xp-miss"><p class="xp-k">No note</p><p>${esc(r.why || `No usable note in this instrument's charted range comes from this setting.`)}</p></div>`;
   }
-  h += `<p class="fc-note" style="margin:6px 0 10px">On brass, one fingering gives a whole family of notes (the harmonic series). You pick which one with your lips and air. Click a note to hear it.</p><div class="xp-chips">`;
+  h += `<p class="fc-note" style="margin:6px 0 10px">On brass, one fingering gives a whole family of notes (the harmonic series). You pick which one with your lips and air. ${tapWord()} a note to hear it.</p><div class="xp-chips">`;
   for(const o of r.notes.slice().reverse()){
     const lab = {usual:'Usual fingering', alternate:'Alternate', rare:'Possible, rarely used'}[o.t];
-    h += `<div class="xp-chip ${o.t}"><button class="xp-play" data-n="${o.m}" aria-label="Hear ${esc(nm(o.m))}">▶</button><span class="xp-cn">${xpNoteLine(ins,o.m)}</span><span class="xp-cm">Partial ${o.p}${PTEND[o.p]?' · '+PTEND[o.p]:''}</span><span class="bdg ${o.t==='usual'?'':'tr'}">${lab}</span><button class="mini xp-go" data-n="${o.m}">Open</button></div>`;
+    h += `<div class="xp-chip ${o.t}"><button class="xp-play" data-n="${o.m}" aria-label="Hear ${esc(nm(o.m))}">${icon('play')}</button><span class="xp-cn">${xpNoteLine(ins,o.m)}</span><span class="xp-cm">Partial ${o.p}${PTEND[o.p]?' · '+PTEND[o.p]:''}</span><span class="bdg ${o.t==='usual'?'':'tr'}">${lab}</span><button class="mini xp-go" data-n="${o.m}">Open</button></div>`;
   }
   return h + `</div>`;
 }
@@ -3396,8 +3559,8 @@ function renderExplore(){
   for(let m=ins.min; m<=ins.max; m++) if(fingerings(ins,m).length) opts.push(`<option value="${m}">${nm(m)}</option>`);
   $('#xp-load').innerHTML = `<option value="">Load a note's fingering…</option>` + opts.join('');
   $('#xp-hint').textContent = ins.brass
-    ? (ins.brass.type==='slide' ? 'Choose a slide position (and trigger, if your horn has one) to see every note it can play.' : 'Click the valves to press them down; click again to let them up.')
-    : 'Click a key or tone hole to press it down; click again to lift it.' + (Object.values(xpIndex(ins).states).some(s=>s.has('h')) ? ' Tone holes that can be half-covered cycle: covered → half-covered → open.' : '');
+    ? (ins.brass.type==='slide' ? 'Choose a slide position (and trigger, if your horn has one) to see every note it can play.' : `${tapWord()} the valves to press them down; ${tapWord().toLowerCase()} again to let them up.`)
+    : `${tapWord()} a key or tone hole to press it down; ${tapWord().toLowerCase()} again to lift it.` + (Object.values(xpIndex(ins).states).some(s=>s.has('h')) ? ' Tone holes that can be half-covered cycle: covered → half-covered → open.' : '');
   setHash(ins.id+'-explore');
   store.set({ins:ins.id});
 }
@@ -3495,7 +3658,7 @@ async function tunerToggle(){
     tunerShow(med);
   }, 60);
 }
-function tunerStop(){ if(!TL.tuner) return; clearInterval(TUNE_T); TL.tuner = false; micStop(); const b = $('#tn-go'); if(b) b.textContent = '🎤 Start tuner'; tunerShow(null); const m = $('#tn-msg'); if(m) m.textContent = 'The tuner only listens while it is on.'; }
+function tunerStop(){ if(!TL.tuner) return; clearInterval(TUNE_T); TL.tuner = false; micStop(); const b = $('#tn-go'); if(b) b.innerHTML = icon('mic') + ' Start tuner'; tunerShow(null); const m = $('#tn-msg'); if(m) m.textContent = ''; }
 function tunerShow(f){
   const box = $('#tn-read'); if(!box) return;
   if(!f){ box.classList.add('idle'); $('#tn-note').innerHTML = '—'; $('#tn-sub').textContent = TL.tuner ? 'No steady pitch yet' : ''; $('#tn-cents').textContent = ''; tunerNeedle(0, true); return; }
@@ -3520,7 +3683,7 @@ function droneStop(){
   const g = TL.drone, t = AC.currentTime;
   g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t+.25);
   setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 400);
-  TL.drone = null; const b = $('#dr-go'); if(b) b.textContent = '▶ Start drone';
+  TL.drone = null; const b = $('#dr-go'); if(b) b.innerHTML = icon('play') + ' Start drone';
 }
 function droneStart(){
   droneStop();
@@ -3560,7 +3723,7 @@ function metTick(){
 }
 function metFlash(i){ document.querySelectorAll('.mt-dot').forEach((d,k)=>d.classList.toggle('on', k===i)); }
 function metStart(){ const ac = ctx(); MET.next = ac.currentTime + .08; MET.beat = 0; clearInterval(MET.timer); MET.timer = setInterval(metTick, 25); TL.met = true; $('#mt-go').textContent = '■ Stop'; }
-function metStop(){ clearInterval(MET.timer); MET.timer = null; TL.met = false; const b = $('#mt-go'); if(b) b.textContent = '▶ Start'; metFlash(-1); }
+function metStop(){ clearInterval(MET.timer); MET.timer = null; TL.met = false; const b = $('#mt-go'); if(b) b.innerHTML = icon('play') + ' Start'; metFlash(-1); }
 function metRestartIfOn(){ if(TL.met){ metStop(); metStart(); } }
 const TEMPO_WORDS = [[40,'Grave'],[50,'Largo'],[60,'Larghetto'],[66,'Adagio'],[76,'Andante'],[108,'Moderato'],[120,'Allegro'],[168,'Vivace'],[176,'Presto'],[200,'Prestissimo']];
 const tempoWord = b => { let w = TEMPO_WORDS[0][1]; for(const [x,n] of TEMPO_WORDS) if(b>=x) w = n; return w; };
@@ -3600,7 +3763,7 @@ function renderTools(){
   $('#dr-note').innerHTML = PCN.map((n,i)=>`<option value="${i}" ${i===TL.droneMidi%12?'selected':''}>${n} (concert)</option>`).join('');
   $('#dr-written').textContent = ins.tr ? `= ${PCN[((TL.droneMidi - ins.tr)%12+12)%12]} written for ${ins.name}` : '';
   $('#dr-ins').textContent = `${shortName(ins)} tone`;
-  $('#tn-ins').textContent = ins.tr ? `Shows written pitch for ${ins.name}.` : `Shows concert pitch.`;
+  $('#tn-ins').innerHTML = ins.tr ? `<span class="badge" title="Shows written pitch for ${esc(ins.name)}">Written pitch</span>` : '';
   $('#mt-bpm').textContent = TL.bpm; $('#mt-word').textContent = tempoWord(TL.bpm); $('#mt-tempo').value = TL.bpm;
   $('#mt-dots').innerHTML = Array.from({length:TL.beats},(_, i)=>`<span class="mt-dot ${i===0&&TL.accent?'acc':''}"></span>`).join('');
   document.querySelectorAll('.mt-b').forEach(b=>{ const on = +b.dataset.b===TL.beats; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); });
@@ -3717,7 +3880,7 @@ function qzSetName(ins, X){
   if(B.type==='horn') return `${X.thumb?'T ':''}${c==='0'?'0':c}`;
   return c==='0' ? 'Open' : c;
 }
-function qzCardBtns(){ return QZ.flipped || QZ.seen ? `<button class="btn" id="qz-flip">↺ Flip</button><button class="btn" id="qz-miss">Still learning</button><button class="btn primary" id="qz-got">Got it ✓</button><button class="btn" id="qz-hear">▶ Hear it</button>` : `<button class="btn primary" id="qz-flip">Flip card</button><button class="btn" id="qz-hear">▶ Hear it</button>`; }
+function qzCardBtns(){ return QZ.flipped || QZ.seen ? `<button class="btn" id="qz-flip">${icon('replay')} Flip</button><button class="btn" id="qz-miss">Still learning</button><button class="btn primary" id="qz-got">Got it ${icon('check')}</button><button class="btn" id="qz-hear">${icon('play')} Hear it</button>` : `<button class="btn primary" id="qz-flip">Flip card</button><button class="btn" id="qz-hear">${icon('play')} Hear it</button>`; }
 function qzFlip(){
   const c = $('#qz-card'); if(!c) return;
   QZ.flipped = !QZ.flipped; QZ.seen = true;
@@ -3742,11 +3905,11 @@ function renderQuiz(){
   if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p></div>`; qzMountTabs(); qzSync(); return; }
   if(QZ.mode==='build'){
     h += `<div class="qz-wrap"><div class="xp-dg" id="qz-dg">${xpDiagram(ins, QZ.X)}${xpControls(ins, QZ.X, 'qz')}</div>
-      <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves for this note, then check.') : 'Press the keys for this note on the diagram, then check.'}</p>
-      <div class="row">${QZ.answered?`<button class="btn primary" id="qz-next">Next note →</button>`:`<button class="btn primary" id="qz-check">Check</button><button class="btn" id="qz-clear">Clear</button>`}<button class="btn" id="qz-hear">▶ Hear it</button></div>
+      <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves.') : 'Press the keys for this note on the diagram, then check.'}</p>
+      <div class="row">${QZ.answered?`<button class="btn primary" id="qz-next">Next note →</button>`:`<button class="btn primary" id="qz-check">Check</button><button class="btn" id="qz-clear">Clear</button>`}<button class="btn" id="qz-hear">${icon('play')} Hear it</button></div>
       <div class="qz-fb">${QZ.feedback||''}</div></div></div>`;
   } else if(QZ.mode==='choose'){
-    const next = QZ.answered?`<div class="row"><button class="btn primary" id="qz-next">Next →</button><button class="btn" id="qz-hear">▶ Hear it</button></div>`:'';
+    const next = QZ.answered?`<div class="row"><button class="btn primary" id="qz-next">Next →</button><button class="btn" id="qz-hear">${icon('play')} Hear it</button></div>`:'';
     if(!ins.brass){
       h += `<div class="qz-wrap"><div class="xp-dg">${svgWW(ins.layout, q.f, ins.exclude)}</div>
         <div class="xp-res"><p class="qz-ask">What note does this fingering play?</p><div class="qz-opts">${q.opts.map(n=>`<button class="qz-opt ${QZ.answered ? (n===q.m?'ok':n===q.pick?'bad':'') : ''}" data-n="${n}" ${QZ.answered?'disabled':''}>${nm(n)}</button>`).join('')}</div>
@@ -3788,7 +3951,7 @@ function qzCheckBuild(){
     let how = 'standard';
     if(ins.brass){ const o = xpBrassNotes(ins, QZ.X).notes.find(o=>o.m===m); how = o.t==='usual' ? 'standard' : o.t==='alternate' ? 'alternate' : 'unusual'; }
     else { const e = (xpIndex(ins).map.get(xpCanon(QZ.X.keys))||[]).find(e=>e.m===m); how = e && e.std ? 'standard' : 'alternate'; }
-    fb = `<p class="good">✓ Correct${how!=='standard'?` — that's an ${how} fingering for ${nm(m)}`:''}.</p>`;
+    fb = `<p class="good">${icon('check')} Correct${how!=='standard'?` — that's an ${how} fingering for ${nm(m)}`:''}.</p>`;
   } else {
     const what = !plays.length ? `That combination doesn't play a standard note.` : ins.brass ? `That setting plays ${plays.map(nm).join(', ')}, not ${nm(m)}.` : `That fingering plays ${plays.map(nm).join(' or ')}.`;
     const f = fingerings(ins, m)[0];
@@ -3812,8 +3975,8 @@ function initQuiz(){
     const o = t.closest('.qz-opt'); if(o){
       if(QZ.answered) return;
       const q = QZ.q, ins = S.ins;
-      if(o.dataset.n!=null){ q.pick = +o.dataset.n; const ok = q.pick===q.m; qzMark(ok, q.m); QZ.feedback = ok ? `<p class="good">✓ Correct: ${nm(q.m)}.</p>` : `<p class="bad">✗ That fingering plays ${nm(q.m)}, not ${nm(q.pick)}.</p>`; }
-      else { q.pick = +o.dataset.i; const ok = q.opts[q.pick].ok; qzMark(ok, q.m); const pl = xpBrassNotes(ins, q.opts[q.pick].X).notes.map(o=>nm(o.m)); QZ.feedback = ok ? `<p class="good">✓ Correct.</p>` : `<p class="bad">✗ Not that one: ${esc(qzSetName(ins, q.opts[q.pick].X))} plays ${pl.length?pl.join(', '):'no note in range'}. The green one plays ${nm(q.m)}.</p>`; }
+      if(o.dataset.n!=null){ q.pick = +o.dataset.n; const ok = q.pick===q.m; qzMark(ok, q.m); QZ.feedback = ok ? `<p class="good">${icon('check')} Correct: ${nm(q.m)}.</p>` : `<p class="bad">✗ That fingering plays ${nm(q.m)}, not ${nm(q.pick)}.</p>`; }
+      else { q.pick = +o.dataset.i; const ok = q.opts[q.pick].ok; qzMark(ok, q.m); const pl = xpBrassNotes(ins, q.opts[q.pick].X).notes.map(o=>nm(o.m)); QZ.feedback = ok ? `<p class="good">${icon('check')} Correct.</p>` : `<p class="bad">✗ Not that one: ${esc(qzSetName(ins, q.opts[q.pick].X))} plays ${pl.length?pl.join(', '):'no note in range'}. The green one plays ${nm(q.m)}.</p>`; }
       renderQuiz(); return;
     }
     if(t.closest('#qz-got')){ qzMark(true, QZ.q.m); qzNext(); renderQuiz(); return; }
@@ -3972,7 +4135,7 @@ function rhStop(){
   RHP.timers.forEach(clearTimeout);
   const bus = RHP.bus; try{ bus.gain.setValueAtTime(0, AC.currentTime); }catch(e){} setTimeout(()=>{ try{ bus.disconnect(); }catch(e){} }, 60);
   document.querySelectorAll('.rh-n.on').forEach(e=>e.classList.remove('on'));
-  document.querySelectorAll('.rh-play.is-on').forEach(e=>{ e.classList.remove('is-on'); e.textContent = '▶ Play'; });
+  document.querySelectorAll('.rh-play.is-on').forEach(e=>{ e.classList.remove('is-on'); e.innerHTML = icon('play') + ' Play'; });
   RHP = null;
 }
 function rhPlay(ri, opts){
@@ -3997,7 +4160,7 @@ function rhPlay(ri, opts){
 function rhythmsHtml(drum){
   return `<p class="ln-p">Count out loud, tap your foot on the beat, then play. Each card plays a one-bar count-in, then the rhythm ${drum?'on snare':'in your instrument\'s sound'} with clicks on the beat. Counts in parentheses are held or rested.</p>
   <div class="row rh-opts"><label class="fld inl"><span>Tempo <b id="rh-bpmv">${RH_BPM}</b></span><input id="rh-bpm" type="range" min="40" max="160" value="${RH_BPM}"></label></div>
-  ${RH_SECTIONS.map(sec => `<div class="sec-h rh-sec"><h3>${esc(sec.h)}</h3></div><div class="rh-grid">${sec.cards.map(card => { const i = RH_ALL.indexOf(card); return `<div class="rh-card"><div class="rh-top"><b>${esc(card.t)}</b><button class="mini rh-play" data-r="${i}">▶ Play</button></div>${svgRhythm(card,i)}</div>`; }).join('')}</div>`).join('')}`;
+  ${RH_SECTIONS.map(sec => `<div class="sec-h rh-sec"><h3>${esc(sec.h)}</h3></div><div class="rh-grid">${sec.cards.map(card => { const i = RH_ALL.indexOf(card); return `<div class="rh-card"><div class="rh-top"><b>${esc(card.t)}</b><button class="mini rh-play" data-r="${i}">${icon('play')} Play</button></div>${svgRhythm(card,i)}</div>`; }).join('')}</div>`).join('')}`;
 }
 let RH_BPM = 80;
 function rhBind(box, drum){
@@ -4105,19 +4268,19 @@ function renderLearnInst(){
   let h = `<div class="panel"><div class="panel-h"><h3>How the ${esc(nameL)} works</h3></div><p class="ln-p">${HOW[g]||''}</p>`;
   if(ins.brass){
     const s = seriesList(ins);
-    h += `<p class="fine">The open ${ins.brass.type==='slide'?'(1st position) ':''}harmonic series on the ${esc(nameL)}, written pitch. Select a note to hear it.</p><div class="ln-series">${s.map(o=>`<button class="ln-chip" data-n="${o.m}"><b>${nm(o.m)}</b><span>partial ${o.p}</span></button>`).join('')}</div><div class="row"><button class="btn primary" id="ln-series-play">▶ Play the series</button></div>`;
+    h += `<p class="fine">The open ${ins.brass.type==='slide'?'(1st position) ':''}harmonic series on the ${esc(nameL)}, written pitch. Select a note to hear it.</p><div class="ln-series">${s.map(o=>`<button class="ln-chip" data-n="${o.m}"><b>${nm(o.m)}</b><span>partial ${o.p}</span></button>`).join('')}</div><div class="row"><button class="btn primary" id="ln-series-play">${icon('play')} Play the series</button></div>`;
   } else {
     const pr = regPair(ins);
     if(pr){
       const kn = pr.key ? xpKeyName(ins, pr.key) : null;
       h += `<p class="fine">${kn ? `Same fingering plus the <b>${esc(kn)}</b>: ${nm(pr.lo)} becomes ${nm(pr.hi)} (${pr.hi-pr.lo===19?'a twelfth':'an octave'} higher).` : `The exact same fingering plays ${nm(pr.lo)} and ${nm(pr.hi)}. Faster air takes you up the octave.`}</p>
-        <div class="ln-pair">${wwCard(pr.a, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.lo)}</span><button class="mini ln-hear" data-n="${pr.lo}">▶ Hear</button></div>`)}${wwCard(pr.b, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.hi)}</span><button class="mini ln-hear" data-n="${pr.hi}">▶ Hear</button></div>`)}</div>`;
+        <div class="ln-pair">${wwCard(pr.a, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.lo)}</span><button class="mini ln-hear" data-n="${pr.lo}">${icon('play')} Hear</button></div>`)}${wwCard(pr.b, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.hi)}</span><button class="mini ln-hear" data-n="${pr.hi}">${icon('play')} Hear</button></div>`)}</div>`;
     }
   }
   h += `</div>`;
   const tips = (TIPS[g]||[]).map(tp => ({...tp, ms: tp.n.map(n_).filter(m => m!=null && m>=ins.min && m<=ins.max && fingerings(ins,m).length)})).filter(tp => tp.ms.length);
   if(tips.length){
-    h += `<div class="panel"><div class="panel-h"><h3>Trouble notes &amp; tips</h3><span class="ct">common problem spots, written pitch</span></div><div class="ln-tips">`;
+    h += `<div class="panel"><div class="panel-h"><h3>Trouble notes &amp; tips</h3>${helpBtn('Common problem spots.')}<span class="ct keep badge">Written pitch</span></div><div class="ln-tips">`;
     h += tips.map(tp => `<div class="ln-tip"><p class="ln-tt">${esc(tp.t)}</p><p>${esc(tp.d)}</p><div class="ln-notes">${tp.ms.map(m=>`<button class="ln-go" data-n="${m}">${nm(m)} →</button>`).join('')}</div></div>`).join('');
     h += `</div></div>`;
   }
@@ -4223,11 +4386,11 @@ function renderPerc(){
   const sel = LN.timp ?? n_('F2');
   let opts = ''; for(let m=n_('D2'); m<=n_('C4'); m++) opts += `<option value="${m}" ${m===sel?'selected':''}>${nm(m)}</option>`;
   const fits = TIMP.filter(t => sel>=n_(t.lo) && sel<=n_(t.hi));
-  return `<div class="panel"><div class="panel-h"><h3>Mallet percussion ranges</h3><span class="ct">typical ranges; instruments vary by maker</span></div>
+  return `<div class="panel"><div class="panel-h"><h3>Mallet percussion ranges</h3>${helpBtn('Typical ranges; instruments vary by maker.')}</div>
     <div class="tt-wrap"><table class="tt"><thead><tr><th>Instrument</th><th>Written range</th><th>Sounds</th><th>Tip</th></tr></thead><tbody>${MALLETS.map(m=>`<tr><td><b>${esc(m.n)}</b></td><td class="big">${esc(m.w)}</td><td>${esc(m.s)}</td><td>${esc(m.tip)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="panel"><div class="panel-h"><h3>Timpani ranges &amp; tuning</h3><span class="ct">common ranges for a five-drum set; these vary by maker</span></div>
+  <div class="panel"><div class="panel-h"><h3>Timpani ranges &amp; tuning</h3>${helpBtn('Common ranges for a five-drum set; these vary by maker.')}</div>
     <div class="timp">${TIMP.map(t=>{ const on = fits.includes(t), sz = 40 + (+t.s.replace('"',''))*2; return `<div class="drum ${on?'on':''}"><div class="dr-c" style="width:${sz}px;height:${sz}px"><b>${t.s}</b></div><span>${nm(n_(t.lo))}–${nm(n_(t.hi))}</span></div>`; }).join('')}</div>
-    <div class="row"><label class="fld"><span>Tune to</span><select id="tp-note">${opts}</select></label><button class="btn primary" id="tp-hear">▶ Reference pitch</button><p class="nsub" style="align-self:center">${fits.length ? `Use the ${fits.map(t=>t.s).join(' or ')} drum${fits.length>1?'s':''}. Drums usually sound best in the middle of their range.` : 'No standard drum covers that note.'}</p></div>
+    <div class="row"><label class="fld"><span>Tune to</span><select id="tp-note">${opts}</select></label><button class="btn primary" id="tp-hear">${icon('play')} Reference pitch</button><p class="nsub" style="align-self:center">${fits.length ? `Use the ${fits.map(t=>t.s).join(' or ')} drum${fits.length>1?'s':''}. Drums usually sound best in the middle of their range.` : 'No standard drum covers that note.'}</p></div>
     <p class="fine">Hum the reference pitch, tap the head lightly 3–4 inches from the edge, and move the pedal until the drum matches.</p></div>`;
 }
 
@@ -4238,7 +4401,7 @@ function rudStop(){
   PC.play.timers.forEach(clearTimeout);
   const bus = PC.play.bus; try{ bus.gain.setValueAtTime(0, AC.currentTime); }catch(e){} setTimeout(()=>{ try{ bus.disconnect(); }catch(e){} }, 60);
   document.querySelectorAll('.rn.on').forEach(e=>e.classList.remove('on'));
-  document.querySelectorAll('.rud-play.is-on').forEach(b=>{ b.classList.remove('is-on'); b.textContent = '▶ Play'; });
+  document.querySelectorAll('.rud-play.is-on').forEach(b=>{ b.classList.remove('is-on'); b.innerHTML = icon('play') + ' Play'; });
   PC.play = null;
 }
 function hitAt(t, vel, out){
@@ -4277,8 +4440,8 @@ function rudimentsHtml(){
   <div class="stk-key fine"><span><b class="stk-k">R</b> right hand</span><span><b class="stk-k hl">L</b> left hand</span><span><b>&gt;</b> accent</span><span>one small slashed note = flam</span><span>two small notes = drag</span><span><b>z</b> on the stem = buzz</span><span>sticking is written under each note</span></div>`;
   for(const tier of [1,2,3,4]){
     const items = list.filter(x=>x.r.tier===tier); if(!items.length) continue;
-    h += `<div class="sec-h rh-sec"><h3>Tier ${tier}</h3><span class="ct">${['','start here','building on tier 1','longer rolls and drag/flam combinations','advanced combinations'][tier]}</span></div><div class="rud-grid">`;
-    h += items.map(({r,i}) => { const nt = svgRud(r,i); return `<div class="rud-card ${r.wide?'wide':''}" id="rud-${i}"><div class="rh-top"><b>${RUDS.indexOf(r)+1}. ${esc(r.n)}</b><span class="bdg">${r.cat}</span><button class="mini rud-play" data-r="${i}">▶ Play</button></div><div class="rud-nt">${nt}</div><p class="fine">Pulse: ${GRID_NAME[r.g]}. <a href="${VF}${r.u}" target="_blank" rel="noopener">Dr. Wooton's video lesson on Vic Firth ↗</a></p></div>`; }).join('');
+    h += `<div class="sec-h rh-sec"><h3>Tier ${tier}</h3>${helpBtn(['','Start here.','Building on tier 1.','Longer rolls and drag/flam combinations.','Advanced combinations.'][tier])}</div><div class="rud-grid">`;
+    h += items.map(({r,i}) => { const nt = svgRud(r,i); return `<div class="rud-card ${r.wide?'wide':''}" id="rud-${i}"><div class="rh-top"><b>${RUDS.indexOf(r)+1}. ${esc(r.n)}</b><span class="bdg">${r.cat}</span><button class="mini rud-play" data-r="${i}">${icon('play')} Play</button></div><div class="rud-nt">${nt}</div><p class="fine">Pulse: ${GRID_NAME[r.g]}. <a href="${VF}${r.u}" target="_blank" rel="noopener">Dr. Wooton's video lesson on Vic Firth ↗</a></p></div>`; }).join('');
     h += `</div>`;
   }
   h += `<p class="fine" style="margin-top:14px">Playback is a practice guide for sticking and accents; roll rhythms can be interpreted several ways, so compare with Dr. Wooton's lesson on each Vic Firth page. Practice slow–fast–slow: start well under tempo, speed up only while every stroke stays even, then come back down.</p>`;
@@ -4443,7 +4606,7 @@ function renderDrill(){
     <div class="drill-top"><p class="eyebrow">Your scale</p><p class="drill-clock" id="dr-clock" aria-label="Time since this scale was called">0:00</p></div>
     <p class="drill-name">${esc(vaItemName(ins, k))}</p>
     <p class="nsub">Written key, as the judges call it${ins.tr && k!=='chrom' ? ` (sounds concert ${tonicName(...concertTonic(k[0],k[1],ins,false))} major)`:''}. ${tempo}${k==='chrom' ? '; slur up, tongue down' : '; legato tongue up and down'}.</p>
-    <div class="row"><button class="btn primary" id="dr-good">Nailed it ✓</button><button class="btn" id="dr-work">Needs work</button><button class="btn" id="dr-next">Skip → another scale</button></div>
+    <div class="row"><button class="btn primary" id="dr-good">Nailed it ${icon('check')}</button><button class="btn" id="dr-work">Needs work</button><button class="btn" id="dr-next">Skip → another scale</button></div>
     <div class="row drill-foot"><span class="pill st${st}">${PROG_LBL[st]}</span><span class="fine">${done} of ${vaItems().length} mastered on ${esc(ins.name)}</span><label class="chk"><input type="checkbox" id="dr-skip" ${DR.skip?'checked':''}> Skip scales I've mastered</label></div>
   </div>`;
   drillClock();
@@ -4453,10 +4616,10 @@ function renderChecklist(){
   if(!R){ box.innerHTML = `<div class="panel"><p class="empty">${esc(ins.name)} isn't part of the All-Virginia wind audition requirements.</p></div>`; return; }
   const p = progGet(ins.id), items = vaItems(), done = items.filter(k => (p[progKey(k)]||0)===2).length, work = items.filter(k => (p[progKey(k)]||0)===1).length;
   box.innerHTML = `<div class="panel">
-    <div class="panel-h"><h3>All-Virginia checklist</h3><span class="ct">${esc(ins.name)} · saved in this browser</span></div>
+    <div class="panel-h"><h3>All-Virginia checklist</h3><span class="ct keep">${esc(ins.name)} · saved in this browser</span></div>
     <div class="prog"><div class="prog-bar"><span style="width:${done/items.length*100}%"></span><span class="w" style="width:${work/items.length*100}%"></span></div><p class="fine"><b>${done}</b> mastered · <b>${work}</b> working on · <b>${items.length-done-work}</b> not started</p></div>
-    <div class="ck-grid">${items.map(k => { const st = p[progKey(k)]||0; return `<div class="ck st${st}"><button class="ck-st" data-k="${progKey(k)}" aria-label="${esc(vaItemName(ins,k))}: ${PROG_LBL[st]}. Select to change.">${st===2?'✓':st===1?'…':''}</button><div class="ck-txt"><b>${esc(vaItemName(ins,k))}</b><span>${PROG_LBL[st]}</span></div><button class="mini ck-go" data-k="${progKey(k)}">Open</button></div>`; }).join('')}</div>
-    <div class="row"><button class="btn" onclick="window.print()">🖨 Print checklist</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>
+    <div class="ck-grid">${items.map(k => { const st = p[progKey(k)]||0; return `<div class="ck st${st}"><button class="ck-st" data-k="${progKey(k)}" aria-label="${esc(vaItemName(ins,k))}: ${PROG_LBL[st]}. Select to change.">${st===2?icon('check'):st===1?'…':''}</button><div class="ck-txt"><b>${esc(vaItemName(ins,k))}</b><span>${PROG_LBL[st]}</span></div><button class="mini ck-go" data-k="${progKey(k)}">Open</button></div>`; }).join('')}</div>
+    <div class="row"><button class="ghost-ico" onclick="window.print()" aria-label="Print checklist" title="Print checklist">${icon('print')}</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>
   </div>`;
 }
 const itemFromKey = s => s==='chrom' ? 'chrom' : VA_KEYS.find(k => keyTxt(k[0],k[1])===s);
@@ -4476,7 +4639,7 @@ async function paStart(){
 function paStop(){
   if(!PA.on) return;
   clearInterval(PA.timer); PA.on = false; micStop();
-  const b = $('#pa-go'); if(b) b.textContent = '🎤 Play along';
+  const b = $('#pa-go'); if(b) b.innerHTML = icon('mic') + ' Play along';
   document.querySelectorAll('.sc-card.is-play,.sn.is-play').forEach(e=>e.classList.remove('is-play'));
 }
 function paMsg(t){ const b = $('#pa-bar'); if(b){ b.hidden = false; b.innerHTML = t; } }
@@ -4539,9 +4702,9 @@ function initDrill(){
   $('#pa-go').onclick = () => PA.on ? paStop() : paStart();
   $('#sc-share').onclick = async () => {
     const url = location.href.split('#')[0] + '#' + scaleHash(), b = $('#sc-share');
-    try{ await navigator.clipboard.writeText(url); b.textContent = '✓ Link copied'; }
+    try{ await navigator.clipboard.writeText(url); b.innerHTML = icon('check'); b.title = 'Link copied'; b.setAttribute('aria-label', 'Link copied'); }
     catch(e){ prompt('Copy this link:', url); }
-    setTimeout(()=>{ b.textContent = '🔗 Copy link'; }, 1800);
+    setTimeout(()=>{ b.innerHTML = icon('link'); b.title = 'Copy link'; b.setAttribute('aria-label', 'Copy link'); }, 1800);
   };
   $('#scales').addEventListener('click', e => {
     const t = e.target;
@@ -4958,19 +5121,36 @@ function homeCards(){ return [
   ['learn','Learn','Trouble notes, articulations, rhythms.'],
   ['perc','Percussion','Rudiments, rhythms, mallets and timpani.']
 ]; }
+// The note shown in Home's pick-up panel: the saved note, or (first visit) the note Note would open on.
+function heroNote(){ const b = store.get(); return { note: S.note, fresh: b.note == null }; }
+// Small picture of a fingering: woodwind mini diagram or brass valves/slide.
+function homeMini(ins, m, big){ const f = fingerings(ins, m)[0]; if(!f) return ''; return ins.brass ? miniBrass(f, ins) : svgWW(ins.layout, f, ins.exclude, !big); }
+function homeTileIcon(k){
+  if(k === 'perc') return icon('drum', 40);
+  const s = document.querySelector(`.vt[data-v="${k}"] svg`);
+  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="40" height="40"') : '';
+}
 function renderHome(){
-  const box = $('#home');
-  if(box.dataset.built) return;
-  box.dataset.built = '1';
+  const box = $('#home'), ins = S.ins, h = heroNote(), cards = homeCards();
+  const range = []; for(let m = h.note; m <= ins.max && range.length < 4; m++) if(fingerings(ins, m).length) range.push(m);
   box.innerHTML = `<div class="home-body">
-      <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
-        <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <h2 class="home-label">WHAT YOU CAN DO HERE</h2>
-      <div class="home-grid">${homeCards().map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></button>`).join('')}</div>
+      <div class="home-hero">
+        <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
+          <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="home-now"><h2>${h.fresh ? 'Try a note' : 'Pick up where you left off'}</h2>
+          <p class="hn-note"><b>${esc(nm(h.note))}</b> on ${esc(ins.name)}</p>
+          <div class="hn-dg">${homeMini(ins, h.note, true)}</div>
+          <button class="btn primary" id="home-open" type="button">Open Note</button></div>
+      </div>
+      <div class="home-grid">
+        ${cards.slice(0, 2).map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-mini${k==='range'?' hc-range':''}" aria-hidden="true">${k==='note' ? `<span class="hc-dg">${homeMini(ins, h.note)}</span><span class="hc-nm">${esc(nm(h.note))}</span>` : range.map(m => `<span class="hc-rn"><span class="hc-dg">${homeMini(ins, m)}</span><span class="hc-nm">${esc(nm(m))}</span></span>`).join('')}</span></button>`).join('')}
+        <div class="home-tiles">${cards.slice(2).map(([k,t,d]) => `<button class="home-tile" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span>${homeTileIcon(k)}</button>`).join('')}</div>
+      </div>
     </div>`;
   $('#home-pick').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
+  $('#home-open').onclick = () => { store.set({seen:true}); markPush(); setView('note'); focusViewHeading(VIEWS.note.sec); };
   $('.home-grid').onclick = e => {
-    const b = e.target.closest('.home-card'); if(!b) return;
+    const b = e.target.closest('.home-card, .home-tile'); if(!b) return;
     store.set({seen:true}); markPush();
     if(b.dataset.go==='perc'){ showPerc(undefined, homeLeave()); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
   };
@@ -5068,6 +5248,7 @@ function renderSubtabs(container, items, activeId, onPick, label, panelId){
   };
   list.onfocusout = e => { if(!list.contains(e.relatedTarget)) list.querySelectorAll('.subtab').forEach(b => { b.tabIndex = b.dataset.id === cur ? 0 : -1; }); };
   if(SUBTAB_REFOCUS){ const b = list.querySelector(`[data-id="${CSS.escape(SUBTAB_REFOCUS)}"]`); if(b){ b.focus(); SUBTAB_REFOCUS = null; } }
+  quietHeadings();
 }
 </script>
 </body>
