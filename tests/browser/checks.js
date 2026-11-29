@@ -8,12 +8,12 @@
   window.checkSmoke = () => [ok(vis('#note') || vis('#scales') || vis('#perc'), 'a main section is visible')];
   const HOME_TITLES = ['Note','Range chart','Scales','Explore','Quiz','Tools','Learn','Percussion'];
   window.checkHome = () => {
-    const titles = [...document.querySelectorAll('.home-card .hc-t')].map(e => e.textContent);
-    const r = [ok(vis('#home'), 'first visit shows #home'), ok(document.querySelectorAll('.home-card').length === 8, '8 .home-card elements'),
+    const titles = [...document.querySelectorAll('.home-card .hc-t, .home-tile .hc-t')].map(e => e.textContent);
+    const r = [ok(vis('#home'), 'first visit shows #home'), ok(document.querySelectorAll('.home-card, .home-tile').length === 8, '8 Home destinations'),
       ok(JSON.stringify(titles) === JSON.stringify(HOME_TITLES), 'card titles match Appendix A in order'),
       ok(!vis('.strip-wrap'), 'piano strip hidden on Home'),
       ok(localStorage.getItem('bfa') === null, 'first visit does not write bfa')];
-    const cards = [...document.querySelectorAll('.home-card')];
+    const cards = [...document.querySelectorAll('.home-card, .home-tile')];
     cards.find(c => c.querySelector('.hc-t').textContent === 'Scales').click();
     r.push(ok(vis('#scales') && !vis('#home'), 'Scales card shows #scales'));
     r.push(ok(JSON.parse(localStorage.getItem('bfa') || '{}').seen === true, 'card click saves seen:true'));
@@ -24,7 +24,7 @@
   window.checkHome3 = () => {
     window.goHome();
     const r = [ok(vis('#home'), 'goHome() shows #home'), ok(JSON.parse(localStorage.getItem('bfa')).view !== 'home', 'Home never saved as view')];
-    [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click();
+    [...document.querySelectorAll('.home-card, .home-tile')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click();
     r.push(ok(vis('#perc') && !vis('#home'), 'Percussion card shows #perc'));
     return r;
   };
@@ -272,7 +272,7 @@
     const sv = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv.lastIns === 'clarinet' && sv.lastView === 'scale' && sv.lastNote === note0, 'saved lastIns/lastView/lastNote'));
     // Home -> Percussion keeps the earlier return point
-    window.goHome(); [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click(); await frames(2);
+    window.goHome(); [...document.querySelectorAll('.home-card, .home-tile')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click(); await frames(2);
     const sv2 = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv2.lastIns === 'clarinet' && sv2.lastView === 'scale' && sv2.lastNote === note0, 'Home -> Percussion keeps saved return point'));
     r.push(ok(sv2.lastView !== 'home', 'lastView is never home'));
@@ -310,7 +310,7 @@
   const selectInstDefault = () => { const keep = S.ins, was = S.view; selectInst('__none__'); const d = S.ins; selectInst(keep.id, S.note); return d; };
   const hist = dir => new Promise(res => { addEventListener('popstate', () => setTimeout(res, 60), { once: true }); history[dir](); });
   const tab = v => document.querySelector('.vt[data-v="' + v + '"]');
-  const card = t => [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === t);
+  const card = t => [...document.querySelectorAll('.home-card, .home-tile')].find(c => c.querySelector('.hc-t').textContent === t);
   window.checkBack = () => ['NAV:#flute-note|{"ins":"flute","seen":true}|checkBack2'];
   window.checkBack2 = async () => {
     const r = [ok(vis('#note'), 'start on Note')];
@@ -478,6 +478,35 @@
       r.push(ok(Math.round(document.querySelector('#strip').getBoundingClientRect().height) === 26, theme + ': compact strip still 26px'));
     }
     window.scrollTo(0, 0); return r;
+  };
+  window.checkHomeB = async () => {
+    const r = [ok(vis('#home'), 'first visit shows Home'), ok(!document.querySelector('#home').innerText.includes('WHAT YOU CAN DO HERE'), 'no "WHAT YOU CAN DO HERE"')];
+    const tiles = [...document.querySelectorAll('.home-tile')];
+    r.push(ok(tiles.length === 6, '6 small tiles (' + tiles.length + ')'));
+    r.push(ok(tiles.every(t => !t.querySelector('.hc-d') && t.querySelector('svg') && Math.round(t.querySelector('svg').getBoundingClientRect().width) === 40), 'small tiles: no sub-line, 40px icon'));
+    r.push(ok(tiles.every(t => t.querySelector('.hc-t').getBoundingClientRect().top < t.querySelector('svg').getBoundingClientRect().top), 'small tiles: title above icon'));
+    const feats = [...document.querySelectorAll('.home-card')];
+    r.push(ok(feats.length === 2 && feats.every(f => f.querySelector('svg')), 'Note and Range feature cards have live pictures'));
+    const primaries = [...document.querySelectorAll('#home .btn.primary')].filter(b => b.offsetParent);
+    r.push(ok(primaries.length <= 1, 'at most one primary on Home'));
+    const now = document.querySelector('.home-now');
+    if (innerWidth >= 1024) {
+      r.push(ok(now && now.offsetParent, 'desktop hero shows the current-note panel'));
+      r.push(ok(now && now.querySelector('h2, h3').textContent.trim() === 'Try a note', 'first visit panel title is "Try a note" (' + (now && now.querySelector('h2, h3').textContent) + ', bfa ' + localStorage.getItem('bfa') + ')'));
+      r.push(ok(now && now.querySelector('svg'), 'panel has a fingering diagram'), ok(primaries.length === 1 && primaries[0].textContent.trim() === 'Open Note', 'Open Note is the one primary'));
+      r.push(ok(localStorage.getItem('bfa') === null, 'first visit still writes nothing'));
+      r.push('NAV:|{"ins":"flute","note":74,"seen":true}|checkHomeB2');
+    } else r.push(ok(!now || !now.offsetParent, 'phone: no hero note panel'));
+    return r;
+  };
+  window.checkHomeB2 = async () => {
+    goHome(); await tick();
+    const now = document.querySelector('.home-now');
+    const r = [ok(now && now.querySelector('h2, h3').textContent.trim() === 'Pick up where you left off', 'returning visitor sees "Pick up where you left off"')];
+    r.push(ok(now.innerText.includes(nm(74)), 'panel shows the saved note ' + nm(74)));
+    [...now.querySelectorAll('button')].find(b => b.textContent.trim() === 'Open Note').click(); await tick();
+    r.push(ok(vis('#note') && S.note === 74, 'Open Note goes to Note on the saved note'));
+    return r;
   };
   window.checkTapWording = async () => {
     const want = innerWidth < 720 ? 'Tap' : 'Click';

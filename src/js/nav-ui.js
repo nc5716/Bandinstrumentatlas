@@ -10,19 +10,36 @@ function homeCards(){ return [
   ['learn','Learn','Trouble notes, articulations, rhythms.'],
   ['perc','Percussion','Rudiments, rhythms, mallets and timpani.']
 ]; }
+// The note shown in Home's pick-up panel: the saved note, or (first visit) the note Note would open on.
+function heroNote(){ const b = store.get(); return { note: S.note, fresh: b.note == null }; }
+// Small picture of a fingering: woodwind mini diagram or brass valves/slide.
+function homeMini(ins, m, big){ const f = fingerings(ins, m)[0]; if(!f) return ''; return ins.brass ? miniBrass(f, ins) : svgWW(ins.layout, f, ins.exclude, !big); }
+function homeTileIcon(k){
+  if(k === 'perc') return icon('drum', 40);
+  const s = document.querySelector(`.vt[data-v="${k}"] svg`);
+  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="40" height="40"') : '';
+}
 function renderHome(){
-  const box = $('#home');
-  if(box.dataset.built) return;
-  box.dataset.built = '1';
+  const box = $('#home'), ins = S.ins, h = heroNote(), cards = homeCards();
+  const range = []; for(let m = h.note; m <= ins.max && range.length < 4; m++) if(fingerings(ins, m).length) range.push(m);
   box.innerHTML = `<div class="home-body">
-      <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
-        <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <h2 class="home-label">WHAT YOU CAN DO HERE</h2>
-      <div class="home-grid">${homeCards().map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></button>`).join('')}</div>
+      <div class="home-hero">
+        <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
+          <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="home-now"><h2>${h.fresh ? 'Try a note' : 'Pick up where you left off'}</h2>
+          <p class="hn-note"><b>${esc(nm(h.note))}</b> on ${esc(ins.name)}</p>
+          <div class="hn-dg">${homeMini(ins, h.note, true)}</div>
+          <button class="btn primary" id="home-open" type="button">Open Note</button></div>
+      </div>
+      <div class="home-grid">
+        ${cards.slice(0, 2).map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-mini${k==='range'?' hc-range':''}" aria-hidden="true">${k==='note' ? `<span class="hc-dg">${homeMini(ins, h.note)}</span><span class="hc-nm">${esc(nm(h.note))}</span>` : range.map(m => `<span class="hc-rn"><span class="hc-dg">${homeMini(ins, m)}</span><span class="hc-nm">${esc(nm(m))}</span></span>`).join('')}</span></button>`).join('')}
+        <div class="home-tiles">${cards.slice(2).map(([k,t,d]) => `<button class="home-tile" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span>${homeTileIcon(k)}</button>`).join('')}</div>
+      </div>
     </div>`;
   $('#home-pick').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
+  $('#home-open').onclick = () => { store.set({seen:true}); markPush(); setView('note'); focusViewHeading(VIEWS.note.sec); };
   $('.home-grid').onclick = e => {
-    const b = e.target.closest('.home-card'); if(!b) return;
+    const b = e.target.closest('.home-card, .home-tile'); if(!b) return;
     store.set({seen:true}); markPush();
     if(b.dataset.go==='perc'){ showPerc(undefined, homeLeave()); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
   };
