@@ -16,12 +16,14 @@ function helpBtn(text, label = 'More info'){
     openBtn = null;
   }
   function open(b){
-    const p = pop(); p.textContent = b.dataset.help; p.hidden = false;
+    // Right after its button in the DOM, so screen readers reach the text next; drawn fixed under the button.
+    const p = pop(); p.textContent = b.dataset.help; b.after(p); p.hidden = false;
     const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 16);
     p.style.width = w + 'px';
-    p.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + scrollX + 'px';
-    p.style.top = r.bottom + 6 + scrollY + 'px';
-    b.setAttribute('aria-expanded', 'true'); openBtn = b;
+    p.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
+    const below = r.bottom + 6, h = p.offsetHeight;
+    p.style.top = (below + h > innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : below) + 'px';
+    b.setAttribute('aria-controls', 'help-pop'); b.setAttribute('aria-expanded', 'true'); openBtn = b;
   }
   document.addEventListener('click', e => {
     const t = e.target instanceof Element ? e.target : e.target.parentElement; if(!t) return;
@@ -30,6 +32,9 @@ function helpBtn(text, label = 'More info'){
     if(openBtn && !t.closest('#help-pop')) close(false);
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && openBtn) close(true); });
+  // The page moves under a fixed box (and the pinned bar shrinks on scroll), so close instead of drifting.
+  addEventListener('scroll', () => close(false), { passive: true });
+  addEventListener('resize', () => close(false));
 })();
 // "Tap" on phones and touch screens, "Click" with a mouse.
 function tapWord(){ return (matchMedia('(pointer:coarse)').matches || innerWidth < 720) ? 'Tap' : 'Click'; }

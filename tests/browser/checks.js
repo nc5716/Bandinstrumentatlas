@@ -508,6 +508,33 @@
     r.push(ok(vis('#note') && S.note === 74, 'Open Note goes to Note on the saved note'));
     return r;
   };
+  window.checkReviewFixes = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkReviewFixes2'];
+  window.checkReviewFixes2 = async () => {
+    const r = [];
+    // 1. the "i" button keeps its icon after toggling
+    setView('tools'); await tick();
+    const info = document.getElementById('ih-info'); info.click(); await tick(); info.click(); await tick();
+    r.push(ok(info.querySelector('.ih-info-i') && info.querySelector('.ih-info-t'), '#ih-info keeps its icon and label after toggling'));
+    // 2. lowest piano key fully reachable on trumpet (range starts on a black key)
+    setView('note'); window.scrollTo(0, 0); await frames(3); await new Promise(res => setTimeout(res, 300));
+    const st = document.getElementById('strip'); st.scrollLeft = 0; await tick();
+    const k0 = st.querySelector('.nk').getBoundingClientRect(), sr = st.getBoundingClientRect();
+    r.push(ok(k0.left >= sr.left - 0.5, 'first piano key not cut off (key ' + k0.left + ', strip ' + sr.left + ')'));
+    st.scrollLeft = st.scrollWidth; await tick();
+    const kn = [...st.querySelectorAll('.nk')].pop().getBoundingClientRect();
+    r.push(ok(kn.right <= sr.right + 0.5, 'last piano key not cut off'));
+    // 3 + 4. popover sits right after its button, is linked to it, and closes on scroll
+    setView('tools'); window.scrollTo(0, 0); await tick();
+    const b = [...document.querySelectorAll('#tools .help-btn')].find(x => x.offsetParent);
+    b.click(); await tick();
+    const pop = document.getElementById('help-pop');
+    r.push(ok(b.nextElementSibling === pop, 'popover is inserted right after its button'));
+    r.push(ok(b.getAttribute('aria-controls') === 'help-pop', 'button has aria-controls="help-pop"'));
+    window.scrollTo(0, 120); await frames(3);
+    r.push(ok(pop.hidden && b.getAttribute('aria-expanded') === 'false', 'scrolling closes the popover'));
+    window.scrollTo(0, 0);
+    return r;
+  };
   window.checkTapWording = async () => {
     const want = innerWidth < 720 ? 'Tap' : 'Click';
     const r = [ok(tapWord() === want, 'tapWord() = ' + want)];

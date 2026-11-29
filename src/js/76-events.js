@@ -27,7 +27,7 @@ function init(){
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });
 
   if(matchMedia('(min-width: 981px)').matches) $('#lg-d').open = true;
-  $('#ih-info').onclick = () => { const m = $('#ih-more'), open = m.hidden; m.hidden = !open; $('#ih-info').setAttribute('aria-expanded', open); $('#ih-info').textContent = open ? 'Hide details' : 'About this diagram'; };
+  $('#ih-info').onclick = () => { const m = $('#ih-more'), open = m.hidden; m.hidden = !open; $('#ih-info').setAttribute('aria-expanded', open); $('#ih-info').querySelector('.ih-info-t').textContent = open ? 'Hide details' : 'About this diagram'; };
   const sb = $('#set-btn'), sp = $('#set-pop');
   sb.onclick = e => { e.stopPropagation(); sp.hidden = !sp.hidden; sb.setAttribute('aria-expanded', !sp.hidden); };
   document.addEventListener('click', e => { if(!sp.hidden && !e.target.closest('.set')){ sp.hidden = true; sb.setAttribute('aria-expanded', false); } });

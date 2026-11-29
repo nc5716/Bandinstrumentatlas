@@ -63,6 +63,8 @@ body{overflow-anchor:none}
 .pin-bar .nk .nk-o{color:#5A6577}
 .pin-bar .nk.blk{height:62px; width:30px; margin:0 -16px; position:relative; z-index:1; background:#16202F; border-color:#16202F; color:#F3F5F8; border-radius:0 0 5px 5px; padding-bottom:6px; box-shadow:0 2px 3px rgb(0 0 0 / .25)}
 .pin-bar .nk.blk .nk-n{font-size:11.5px}
+.pin-bar .nk.blk:first-child{margin-left:0}
+.pin-bar .nk.blk:last-child{margin-right:0}
 .pin-bar .nk.blk .nk-o{color:#C9D0DA}
 .pin-bar .nk.cc{border-left:2px solid var(--brass)}
 .pin-bar .nk:hover:not(:disabled){border-color:var(--brass)}
