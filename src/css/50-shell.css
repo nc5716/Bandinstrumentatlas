@@ -76,3 +76,4 @@ main > .vtabs{margin-bottom:16px}
 .dg .mpc-ring{stroke:var(--tube-line); stroke-width:1}
 .dg .on .klab.ext,.dg .tr .klab.ext{fill:var(--muted)}
 
+.foot .credit{order:3; flex-basis:100%; margin:0; font-size:12.5px}

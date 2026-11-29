@@ -6,11 +6,11 @@
   const vis = sel => { const el = document.querySelector(sel); return !!el && !el.hidden && el.offsetParent !== null; };
   window.__ok = ok; window.__vis = vis;
   window.checkSmoke = () => [ok(vis('#note') || vis('#scales') || vis('#perc'), 'a main section is visible')];
-  const HOME_TITLES = ['Note','Range chart','Scales','Explore','Quiz','Tools','Learn','Percussion'];
+  const HOME_TITLES = ['Note','Range chart','Explore','Scales','Tools','Quiz','Learn','Percussion'];
   window.checkHome = () => {
     const titles = [...document.querySelectorAll('.home-card .hc-t, .home-tile .hc-t')].map(e => e.textContent);
     const r = [ok(vis('#home'), 'first visit shows #home'), ok(document.querySelectorAll('.home-card, .home-tile').length === 8, '8 Home destinations'),
-      ok(JSON.stringify(titles) === JSON.stringify(HOME_TITLES), 'card titles match Appendix A in order'),
+      ok(JSON.stringify(titles) === JSON.stringify(HOME_TITLES), 'card titles in band order Play / Practice / Learn'),
       ok(!vis('.strip-wrap'), 'piano strip hidden on Home'),
       ok(localStorage.getItem('bfa') === null, 'first visit does not write bfa')];
     const cards = [...document.querySelectorAll('.home-card, .home-tile')];
@@ -479,33 +479,37 @@
     }
     window.scrollTo(0, 0); return r;
   };
-  window.checkHomeB = async () => {
-    const r = [ok(vis('#home'), 'first visit shows Home'), ok(!document.querySelector('#home').innerText.includes('WHAT YOU CAN DO HERE'), 'no "WHAT YOU CAN DO HERE"')];
-    const tiles = [...document.querySelectorAll('.home-tile')];
-    r.push(ok(tiles.length === 6, '6 small tiles (' + tiles.length + ')'));
-    r.push(ok(tiles.every(t => !t.querySelector('.hc-d') && t.querySelector('svg') && Math.round(t.querySelector('svg').getBoundingClientRect().width) === 40), 'small tiles: no sub-line, 40px icon'));
-    r.push(ok(tiles.every(t => t.querySelector('.hc-t').getBoundingClientRect().top < t.querySelector('svg').getBoundingClientRect().top), 'small tiles: title above icon'));
-    const feats = [...document.querySelectorAll('.home-card')];
-    r.push(ok(feats.length === 2 && feats.every(f => f.querySelector('svg')), 'Note and Range feature cards have live pictures'));
-    const primaries = [...document.querySelectorAll('#home .btn.primary')].filter(b => b.offsetParent);
-    r.push(ok(primaries.length <= 1, 'at most one primary on Home'));
-    const now = document.querySelector('.home-now');
-    if (innerWidth >= 1024) {
-      r.push(ok(now && now.offsetParent, 'desktop hero shows the current-note panel'));
-      r.push(ok(now && now.querySelector('h2, h3').textContent.trim() === 'Try a note', 'first visit panel title is "Try a note" (' + (now && now.querySelector('h2, h3').textContent) + ', bfa ' + localStorage.getItem('bfa') + ')'));
-      r.push(ok(now && now.querySelector('svg'), 'panel has a fingering diagram'), ok(primaries.length === 1 && primaries[0].textContent.trim() === 'Open Note', 'Open Note is the one primary'));
-      r.push(ok(localStorage.getItem('bfa') === null, 'first visit still writes nothing'));
-      r.push('NAV:|{"ins":"flute","note":74,"seen":true}|checkHomeB2');
-    } else r.push(ok(!now || !now.offsetParent, 'phone: no hero note panel'));
-    return r;
-  };
-  window.checkHomeB2 = async () => {
-    goHome(); await tick();
-    const now = document.querySelector('.home-now');
-    const r = [ok(now && now.querySelector('h2, h3').textContent.trim() === 'Pick up where you left off', 'returning visitor sees "Pick up where you left off"')];
-    r.push(ok(now.innerText.includes(nm(74)), 'panel shows the saved note ' + nm(74)));
-    [...now.querySelectorAll('button')].find(b => b.textContent.trim() === 'Open Note').click(); await tick();
-    r.push(ok(vis('#note') && S.note === 74, 'Open Note goes to Note on the saved note'));
+  // Overview Home (spec B1, mockup C)
+  window.checkHomeOverview = async () => {
+    const cs = el => getComputedStyle(el), home = document.querySelector('#home');
+    const hero = home.querySelector('.hm-hero'), img = hero && hero.querySelector('img');
+    const r = [ok(vis('#home'), 'first visit shows Home'),
+      ok(hero && cs(hero).backgroundColor === 'rgb(31, 78, 140)', 'hero is blueprint blue #1F4E8C'),
+      ok(img && img.getAttribute('alt') === '' && cs(img).opacity === '0.5', 'patent drawing: alt="" and opacity .5'),
+      ok(hero && hero.querySelector('h2') && hero.querySelector('h2').textContent.trim() === 'Welcome to Band Atlas', 'h2 "Welcome to Band Atlas"')];
+    const pick = [...home.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pick your instrument');
+    if (pick) { pick.click(); await tick(); }
+    r.push(ok(pick && document.activeElement === document.getElementById('inst-sel'), '"Pick your instrument" focuses #inst-sel'));
+    const card = home.querySelector('.hm-inst');
+    r.push(ok(card && card.innerText.includes(S.ins.name), 'Your instrument card shows ' + S.ins.name));
+    const open = card && card.querySelector('button');
+    r.push(ok(open && open.textContent.trim() === 'Open ' + (S.ins.short || S.ins.name) + ' page', 'card button "Open ' + (S.ins.short || S.ins.name) + ' page" (' + (open && open.textContent.trim()) + ')'));
+    const bands = [...home.querySelectorAll('.hm-band')].map(b => [b.querySelector('h3').textContent.trim(), [...b.querySelectorAll('.home-card .hc-t')].map(t => t.textContent)]);
+    r.push(ok(JSON.stringify(bands) === JSON.stringify([['Play', ['Note','Range chart','Explore']], ['Practice', ['Scales','Tools']], ['Learn', ['Quiz','Learn','Percussion']]]), 'bands Play / Practice / Learn hold the right cards: ' + JSON.stringify(bands)));
+    const cards = [...home.querySelectorAll('.home-card')];
+    r.push(ok(cards.length === 8 && cards.every(c => c.querySelector('.hc-t').textContent && c.querySelector('.hc-d') && c.querySelector('.hc-d').textContent && c.querySelector('svg')), 'every card has icon, title and description'));
+    const ico = t => { const c = cards.find(x => x.querySelector('.hc-t').textContent === t); return c ? c.querySelector('svg').innerHTML : ''; };
+    r.push(ok(ico('Range chart') && ico('Range chart') !== ico('Scales'), 'Range chart and Scales icons differ'));
+    const primaries = [...home.querySelectorAll('.btn.primary')].filter(b => b.offsetParent);
+    r.push(ok(primaries.length === 1 && primaries[0] === open, 'one brass primary: the Open page button'));
+    r.push(ok(document.querySelector('footer').innerText.includes('U.S. Patent 901,913'), 'footer credits U.S. Patent 901,913'));
+    if (innerWidth < 720) {
+      r.push(ok(document.documentElement.scrollWidth <= 390, 'phone: nothing wider than 390 (' + document.documentElement.scrollWidth + ')'));
+      r.push(ok(img && img.getBoundingClientRect().bottom <= hero.querySelector('h2').getBoundingClientRect().top + 0.5, 'phone: drawing sits above the words'));
+    }
+    if (img) { img.src = 'missing-file.webp'; await new Promise(res => setTimeout(res, 300)); }
+    r.push(ok(img && img.naturalWidth === 0 && (img.hidden || cs(img).display === 'none' || cs(img).visibility === 'hidden'), 'missing drawing is hidden, no broken image'));
+    r.push(ok(localStorage.getItem('bfa') === null, 'first visit still writes nothing'));
     return r;
   };
   window.checkReviewFixes = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkReviewFixes2'];

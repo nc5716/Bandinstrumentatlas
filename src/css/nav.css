@@ -1,37 +1,44 @@
 /* ===== Navigation: Home overview ===== */
 .vt-home{display:none}
 #home{display:block}
-.home-body{display:flex; flex-direction:column; gap:12px; padding:16px 0}
-.home-welcome{background:var(--ink); color:var(--bg); border-radius:16px; padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:10px}
-.home-welcome h2{margin:0; font:700 22px var(--f-body); color:var(--bg)}
-.home-welcome p{margin:0; font-size:13.5px; color:color-mix(in srgb, var(--bg) 85%, transparent); max-width:60ch}
-.home-pick{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border:0; border-radius:10px; background:var(--brass-soft); color:var(--brass); font:600 14px var(--f-body); cursor:pointer}
-.home-hero{display:grid; gap:12px}
-.home-now{display:none}
-.home-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
-.home-card,.home-tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; color:var(--ink); font-family:var(--f-body)}
-.home-card:hover,.home-tile:hover{border-color:var(--brass)}
-.home-card{display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; padding:14px; min-height:44px}
+.home-body{display:flex; flex-direction:column; gap:14px; padding:16px 0}
+/* Blueprint hero: #1F4E8C, 16px grid at white 7%, 80px grid at white 14%, patent drawing at 50% */
+.hm-hero{position:relative; overflow:hidden; border-radius:16px; color:#fff; background-color:#1F4E8C;
+  background-image:linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size:80px 80px, 80px 80px, 16px 16px, 16px 16px}
+.hm-art{display:block; width:100%; height:auto; opacity:.5; pointer-events:none; user-select:none}
+.hm-art[hidden]{display:none}
+.hm-words{position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:4px 20px 22px}
+.hm-words h2{margin:0; font:700 28px/1.15 var(--f-body); color:#fff}
+.hm-words p{margin:0; font-size:15px; color:#fff; max-width:44ch}
+.hm-pick{min-height:44px; padding:0 16px; border:0; border-radius:10px; background:#F3E7CC; color:#6B4A0C; font:600 14px var(--f-body); cursor:pointer}
+.hm-pick:hover{background:#fff}
+.hm-pick:focus-visible{outline:2px solid #fff; outline-offset:2px}
+.hm-inst{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; padding:18px 20px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+.hm-kicker{margin:0; font:600 12px var(--f-body); letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.hm-name{margin:2px 0 4px; font:700 24px var(--f-body); color:var(--ink)}
+.hm-sub{margin:0; color:var(--muted)}
+.hm-inst .btn.primary{min-height:44px; padding:0 18px}
+.hm-band{display:grid; gap:12px; padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
+.hm-bh h3{margin:0; font:700 24px var(--f-body); color:var(--ink)}
+.hm-bh p{margin:4px 0 0; color:var(--muted)}
+.hm-cards{display:grid; gap:10px}
+.home-card{display:flex; align-items:flex-start; gap:12px; min-height:44px; padding:14px; text-align:left; background:var(--bg); border:1px solid var(--line); border-radius:var(--r); color:var(--ink); font-family:var(--f-body); cursor:pointer}
+.home-card:hover{border-color:var(--brass)}
+.hc-ic{flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:10px; background:var(--brass-soft); color:var(--brass)}
+.hc-ic svg{width:24px; height:24px}
+.hc-tx{display:flex; flex-direction:column; gap:2px; min-width:0}
 .hc-t{font-weight:600; font-size:15px; color:var(--ink)}
-.hc-mini{display:flex; align-items:flex-end; gap:10px; width:100%; min-height:96px}
-.hc-mini svg{display:block; height:96px; width:auto; max-width:100%}
-.hc-range{gap:6px}
-.hc-rn{display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; min-width:0}
-.hc-rn svg{height:72px}
-.hc-nm{font:600 13px var(--f-mono); color:var(--muted)}
-.home-tiles{grid-column:1 / -1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
-.home-tile{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px 8px; min-height:44px; text-align:center}
-.home-tile .hc-t{text-align:center}
-.home-tile svg{width:40px; height:40px; color:var(--brass)}
-@media (min-width:720px){ .vt-home{display:inline-block} .home-tiles{grid-template-columns:repeat(6,minmax(0,1fr))} .hc-mini{min-height:140px} .hc-mini svg{height:140px} .hc-rn svg{height:110px} }
-@media (min-width:1024px){
-  .home-hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:stretch}
-  .home-now{display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:16px}
-  .home-now h2{margin:0; font:700 22px var(--f-display)}
-  .hn-note{margin:0; color:var(--muted)} .hn-note b{color:var(--ink); font-family:var(--f-mono)}
-  .hn-dg{flex:1; display:flex; align-items:center} .hn-dg svg{height:200px; width:auto; max-width:100%}
+.hc-d{font-size:13.5px; color:var(--muted)}
+@media (min-width:720px){
+  .vt-home{display:inline-block}
+  .hm-art{position:absolute; top:0; right:0; width:58%; height:100%; object-fit:contain; object-position:right center}
+  .hm-words{padding:30px 28px; min-height:260px; justify-content:center; max-width:52%}
+  .hm-words h2{font-size:34px}
+  .hm-band{grid-template-columns:170px minmax(0,1fr); align-items:center}
+  .hm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:719px){ .home-grid{grid-template-columns:1fr} }
 
 /* ===== Navigation: pinned bar ===== */
 body{overflow-anchor:none}
@@ -140,5 +147,3 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 .perc-back:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
 @media (max-width:719px){ .in-perc .chip-txt{display:none} .in-perc .pin-bar .inst-pick{width:44px; height:44px} .in-perc .pin-bar .inst-pick{margin-right:auto} .perc-back{padding:0 10px; margin-left:2px} .perc-back span{white-space:normal; line-height:1.1; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere} }
 
-.hc-dg{display:flex; justify-content:center; min-width:0}
-.home-card .hc-mini > .hc-dg{flex:none}

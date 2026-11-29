@@ -1,48 +1,48 @@
 /* ===== Navigation UI: Home overview ===== */
 // A function, not a top-level const: init() runs before this file's top level is evaluated
-function homeCards(){ return [
-  ['note','Note','How to play any note, plus alternates and trills.'],
-  ['range','Range chart','Every note on your instrument at a glance.'],
-  ['scale','Scales','Practice, audition drill, and your checklist.'],
-  ['explore','Explore','Press keys and see what note you get.'],
-  ['quiz','Quiz','Build it, name it, or flashcards.'],
-  ['tools','Tools','Tuner, drone, metronome, band transposition.'],
-  ['learn','Learn','Trouble notes, articulations, rhythms.'],
-  ['perc','Percussion','Rudiments, rhythms, mallets and timpani.']
+// Home bands (spec B1): [band, band line, cards [view, title, description]]
+function homeBands(){ return [
+  ['Play', 'Find and hear any note', [
+    ['note','Note','How to play any note, with alternates and trills'],
+    ['range','Range chart','Every note on your instrument at a glance'],
+    ['explore','Explore','Press keys and see what note you get']]],
+  ['Practice', 'Scales, tuner and drills', [
+    ['scale','Scales','Practice, audition drill and checklist'],
+    ['tools','Tools','Tuner, drone, metronome, transposition']]],
+  ['Learn', 'Check yourself and go deeper', [
+    ['quiz','Quiz','Build it, name it, or flashcards'],
+    ['learn','Learn','Trouble notes, articulations, rhythms'],
+    ['perc','Percussion','Rudiments, rhythms, mallets and timpani']]]
 ]; }
-// The note shown in Home's pick-up panel: the saved note, or (first visit) the note Note would open on.
-function heroNote(){ const b = store.get(); return { note: S.note, fresh: b.note == null }; }
-// Small picture of a fingering: woodwind mini diagram or brass valves/slide.
-function homeMini(ins, m, big){ const f = fingerings(ins, m)[0]; if(!f) return ''; return ins.brass ? miniBrass(f, ins) : svgWW(ins.layout, f, ins.exclude, !big); }
+// The same icon the tab bar uses for that view (Percussion has no tab, so it gets the drum icon).
 function homeTileIcon(k){
-  if(k === 'perc') return icon('drum', 40);
+  if(k === 'perc') return icon('drum', 24);
   const s = document.querySelector(`.vt[data-v="${k}"] svg`);
-  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="40" height="40"') : '';
+  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="24" height="24"') : '';
 }
 function renderHome(){
-  const box = $('#home'), ins = S.ins, h = heroNote(), cards = homeCards();
-  const range = []; for(let m = h.note; m <= ins.max && range.length < 4; m++) if(fingerings(ins, m).length) range.push(m);
+  const box = $('#home'), ins = S.ins, label = ins.short || ins.name;
   box.innerHTML = `<div class="home-body">
-      <div class="home-hero">
-        <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
-          <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-        <div class="home-now"><h2>${h.fresh ? 'Try a note' : 'Pick up where you left off'}</h2>
-          <p class="hn-note"><b>${esc(nm(h.note))}</b> on ${esc(ins.name)}</p>
-          <div class="hn-dg">${homeMini(ins, h.note, true)}</div>
-          <button class="btn primary" id="home-open" type="button">Open Note</button></div>
+      <div class="hm-hero">
+        <img class="hm-art" src="flute-patent-901913.webp" alt="" width="1245" height="794" decoding="async">
+        <div class="hm-words"><h2>Welcome to Band Atlas</h2><p>Pick an instrument, then find any note, scale or practice tool.</p>
+          <button class="hm-pick" id="home-pick" type="button">Pick your instrument</button></div>
       </div>
-      <div class="home-grid">
-        ${cards.slice(0, 2).map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-mini${k==='range'?' hc-range':''}" aria-hidden="true">${k==='note' ? `<span class="hc-dg">${homeMini(ins, h.note)}</span><span class="hc-nm">${esc(nm(h.note))}</span>` : range.map(m => `<span class="hc-rn"><span class="hc-dg">${homeMini(ins, m)}</span><span class="hc-nm">${esc(nm(m))}</span></span>`).join('')}</span></button>`).join('')}
-        <div class="home-tiles">${cards.slice(2).map(([k,t,d]) => `<button class="home-tile" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span>${homeTileIcon(k)}</button>`).join('')}</div>
-      </div>
+      <div class="hm-inst"><div><p class="hm-kicker">Your instrument</p><h2 class="hm-name">${esc(ins.name)}</h2><p class="hm-sub">Diagram, key facts, history and care tips.</p></div>
+        <button class="btn primary" id="home-about" type="button">Open ${esc(label)} page</button></div>
+      ${homeBands().map(([band, line, cards]) => `<section class="hm-band" aria-label="${esc(band)}"><div class="hm-bh"><h3>${esc(band)}</h3><p>${esc(line)}</p></div>
+        <div class="hm-cards">${cards.map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-ic" aria-hidden="true">${homeTileIcon(k)}</span><span class="hc-tx"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></span></button>`).join('')}</div></section>`).join('')}
     </div>`;
+  const art = box.querySelector('.hm-art');
+  art.addEventListener('error', () => { art.hidden = true; });
+  if(art.complete && !art.naturalWidth && art.getAttribute('src')) art.hidden = true;
   $('#home-pick').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
-  $('#home-open').onclick = () => { store.set({seen:true}); markPush(); setView('note'); focusViewHeading(VIEWS.note.sec); };
-  $('.home-grid').onclick = e => {
-    const b = e.target.closest('.home-card, .home-tile'); if(!b) return;
+  $('#home-about').onclick = () => { store.set({seen:true}); markPush(); setView('about'); if(VIEWS.about) focusViewHeading(VIEWS.about.sec); };
+  box.querySelectorAll('.hm-cards').forEach(g => g.onclick = e => {
+    const b = e.target.closest('.home-card'); if(!b) return;
     store.set({seen:true}); markPush();
     if(b.dataset.go==='perc'){ showPerc(undefined, homeLeave()); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
-  };
+  });
 }
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
 // Returns true when it was Home, so the caller can tell showPerc not to save a return point.
