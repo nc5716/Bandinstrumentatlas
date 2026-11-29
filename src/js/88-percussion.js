@@ -79,7 +79,7 @@ function renderPerc(){
     <div class="tt-wrap"><table class="tt"><thead><tr><th>Instrument</th><th>Written range</th><th>Sounds</th><th>Tip</th></tr></thead><tbody>${MALLETS.map(m=>`<tr><td><b>${esc(m.n)}</b></td><td class="big">${esc(m.w)}</td><td>${esc(m.s)}</td><td>${esc(m.tip)}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="panel"><div class="panel-h"><h3>Timpani ranges &amp; tuning</h3>${helpBtn('Common ranges for a five-drum set; these vary by maker.')}</div>
     <div class="timp">${TIMP.map(t=>{ const on = fits.includes(t), sz = 40 + (+t.s.replace('"',''))*2; return `<div class="drum ${on?'on':''}"><div class="dr-c" style="width:${sz}px;height:${sz}px"><b>${t.s}</b></div><span>${nm(n_(t.lo))}–${nm(n_(t.hi))}</span></div>`; }).join('')}</div>
-    <div class="row"><label class="fld"><span>Tune to</span><select id="tp-note">${opts}</select></label><button class="btn primary" id="tp-hear">▶ Reference pitch</button><p class="nsub" style="align-self:center">${fits.length ? `Use the ${fits.map(t=>t.s).join(' or ')} drum${fits.length>1?'s':''}. Drums usually sound best in the middle of their range.` : 'No standard drum covers that note.'}</p></div>
+    <div class="row"><label class="fld"><span>Tune to</span><select id="tp-note">${opts}</select></label><button class="btn primary" id="tp-hear">${icon('play')} Reference pitch</button><p class="nsub" style="align-self:center">${fits.length ? `Use the ${fits.map(t=>t.s).join(' or ')} drum${fits.length>1?'s':''}. Drums usually sound best in the middle of their range.` : 'No standard drum covers that note.'}</p></div>
     <p class="fine">Hum the reference pitch, tap the head lightly 3–4 inches from the edge, and move the pedal until the drum matches.</p></div>`;
 }
 
@@ -90,7 +90,7 @@ function rudStop(){
   PC.play.timers.forEach(clearTimeout);
   const bus = PC.play.bus; try{ bus.gain.setValueAtTime(0, AC.currentTime); }catch(e){} setTimeout(()=>{ try{ bus.disconnect(); }catch(e){} }, 60);
   document.querySelectorAll('.rn.on').forEach(e=>e.classList.remove('on'));
-  document.querySelectorAll('.rud-play.is-on').forEach(b=>{ b.classList.remove('is-on'); b.textContent = '▶ Play'; });
+  document.querySelectorAll('.rud-play.is-on').forEach(b=>{ b.classList.remove('is-on'); b.innerHTML = icon('play') + ' Play'; });
   PC.play = null;
 }
 function hitAt(t, vel, out){
@@ -130,7 +130,7 @@ function rudimentsHtml(){
   for(const tier of [1,2,3,4]){
     const items = list.filter(x=>x.r.tier===tier); if(!items.length) continue;
     h += `<div class="sec-h rh-sec"><h3>Tier ${tier}</h3>${helpBtn(['','Start here.','Building on tier 1.','Longer rolls and drag/flam combinations.','Advanced combinations.'][tier])}</div><div class="rud-grid">`;
-    h += items.map(({r,i}) => { const nt = svgRud(r,i); return `<div class="rud-card ${r.wide?'wide':''}" id="rud-${i}"><div class="rh-top"><b>${RUDS.indexOf(r)+1}. ${esc(r.n)}</b><span class="bdg">${r.cat}</span><button class="mini rud-play" data-r="${i}">▶ Play</button></div><div class="rud-nt">${nt}</div><p class="fine">Pulse: ${GRID_NAME[r.g]}. <a href="${VF}${r.u}" target="_blank" rel="noopener">Dr. Wooton's video lesson on Vic Firth ↗</a></p></div>`; }).join('');
+    h += items.map(({r,i}) => { const nt = svgRud(r,i); return `<div class="rud-card ${r.wide?'wide':''}" id="rud-${i}"><div class="rh-top"><b>${RUDS.indexOf(r)+1}. ${esc(r.n)}</b><span class="bdg">${r.cat}</span><button class="mini rud-play" data-r="${i}">${icon('play')} Play</button></div><div class="rud-nt">${nt}</div><p class="fine">Pulse: ${GRID_NAME[r.g]}. <a href="${VF}${r.u}" target="_blank" rel="noopener">Dr. Wooton's video lesson on Vic Firth ↗</a></p></div>`; }).join('');
     h += `</div>`;
   }
   h += `<p class="fine" style="margin-top:14px">Playback is a practice guide for sticking and accents; roll rhythms can be interpreted several ways, so compare with Dr. Wooton's lesson on each Vic Firth page. Practice slow–fast–slow: start well under tempo, speed up only while every stroke stays even, then come back down.</p>`;

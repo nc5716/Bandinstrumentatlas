@@ -18,3 +18,9 @@ body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; heig
 .xp-how p{margin:0 0 4px; color:var(--muted)}
 .tn-priv{display:flex; align-items:center; gap:6px; margin:8px 0 0}
 .tn-priv .help-btn{margin:-12px -8px}
+/* Type: uppercase only for form labels; PRESS sequences in mono */
+.xp-k{font:700 14px var(--f-body); letter-spacing:0; text-transform:none; color:var(--ink)}
+.drill-name{text-transform:none}
+.fc-press{font-family:var(--f-mono); font-size:13px}
+.fc-press .lbl{font-family:var(--f-body)}
+.btn .ico,.mini .ico{margin-right:2px}

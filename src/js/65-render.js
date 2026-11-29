@@ -124,6 +124,7 @@ function setView(v){
   document.body.classList.toggle('on-note', v==='note');
   { const i = $('#ih-info'); if(i){ if(v==='note') i.removeAttribute('aria-label'); else i.setAttribute('aria-label', 'Instrument info'); } }
   renderView(prev!==v);
+  quietHeadings();
 }
 function setAcc(a){
   S.acc = a; PCN = SPELL[a]; store.set({acc:a});

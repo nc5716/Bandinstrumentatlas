@@ -38,7 +38,7 @@ function renderDrill(){
     <div class="drill-top"><p class="eyebrow">Your scale</p><p class="drill-clock" id="dr-clock" aria-label="Time since this scale was called">0:00</p></div>
     <p class="drill-name">${esc(vaItemName(ins, k))}</p>
     <p class="nsub">Written key, as the judges call it${ins.tr && k!=='chrom' ? ` (sounds concert ${tonicName(...concertTonic(k[0],k[1],ins,false))} major)`:''}. ${tempo}${k==='chrom' ? '; slur up, tongue down' : '; legato tongue up and down'}.</p>
-    <div class="row"><button class="btn primary" id="dr-good">Nailed it ✓</button><button class="btn" id="dr-work">Needs work</button><button class="btn" id="dr-next">Skip → another scale</button></div>
+    <div class="row"><button class="btn primary" id="dr-good">Nailed it ${icon('check')}</button><button class="btn" id="dr-work">Needs work</button><button class="btn" id="dr-next">Skip → another scale</button></div>
     <div class="row drill-foot"><span class="pill st${st}">${PROG_LBL[st]}</span><span class="fine">${done} of ${vaItems().length} mastered on ${esc(ins.name)}</span><label class="chk"><input type="checkbox" id="dr-skip" ${DR.skip?'checked':''}> Skip scales I've mastered</label></div>
   </div>`;
   drillClock();
@@ -50,8 +50,8 @@ function renderChecklist(){
   box.innerHTML = `<div class="panel">
     <div class="panel-h"><h3>All-Virginia checklist</h3><span class="ct keep">${esc(ins.name)} · saved in this browser</span></div>
     <div class="prog"><div class="prog-bar"><span style="width:${done/items.length*100}%"></span><span class="w" style="width:${work/items.length*100}%"></span></div><p class="fine"><b>${done}</b> mastered · <b>${work}</b> working on · <b>${items.length-done-work}</b> not started</p></div>
-    <div class="ck-grid">${items.map(k => { const st = p[progKey(k)]||0; return `<div class="ck st${st}"><button class="ck-st" data-k="${progKey(k)}" aria-label="${esc(vaItemName(ins,k))}: ${PROG_LBL[st]}. Select to change.">${st===2?'✓':st===1?'…':''}</button><div class="ck-txt"><b>${esc(vaItemName(ins,k))}</b><span>${PROG_LBL[st]}</span></div><button class="mini ck-go" data-k="${progKey(k)}">Open</button></div>`; }).join('')}</div>
-    <div class="row"><button class="btn" onclick="window.print()">🖨 Print checklist</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>
+    <div class="ck-grid">${items.map(k => { const st = p[progKey(k)]||0; return `<div class="ck st${st}"><button class="ck-st" data-k="${progKey(k)}" aria-label="${esc(vaItemName(ins,k))}: ${PROG_LBL[st]}. Select to change.">${st===2?icon('check'):st===1?'…':''}</button><div class="ck-txt"><b>${esc(vaItemName(ins,k))}</b><span>${PROG_LBL[st]}</span></div><button class="mini ck-go" data-k="${progKey(k)}">Open</button></div>`; }).join('')}</div>
+    <div class="row"><button class="btn" onclick="window.print()">${icon('print')} Print checklist</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>
   </div>`;
 }
 const itemFromKey = s => s==='chrom' ? 'chrom' : VA_KEYS.find(k => keyTxt(k[0],k[1])===s);
@@ -71,7 +71,7 @@ async function paStart(){
 function paStop(){
   if(!PA.on) return;
   clearInterval(PA.timer); PA.on = false; micStop();
-  const b = $('#pa-go'); if(b) b.textContent = '🎤 Play along';
+  const b = $('#pa-go'); if(b) b.innerHTML = icon('mic') + ' Play along';
   document.querySelectorAll('.sc-card.is-play,.sn.is-play').forEach(e=>e.classList.remove('is-play'));
 }
 function paMsg(t){ const b = $('#pa-bar'); if(b){ b.hidden = false; b.innerHTML = t; } }
@@ -134,9 +134,9 @@ function initDrill(){
   $('#pa-go').onclick = () => PA.on ? paStop() : paStart();
   $('#sc-share').onclick = async () => {
     const url = location.href.split('#')[0] + '#' + scaleHash(), b = $('#sc-share');
-    try{ await navigator.clipboard.writeText(url); b.textContent = '✓ Link copied'; }
+    try{ await navigator.clipboard.writeText(url); b.innerHTML = icon('check') + ' Link copied'; }
     catch(e){ prompt('Copy this link:', url); }
-    setTimeout(()=>{ b.textContent = '🔗 Copy link'; }, 1800);
+    setTimeout(()=>{ b.innerHTML = icon('link') + ' Copy link'; }, 1800);
   };
   $('#scales').addEventListener('click', e => {
     const t = e.target;

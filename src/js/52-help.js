@@ -54,3 +54,8 @@ const HELP = {
   const mic = document.getElementById('tn-priv-help'); if(mic) mic.outerHTML = helpBtn(HELP.mic, 'Mic privacy');
   const more = document.getElementById('ih-more'); if(more) more.insertAdjacentHTML('afterbegin', '<p class="ih-meta-copy" id="ih-meta-copy"></p>');
 })();
+// A panel heading that just repeats the active sub-tab ("Tools > Tuner" over a "Tuner" heading) stays for screen readers only.
+function quietHeadings(){
+  const on = [...document.querySelectorAll('.subtab.is-on')].map(b => b.textContent.trim().toLowerCase());
+  document.querySelectorAll('.panel-h h3, .sec-h h3').forEach(h => h.classList.toggle('sr-only', on.includes(h.textContent.trim().toLowerCase())));
+}

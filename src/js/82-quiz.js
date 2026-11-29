@@ -81,7 +81,7 @@ function qzSetName(ins, X){
   if(B.type==='horn') return `${X.thumb?'T ':''}${c==='0'?'0':c}`;
   return c==='0' ? 'Open' : c;
 }
-function qzCardBtns(){ return QZ.flipped || QZ.seen ? `<button class="btn" id="qz-flip">↺ Flip</button><button class="btn" id="qz-miss">Still learning</button><button class="btn primary" id="qz-got">Got it ✓</button><button class="btn" id="qz-hear">▶ Hear it</button>` : `<button class="btn primary" id="qz-flip">Flip card</button><button class="btn" id="qz-hear">▶ Hear it</button>`; }
+function qzCardBtns(){ return QZ.flipped || QZ.seen ? `<button class="btn" id="qz-flip">${icon('replay')} Flip</button><button class="btn" id="qz-miss">Still learning</button><button class="btn primary" id="qz-got">Got it ${icon('check')}</button><button class="btn" id="qz-hear">${icon('play')} Hear it</button>` : `<button class="btn primary" id="qz-flip">Flip card</button><button class="btn" id="qz-hear">${icon('play')} Hear it</button>`; }
 function qzFlip(){
   const c = $('#qz-card'); if(!c) return;
   QZ.flipped = !QZ.flipped; QZ.seen = true;
@@ -107,10 +107,10 @@ function renderQuiz(){
   if(QZ.mode==='build'){
     h += `<div class="qz-wrap"><div class="xp-dg" id="qz-dg">${xpDiagram(ins, QZ.X)}${xpControls(ins, QZ.X, 'qz')}</div>
       <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves.') : 'Press the keys for this note on the diagram, then check.'}</p>
-      <div class="row">${QZ.answered?`<button class="btn primary" id="qz-next">Next note →</button>`:`<button class="btn primary" id="qz-check">Check</button><button class="btn" id="qz-clear">Clear</button>`}<button class="btn" id="qz-hear">▶ Hear it</button></div>
+      <div class="row">${QZ.answered?`<button class="btn primary" id="qz-next">Next note →</button>`:`<button class="btn primary" id="qz-check">Check</button><button class="btn" id="qz-clear">Clear</button>`}<button class="btn" id="qz-hear">${icon('play')} Hear it</button></div>
       <div class="qz-fb">${QZ.feedback||''}</div></div></div>`;
   } else if(QZ.mode==='choose'){
-    const next = QZ.answered?`<div class="row"><button class="btn primary" id="qz-next">Next →</button><button class="btn" id="qz-hear">▶ Hear it</button></div>`:'';
+    const next = QZ.answered?`<div class="row"><button class="btn primary" id="qz-next">Next →</button><button class="btn" id="qz-hear">${icon('play')} Hear it</button></div>`:'';
     if(!ins.brass){
       h += `<div class="qz-wrap"><div class="xp-dg">${svgWW(ins.layout, q.f, ins.exclude)}</div>
         <div class="xp-res"><p class="qz-ask">What note does this fingering play?</p><div class="qz-opts">${q.opts.map(n=>`<button class="qz-opt ${QZ.answered ? (n===q.m?'ok':n===q.pick?'bad':'') : ''}" data-n="${n}" ${QZ.answered?'disabled':''}>${nm(n)}</button>`).join('')}</div>
@@ -152,7 +152,7 @@ function qzCheckBuild(){
     let how = 'standard';
     if(ins.brass){ const o = xpBrassNotes(ins, QZ.X).notes.find(o=>o.m===m); how = o.t==='usual' ? 'standard' : o.t==='alternate' ? 'alternate' : 'unusual'; }
     else { const e = (xpIndex(ins).map.get(xpCanon(QZ.X.keys))||[]).find(e=>e.m===m); how = e && e.std ? 'standard' : 'alternate'; }
-    fb = `<p class="good">✓ Correct${how!=='standard'?` — that's an ${how} fingering for ${nm(m)}`:''}.</p>`;
+    fb = `<p class="good">${icon('check')} Correct${how!=='standard'?` — that's an ${how} fingering for ${nm(m)}`:''}.</p>`;
   } else {
     const what = !plays.length ? `That combination doesn't play a standard note.` : ins.brass ? `That setting plays ${plays.map(nm).join(', ')}, not ${nm(m)}.` : `That fingering plays ${plays.map(nm).join(' or ')}.`;
     const f = fingerings(ins, m)[0];
@@ -176,8 +176,8 @@ function initQuiz(){
     const o = t.closest('.qz-opt'); if(o){
       if(QZ.answered) return;
       const q = QZ.q, ins = S.ins;
-      if(o.dataset.n!=null){ q.pick = +o.dataset.n; const ok = q.pick===q.m; qzMark(ok, q.m); QZ.feedback = ok ? `<p class="good">✓ Correct: ${nm(q.m)}.</p>` : `<p class="bad">✗ That fingering plays ${nm(q.m)}, not ${nm(q.pick)}.</p>`; }
-      else { q.pick = +o.dataset.i; const ok = q.opts[q.pick].ok; qzMark(ok, q.m); const pl = xpBrassNotes(ins, q.opts[q.pick].X).notes.map(o=>nm(o.m)); QZ.feedback = ok ? `<p class="good">✓ Correct.</p>` : `<p class="bad">✗ Not that one: ${esc(qzSetName(ins, q.opts[q.pick].X))} plays ${pl.length?pl.join(', '):'no note in range'}. The green one plays ${nm(q.m)}.</p>`; }
+      if(o.dataset.n!=null){ q.pick = +o.dataset.n; const ok = q.pick===q.m; qzMark(ok, q.m); QZ.feedback = ok ? `<p class="good">${icon('check')} Correct: ${nm(q.m)}.</p>` : `<p class="bad">✗ That fingering plays ${nm(q.m)}, not ${nm(q.pick)}.</p>`; }
+      else { q.pick = +o.dataset.i; const ok = q.opts[q.pick].ok; qzMark(ok, q.m); const pl = xpBrassNotes(ins, q.opts[q.pick].X).notes.map(o=>nm(o.m)); QZ.feedback = ok ? `<p class="good">${icon('check')} Correct.</p>` : `<p class="bad">✗ Not that one: ${esc(qzSetName(ins, q.opts[q.pick].X))} plays ${pl.length?pl.join(', '):'no note in range'}. The green one plays ${nm(q.m)}.</p>`; }
       renderQuiz(); return;
     }
     if(t.closest('#qz-got')){ qzMark(true, QZ.q.m); qzNext(); renderQuiz(); return; }

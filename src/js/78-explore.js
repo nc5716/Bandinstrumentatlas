@@ -91,7 +91,7 @@ function xpResultWW(ins){
   if(hits.length){
     const uniq = [...new Map(hits.map(e=>[e.m,e])).values()];
     h += `<div class="xp-hit"><p class="xp-k">This fingering plays</p>`;
-    h += uniq.map((e,i)=>`<div class="xp-note"><div class="xp-staff">${svgStaff(e.m, ins.clef)}</div><div><p class="xp-nm">${xpNoteLine(ins,e.m)}</p><p class="nsub">${hits.some(x=>x.m===e.m&&x.std)?'Standard fingering':'Alternate fingering'}${ins.tr?` · sounds ${nm(e.m+ins.tr)} concert`:''}</p><div class="nbtns"><button class="btn primary xp-play" data-n="${e.m}">▶ Hear it</button><button class="btn xp-go" data-n="${e.m}">Open note →</button></div></div></div>`).join('');
+    h += uniq.map((e,i)=>`<div class="xp-note"><div class="xp-staff">${svgStaff(e.m, ins.clef)}</div><div><p class="xp-nm">${xpNoteLine(ins,e.m)}</p><p class="nsub">${hits.some(x=>x.m===e.m&&x.std)?'Standard fingering':'Alternate fingering'}${ins.tr?` · sounds ${nm(e.m+ins.tr)} concert`:''}</p><div class="nbtns"><button class="btn primary xp-play" data-n="${e.m}">${icon('play')} Hear it</button><button class="btn xp-go" data-n="${e.m}">Open note →</button></div></div></div>`).join('');
     if(uniq.length>1) h += `<p class="fc-note">Same fingering, different notes: you choose between them with air speed and embouchure${ins.layout==='flute'||ins.layout==='piccolo'?' (overblowing)':''}.</p>`;
     h += `</div>`;
     return h;
@@ -133,7 +133,7 @@ function xpResultBrass(ins){
   h += `<p class="fc-note" style="margin:6px 0 10px">On brass, one fingering gives a whole family of notes (the harmonic series). You pick which one with your lips and air. ${tapWord()} a note to hear it.</p><div class="xp-chips">`;
   for(const o of r.notes.slice().reverse()){
     const lab = {usual:'Usual fingering', alternate:'Alternate', rare:'Possible, rarely used'}[o.t];
-    h += `<div class="xp-chip ${o.t}"><button class="xp-play" data-n="${o.m}" aria-label="Hear ${esc(nm(o.m))}">▶</button><span class="xp-cn">${xpNoteLine(ins,o.m)}</span><span class="xp-cm">Partial ${o.p}${PTEND[o.p]?' · '+PTEND[o.p]:''}</span><span class="bdg ${o.t==='usual'?'':'tr'}">${lab}</span><button class="mini xp-go" data-n="${o.m}">Open</button></div>`;
+    h += `<div class="xp-chip ${o.t}"><button class="xp-play" data-n="${o.m}" aria-label="Hear ${esc(nm(o.m))}">${icon('play')}</button><span class="xp-cn">${xpNoteLine(ins,o.m)}</span><span class="xp-cm">Partial ${o.p}${PTEND[o.p]?' · '+PTEND[o.p]:''}</span><span class="bdg ${o.t==='usual'?'':'tr'}">${lab}</span><button class="mini xp-go" data-n="${o.m}">Open</button></div>`;
   }
   return h + `</div>`;
 }

@@ -404,6 +404,30 @@
     r.push(ok(document.querySelectorAll('.sec-h .ct:not(.keep), .panel-h .ct:not(.keep)').length === 0 || [...document.querySelectorAll('.sec-h .ct:not(.keep), .panel-h .ct:not(.keep)')].every(e => !e.offsetParent), 'no visible grey .ct captions left'));
     return r;
   };
+  window.checkIcons = () => ['NAV:#flute-note|{"ins":"flute"}|checkIcons2'];
+  window.checkIcons2 = async () => {
+    const EMO = /[🎤▶↺✓🖨🔗]/u, bad = [], noName = [];
+    const scan = where => {
+      if (EMO.test(document.querySelector('main').innerText)) bad.push(where);
+      document.querySelectorAll('main button').forEach(b => { if (b.offsetParent && !(b.getAttribute('aria-label') || b.textContent).trim()) noName.push(where + ':' + (b.id || b.className)); });
+    };
+    for (const v of ['note', 'range', 'scale', 'explore', 'quiz', 'tools', 'learn']) { setView(v); await tick(); scan(v); }
+    QZ.mode = 'build'; setView('note'); setView('quiz'); await tick(); scan('quiz-build');
+    selectInst('trumpet'); setView('learn'); await tick(); scan('learn-trumpet');
+    for (const s of ['rudiments', 'rhythms', 'mallets']) { showPerc(s); await tick(); scan('perc-' + s); }
+    hidePerc(); await tick();
+    const r = [ok(!bad.length, 'no emoji left in buttons/text (' + bad.join(',') + ')'), ok(!noName.length, 'every visible button has a name (' + noName.slice(0, 5).join(',') + ')')];
+    setView('tools'); await tick();
+    const th = [...document.querySelectorAll('#tools .panel-h h3')].find(h => h.textContent.trim() === 'Tuner' && h.closest('.panel') && h.closest('.panel').offsetParent);
+    r.push(ok(th && th.classList.contains('sr-only'), 'Tools > Tuner heading is screen-reader-only'));
+    selectInst('flute'); setView('explore'); await tick();
+    const xk = document.querySelector('.xp-k'); r.push(ok(xk && getComputedStyle(xk).textTransform === 'none', '.xp-k not uppercase (' + (xk ? xk.outerHTML.slice(0, 60) + ' ' + getComputedStyle(xk).textTransform : 'none found') + ')'));
+    const press = document.querySelector('.fc-press'); setView('note'); await tick();
+    const fp = document.querySelector('#note .fc-press'); r.push(ok(fp && /JetBrains Mono/.test(getComputedStyle(fp).fontFamily), 'PRESS sequence in JetBrains Mono'));
+    const scIco = document.querySelector('.vt[data-v="scale"] svg'), lnIco = document.querySelector('.vt[data-v="learn"] svg');
+    r.push(ok(scIco && scIco.querySelectorAll('circle').length === 3, 'Scales tab icon = three rising notes'), ok(lnIco && /m2 9/.test(lnIco.innerHTML), 'Learn tab icon = graduation cap'));
+    return r;
+  };
   window.checkTapWording = async () => {
     const want = innerWidth < 720 ? 'Tap' : 'Click';
     const r = [ok(tapWord() === want, 'tapWord() = ' + want)];

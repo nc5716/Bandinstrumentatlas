@@ -120,4 +120,5 @@ function renderSubtabs(container, items, activeId, onPick, label, panelId){
   };
   list.onfocusout = e => { if(!list.contains(e.relatedTarget)) list.querySelectorAll('.subtab').forEach(b => { b.tabIndex = b.dataset.id === cur ? 0 : -1; }); };
   if(SUBTAB_REFOCUS){ const b = list.querySelector(`[data-id="${CSS.escape(SUBTAB_REFOCUS)}"]`); if(b){ b.focus(); SUBTAB_REFOCUS = null; } }
+  quietHeadings();
 }
