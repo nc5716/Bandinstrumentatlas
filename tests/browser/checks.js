@@ -428,6 +428,38 @@
     r.push(ok(scIco && scIco.querySelectorAll('circle').length === 3, 'Scales tab icon = three rising notes'), ok(lnIco && /m2 9/.test(lnIco.innerHTML), 'Learn tab icon = graduation cap'));
     return r;
   };
+  window.checkLessBoxy = () => ['NAV:#flute-note|{"ins":"flute"}|checkLessBoxy2'];
+  window.checkLessBoxy2 = async () => {
+    const cs = el => getComputedStyle(el), r = [];
+    const brass = getComputedStyle(document.documentElement).getPropertyValue('--brass').trim();
+    const tmp = document.createElement('i'); tmp.style.color = brass; document.body.append(tmp); const brassRgb = cs(tmp).color; tmp.remove();
+    const filled = () => [...document.querySelectorAll('main button, main .btn')].filter(b => b.offsetParent && cs(b).backgroundColor === brassRgb);
+    for (const v of ['note', 'range', 'scale', 'explore', 'quiz', 'tools', 'learn']) {
+      setView(v); await tick();
+      const f = filled(); r.push(ok(f.length <= 1, v + ': at most one brass-filled button (' + f.map(b => b.id || b.textContent.trim()).join(', ') + ')'));
+      const outlined = [...document.querySelectorAll('main .btn:not(.primary)')].filter(b => b.offsetParent && cs(b).borderTopColor !== 'rgba(0, 0, 0, 0)' && cs(b).borderTopColor !== cs(b).backgroundColor);
+      r.push(ok(!outlined.length, v + ': non-primary .btn have no outline (' + outlined.slice(0, 3).map(b => b.id || b.textContent.trim()).join(', ') + ')'));
+      const vt = document.querySelector(VIEWS[v].sec + ' .view-title');
+      if (vt && vt.offsetParent) r.push(ok(cs(vt).fontSize === '32px' && cs(vt).textTransform === 'none', v + ': view title 32px sentence case'));
+      const sh = [...document.querySelectorAll(VIEWS[v].sec + ' .sec-h h3, ' + VIEWS[v].sec + ' .panel-h h3')].find(h => h.offsetParent && !h.classList.contains('sr-only'));
+      if (sh) r.push(ok(cs(sh).fontSize === '22px' && cs(sh).textTransform === 'none', v + ': section heading 22px sentence case'));
+    }
+    setView('tools'); await tick();
+    const panels = [...document.querySelectorAll('#tools .panel')].filter(p => p.offsetParent);
+    r.push(ok(panels.length && panels.every(p => cs(p).borderTopWidth === '0px' || p.previousElementSibling), 'Tools panels have no card box'));
+    r.push(ok(panels.every(p => cs(p).backgroundColor === 'rgba(0, 0, 0, 0)'), 'Tools panels have no fill'));
+    setView('learn'); await tick();
+    r.push(ok([...document.querySelectorAll('#learn .panel')].filter(p => p.offsetParent).every(p => cs(p).backgroundColor === 'rgba(0, 0, 0, 0)'), 'Learn panels have no fill'));
+    setView('scale'); await tick();
+    const scc = document.querySelector('.sc-controls'); r.push(ok(scc && cs(scc).backgroundColor === 'rgba(0, 0, 0, 0)' && cs(scc).borderBottomWidth === '1px', 'Scales settings: no box, hairline below'));
+    const icoBtns = [...document.querySelectorAll('main [aria-label="Print"], main [aria-label="Copy link"], main [aria-label="Print chart"], main [aria-label="Print checklist"]')].filter(b => b.offsetParent);
+    r.push(ok(icoBtns.length >= 2, 'Print and Copy link buttons found on Scales (' + icoBtns.length + ')'));
+    r.push(ok(icoBtns.every(b => { const q = b.getBoundingClientRect(); return q.width >= 44 && q.height >= 44 && !b.textContent.trim() && b.querySelector('svg') && b.title === b.getAttribute('aria-label'); }), 'they are 44px icon-only with matching title'));
+    const scn = document.querySelector('#sc-grid .ov-n'); r.push(ok(scn && cs(scn).fontSize === '28px', 'Scales card note names 28px'));
+    setView('range'); await tick();
+    const rn = document.querySelector('#ov-grid .ov-n'); r.push(ok(rn && cs(rn).fontSize === '28px', 'Range card note names 28px'));
+    return r;
+  };
   window.checkTapWording = async () => {
     const want = innerWidth < 720 ? 'Tap' : 'Click';
     const r = [ok(tapWord() === want, 'tapWord() = ' + want)];

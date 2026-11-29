@@ -51,7 +51,7 @@ function renderChecklist(){
     <div class="panel-h"><h3>All-Virginia checklist</h3><span class="ct keep">${esc(ins.name)} · saved in this browser</span></div>
     <div class="prog"><div class="prog-bar"><span style="width:${done/items.length*100}%"></span><span class="w" style="width:${work/items.length*100}%"></span></div><p class="fine"><b>${done}</b> mastered · <b>${work}</b> working on · <b>${items.length-done-work}</b> not started</p></div>
     <div class="ck-grid">${items.map(k => { const st = p[progKey(k)]||0; return `<div class="ck st${st}"><button class="ck-st" data-k="${progKey(k)}" aria-label="${esc(vaItemName(ins,k))}: ${PROG_LBL[st]}. Select to change.">${st===2?icon('check'):st===1?'…':''}</button><div class="ck-txt"><b>${esc(vaItemName(ins,k))}</b><span>${PROG_LBL[st]}</span></div><button class="mini ck-go" data-k="${progKey(k)}">Open</button></div>`; }).join('')}</div>
-    <div class="row"><button class="btn" onclick="window.print()">${icon('print')} Print checklist</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>
+    <div class="row"><button class="ghost-ico" onclick="window.print()" aria-label="Print checklist" title="Print checklist">${icon('print')}</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>
   </div>`;
 }
 const itemFromKey = s => s==='chrom' ? 'chrom' : VA_KEYS.find(k => keyTxt(k[0],k[1])===s);
@@ -134,9 +134,9 @@ function initDrill(){
   $('#pa-go').onclick = () => PA.on ? paStop() : paStart();
   $('#sc-share').onclick = async () => {
     const url = location.href.split('#')[0] + '#' + scaleHash(), b = $('#sc-share');
-    try{ await navigator.clipboard.writeText(url); b.innerHTML = icon('check') + ' Link copied'; }
+    try{ await navigator.clipboard.writeText(url); b.innerHTML = icon('check'); b.title = 'Link copied'; b.setAttribute('aria-label', 'Link copied'); }
     catch(e){ prompt('Copy this link:', url); }
-    setTimeout(()=>{ b.innerHTML = icon('link') + ' Copy link'; }, 1800);
+    setTimeout(()=>{ b.innerHTML = icon('link'); b.title = 'Copy link'; b.setAttribute('aria-label', 'Copy link'); }, 1800);
   };
   $('#scales').addEventListener('click', e => {
     const t = e.target;

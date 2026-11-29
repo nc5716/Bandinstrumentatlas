@@ -24,3 +24,21 @@ body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; heig
 .fc-press{font-family:var(--f-mono); font-size:13px}
 .fc-press .lbl{font-family:var(--f-body)}
 .btn .ico,.mini .ico{margin-right:2px}
+/* ===== Package C: less boxy ===== */
+/* No wrapper cards on Learn, Tools and Scales settings; hairlines separate sections */
+#tools .panel, #learn .panel{background:none; border:0; border-radius:0; padding:0; box-shadow:none}
+.tl-grid > .panel + .panel, .ln-stack > .panel + .panel{border-top:1px solid var(--line); padding-top:20px}
+.sc-controls{background:none; border:0; border-radius:0; padding:0 0 18px; border-bottom:1px solid var(--line)}
+/* Print and Copy link: 44px icon-only ghost buttons */
+.ghost-ico{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; border-radius:10px; color:var(--muted); cursor:pointer; flex:none}
+.ghost-ico:hover{background:var(--surface-2); color:var(--ink)}
+.sh-btns{display:inline-flex; gap:2px; margin-left:auto}
+/* Quiet buttons: only the one primary is brass-filled */
+.btn:not(.primary){border-color:transparent; background:var(--surface-2)}
+.btn:not(.primary):hover:not(:disabled){border-color:var(--line)}
+.tl-grid > .panel:not([hidden]) ~ .panel:not([hidden]) .btn.primary{background:none; border-color:var(--brass); color:var(--brass)}
+/* Bigger note names on Range and Scales cards */
+.ov-n{font-size:28px}
+/* Heading scale 32 / 22 / 14, sentence case */
+.sec-h h3, .panel-h h3{font:700 22px/1.1 var(--f-display); text-transform:none; letter-spacing:.01em}
+.ln-tt{font-size:14px}
