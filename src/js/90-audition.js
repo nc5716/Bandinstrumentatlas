@@ -48,7 +48,7 @@ function renderChecklist(){
   if(!R){ box.innerHTML = `<div class="panel"><p class="empty">${esc(ins.name)} isn't part of the All-Virginia wind audition requirements.</p></div>`; return; }
   const p = progGet(ins.id), items = vaItems(), done = items.filter(k => (p[progKey(k)]||0)===2).length, work = items.filter(k => (p[progKey(k)]||0)===1).length;
   box.innerHTML = `<div class="panel">
-    <div class="panel-h"><h3>All-Virginia checklist</h3><span class="ct">${esc(ins.name)} · saved in this browser</span></div>
+    <div class="panel-h"><h3>All-Virginia checklist</h3><span class="ct keep">${esc(ins.name)} · saved in this browser</span></div>
     <div class="prog"><div class="prog-bar"><span style="width:${done/items.length*100}%"></span><span class="w" style="width:${work/items.length*100}%"></span></div><p class="fine"><b>${done}</b> mastered · <b>${work}</b> working on · <b>${items.length-done-work}</b> not started</p></div>
     <div class="ck-grid">${items.map(k => { const st = p[progKey(k)]||0; return `<div class="ck st${st}"><button class="ck-st" data-k="${progKey(k)}" aria-label="${esc(vaItemName(ins,k))}: ${PROG_LBL[st]}. Select to change.">${st===2?'✓':st===1?'…':''}</button><div class="ck-txt"><b>${esc(vaItemName(ins,k))}</b><span>${PROG_LBL[st]}</span></div><button class="mini ck-go" data-k="${progKey(k)}">Open</button></div>`; }).join('')}</div>
     <div class="row"><button class="btn" onclick="window.print()">🖨 Print checklist</button><button class="btn" id="ck-reset">Reset ${esc(ins.name)} progress</button></div>

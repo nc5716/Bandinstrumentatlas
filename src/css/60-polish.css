@@ -6,3 +6,15 @@
 #help-pop{position:absolute; z-index:60; box-sizing:border-box; padding:10px 12px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.18); font-size:14px; line-height:1.45}
 .badge{display:inline-block; font:600 12px/1 var(--f-body); padding:4px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink); vertical-align:2px}
 .chip{display:inline-block; font:600 12.5px/1 var(--f-mono); padding:5px 9px; border-radius:999px; background:var(--surface-2); color:var(--ink)}
+/* #inst-meta on Note only; an "i" button opens it elsewhere */
+.ih-info-i,.ih-meta-copy{display:none}
+body:not(.on-note) #inst-meta{display:none}
+body:not(.on-note) .ih-meta-copy{display:block; margin:0; color:var(--muted)}
+body:not(.on-note) .ih-info-t{display:none}
+body:not(.on-note) .ih-info{display:inline-grid; place-items:center; width:44px; height:44px; margin:-10px; text-decoration:none}
+body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; height:24px; border:1.5px solid currentColor; border-radius:50%; font:700 14px/1 Georgia, serif; color:var(--muted)}
+.xp-how{margin:4px 0 12px}
+.xp-how summary{cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center}
+.xp-how p{margin:0 0 4px; color:var(--muted)}
+.tn-priv{display:flex; align-items:center; gap:6px; margin:8px 0 0}
+.tn-priv .help-btn{margin:-12px -8px}

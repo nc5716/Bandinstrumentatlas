@@ -105,7 +105,7 @@ function renderLearnInst(){
   h += `</div>`;
   const tips = (TIPS[g]||[]).map(tp => ({...tp, ms: tp.n.map(n_).filter(m => m!=null && m>=ins.min && m<=ins.max && fingerings(ins,m).length)})).filter(tp => tp.ms.length);
   if(tips.length){
-    h += `<div class="panel"><div class="panel-h"><h3>Trouble notes &amp; tips</h3><span class="ct">common problem spots, written pitch</span></div><div class="ln-tips">`;
+    h += `<div class="panel"><div class="panel-h"><h3>Trouble notes &amp; tips</h3>${helpBtn('Common problem spots.')}<span class="ct keep badge">Written pitch</span></div><div class="ln-tips">`;
     h += tips.map(tp => `<div class="ln-tip"><p class="ln-tt">${esc(tp.t)}</p><p>${esc(tp.d)}</p><div class="ln-notes">${tp.ms.map(m=>`<button class="ln-go" data-n="${m}">${nm(m)} →</button>`).join('')}</div></div>`).join('');
     h += `</div></div>`;
   }

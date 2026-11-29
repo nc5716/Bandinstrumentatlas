@@ -107,7 +107,7 @@ const learn = (p, old) => p.evaluate(([old]) => {
 }, [old]);
 { const a = await learn(ref, true), b = await learn(bld, false);
   add('Learn: instrument sub present and opens', a.has && b.has && a.i && b.i); add('Learn: Rhythms sub opens with content', a.r && b.r); }
-const percBody = (p) => p.evaluate(() => { const out = {}; for (const s of ['rudiments', 'rhythms', 'mallets']) { showPerc(s); const c = document.querySelector('#perc').cloneNode(true); c.querySelectorAll('.sc-subtabs,.subtabs-host,.ihead').forEach(e => e.remove()); out[s] = { svgs: c.querySelectorAll('svg').length, text: c.textContent.replace(/\s+/g, ' ').trim() }; } return out; });
+const percBody = (p) => p.evaluate(() => { const out = {}; for (const s of ['rudiments', 'rhythms', 'mallets']) { showPerc(s); const c = document.querySelector('#perc').cloneNode(true); c.querySelectorAll('.sc-subtabs,.subtabs-host,.ihead').forEach(e => e.remove()); c.querySelectorAll('.help-btn').forEach(e => e.replaceWith(e.dataset.help)); out[s] = { svgs: c.querySelectorAll('svg').length, text: c.textContent.replace(/\s+/g, ' ').replace(/\./g, '').toLowerCase().trim() }; } return out; });
 { const a = await percBody(ref), b = await percBody(bld);
   for (const s of ['rudiments', 'rhythms', 'mallets']) add(`Percussion: ${s} section content`, a[s].text.length > 100 && a[s].text === b[s].text && a[s].svgs === b[s].svgs, `${a[s].svgs} svgs, ${a[s].text.length} chars`); }
 

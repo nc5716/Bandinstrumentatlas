@@ -57,7 +57,7 @@
   <main>
     <div class="ihead">
       <div class="ih-row"><h2 id="inst-name">Clarinet</h2><div id="inst-var"></div></div>
-      <p class="ih-meta"><span id="inst-meta"></span><button class="ih-info" id="ih-info" aria-expanded="false" aria-controls="ih-more">About this diagram</button></p>
+      <p class="ih-meta"><span id="inst-meta"></span><button class="ih-info" id="ih-info" aria-expanded="false" aria-controls="ih-more"><span class="ih-info-t">About this diagram</span><span class="ih-info-i" aria-hidden="true">i</span></button></p>
       <div class="ih-more" id="ih-more" hidden><p id="inst-blurb"></p><p id="persp"></p></div>
     </div>
     <nav class="vtabs" aria-label="View">
@@ -88,17 +88,15 @@
       <div class="sc-scroll"><div id="sc-grid" class="ov-grid"></div></div>
       <div class="sec-h" id="sc-down-h" hidden style="margin-top:16px"><h3>On the way down</h3><span class="ct">melodic minor lowers the 6th and 7th when descending</span></div>
       <div class="sc-scroll"><div id="sc-grid-down" class="ov-grid"></div></div>
-      <p class="sc-note">Cards light up going up, then in reverse coming down. Select any card for alternates and trills.</p>
-      </div>
+            </div>
     </section>
     <section id="explore" hidden>
-      <div class="sec-h"><h3>Explore: build a fingering</h3><span class="ct" id="xp-hint"></span></div>
+      <div class="sec-h"><h3>Explore: build a fingering</h3></div><details class="xp-how" open><summary>How to use</summary><p id="xp-hint"></p></details>
       <div class="xp-bar"><select id="xp-load" aria-label="Start from a note's standard fingering"></select><button class="btn" id="xp-clear">Release everything</button></div>
       <div class="xp-wrap">
         <div class="xp-dg" id="xp-dg"></div>
         <div class="xp-res" id="xp-res" aria-live="polite"></div>
       </div>
-      <p class="sc-note">Results come from the same standard and alternate charts used everywhere else on the site. A combination that isn't in them may still squeak out a pitch on a real instrument, but it isn't one players use.</p>
     </section>
     <section id="perc" hidden></section>
     <section id="tools" hidden>
@@ -106,7 +104,7 @@
       <div id="tl-tabs" class="subtabs-host"></div>
       <div class="tl-grid" id="tl-panel">
         <div class="panel" id="tn-panel" data-tp="tuner">
-          <div class="panel-h"><h3>Tuner</h3><span class="ct" id="tn-ins"></span></div>
+          <div class="panel-h"><h3>Tuner</h3><span class="ct keep" id="tn-ins"></span></div>
           <div class="tn-read idle" id="tn-read">
             <svg class="tn-dial" viewBox="0 0 300 170" aria-hidden="true">
               <path class="tn-arc" d="M30 150 A120 120 0 0 1 270 150"/>
@@ -120,7 +118,7 @@
             <p class="nsub" id="tn-sub"></p>
           </div>
           <div class="row"><button class="btn primary" id="tn-go">🎤 Start tuner</button><label class="fld inl"><span>A = <b id="tn-a4v">440</b> Hz</span><input id="tn-a4" type="range" min="436" max="446" step="1" value="440"></label></div>
-          <p class="fine" id="tn-msg">The tuner only listens while it is on. Nothing is recorded or sent anywhere.</p>
+          <p class="fine tn-priv">Mic stays on this device <span id="tn-priv-help"></span></p><p class="fine" id="tn-msg" aria-live="polite"></p>
         </div>
         <div class="panel" data-tp="drone">
           <div class="panel-h"><h3>Drone</h3><span class="ct">a steady reference pitch to tune and play scales against</span></div>
@@ -133,7 +131,7 @@
           <div class="row"><button class="btn primary" id="dr-go">▶ Start drone</button><button class="btn" id="tl-drone-bb">Concert B♭ tuning note</button><label class="chk"><input type="checkbox" id="dr-fifth"> Add the 5th</label></div>
         </div>
         <div class="panel" data-tp="metro">
-          <div class="panel-h"><h3>Metronome</h3><span class="ct" id="mt-word"></span></div>
+          <div class="panel-h"><h3>Metronome</h3><span class="ct keep" id="mt-word"></span></div>
           <div class="mt-top"><button class="btn mt-step" data-d="-1" aria-label="Slower by 1">−</button><p class="mt-bpm"><b id="mt-bpm">90</b><span>BPM</span></p><button class="btn mt-step" data-d="1" aria-label="Faster by 1">+</button></div>
           <input id="mt-tempo" class="mt-range" type="range" min="30" max="240" value="90" aria-label="Tempo">
           <div class="mt-dots" id="mt-dots" aria-hidden="true"></div>
@@ -153,7 +151,7 @@
     <section id="quiz" hidden></section>
     <section id="learn" hidden></section>
     <section id="overview" hidden>
-      <div class="sec-h"><h3 id="ov-title">Full range</h3><span class="ct">Standard fingering for every written note. Select one for alternates and trills.</span><span class="sh-btns no-print"><button class="mini" onclick="window.print()">🖨 Print chart</button></span></div>
+      <div class="sec-h"><h3 id="ov-title">Full range</h3><span class="ct keep">Select a note for alternates and trills.</span><span class="sh-btns no-print"><button class="mini" onclick="window.print()">🖨 Print chart</button></span></div>
       <div id="ov-grid" class="ov-grid"></div>
     </section>
     <section id="note" aria-live="polite">
@@ -188,7 +186,7 @@
           <div id="alts" class="grid"></div>
         </div>
         <div id="trills-wrap">
-          <div class="sec-h"><h3 id="tr-from-h">Trills</h3><span class="ct">half and whole steps</span></div>
+          <div class="sec-h"><h3 id="tr-from-h">Trills</h3><span class="ct keep badge">½ / whole step</span></div>
           <div id="tr-from" class="grid"></div>
           <div class="sec-h" style="margin-top:18px"><h3 id="tr-to-h">Trills to</h3></div>
           <div id="tr-to" class="grid"></div>

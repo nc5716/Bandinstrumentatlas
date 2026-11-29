@@ -31,3 +31,26 @@ function helpBtn(text, label = 'More info'){
   });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && openBtn) close(true); });
 })();
+// "Tap" on phones and touch screens, "Click" with a mouse.
+function tapWord(){ return (matchMedia('(pointer:coarse)').matches || innerWidth < 720) ? 'Tap' : 'Click'; }
+// Grey heading captions (.sec-h .ct / .panel-h .ct) move behind a "?" next to the heading.
+// Captions marked .keep stay visible (live values, badges, status lines).
+function upgradeCaptions(root = document){
+  root.querySelectorAll('.sec-h .ct:not(.keep), .panel-h .ct:not(.keep)').forEach(ct => {
+    const t = ct.textContent.trim(); if(!t) return;
+    const h = ct.parentElement.querySelector('h3') || ct;
+    h.insertAdjacentHTML('afterend', helpBtn(t)); ct.remove();
+  });
+}
+const HELP = {
+  close: "Results come from the same standard and alternate charts used everywhere else on the site. A combination that isn't in them may still squeak out a pitch on a real instrument, but it isn't one players use.",
+  cards: 'Cards light up going up, then in reverse coming down. Select any card for alternates and trills.',
+  mic: 'The tuner only listens while it is on. Nothing is recorded or sent anywhere.'
+};
+// Static page: captions behind "?", plus the helpers that sit beside controls.
+(function initHelpText(){
+  upgradeCaptions();
+  const play = document.getElementById('sc-play'); if(play) play.insertAdjacentHTML('afterend', helpBtn(HELP.cards, 'About Play scale'));
+  const mic = document.getElementById('tn-priv-help'); if(mic) mic.outerHTML = helpBtn(HELP.mic, 'Mic privacy');
+  const more = document.getElementById('ih-more'); if(more) more.insertAdjacentHTML('afterbegin', '<p class="ih-meta-copy" id="ih-meta-copy"></p>');
+})();

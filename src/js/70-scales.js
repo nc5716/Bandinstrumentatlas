@@ -201,11 +201,11 @@ function renderScale(){
     const T = SCALE_TYPES[SC.type];
     const wName = `${tonicName(c.wL,c.wA)} ${T.name.toLowerCase()}`, cName = `${tonicName(c.cL,c.cA)} ${T.name.toLowerCase()}`;
     title = ins.tr ? `Concert ${cName} = written ${wName}` : cName[0].toUpperCase()+cName.slice(1);
-    sub = `${c.octs} octave${c.octs>1?'s':''}, up and back down.`;
+    sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
     if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub').textContent = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
     notes = scaleNotes(c.start, c.wL, SC.type, c.octs);
   }
-  $('#sc-title').textContent = title; $('#sc-sub').textContent = sub;
+  $('#sc-title').textContent = title; $('#sc-sub')[sub.startsWith('<span class="chip"') ? 'innerHTML' : 'textContent'] = sub;
   SC.notes = notes; SC.cur = c;
   $('#sc-staff').innerHTML = staffMulti(notes.map(n=>({...n})), ins.clef);
   const horiz = !ins.brass && LAYOUTS[ins.layout].flute;

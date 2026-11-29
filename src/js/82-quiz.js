@@ -106,7 +106,7 @@ function renderQuiz(){
   if(!q){ box.innerHTML = h + `<p class="empty">No notes match these settings.</p></div>`; qzMountTabs(); qzSync(); return; }
   if(QZ.mode==='build'){
     h += `<div class="qz-wrap"><div class="xp-dg" id="qz-dg">${xpDiagram(ins, QZ.X)}${xpControls(ins, QZ.X, 'qz')}</div>
-      <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves for this note, then check.') : 'Press the keys for this note on the diagram, then check.'}</p>
+      <div class="xp-res">${qzNoteHead(q.m)}<p class="qz-ask">${ins.brass ? (ins.brass.type==='slide'?'Set the slide position (and trigger, if needed) for this note, then check.':'Press the valves.') : 'Press the keys for this note on the diagram, then check.'}</p>
       <div class="row">${QZ.answered?`<button class="btn primary" id="qz-next">Next note →</button>`:`<button class="btn primary" id="qz-check">Check</button><button class="btn" id="qz-clear">Clear</button>`}<button class="btn" id="qz-hear">▶ Hear it</button></div>
       <div class="qz-fb">${QZ.feedback||''}</div></div></div>`;
   } else if(QZ.mode==='choose'){
