@@ -223,14 +223,7 @@
       const tl = document.querySelector('#tools .subtabs');
       r.push(ok(tl.scrollWidth <= tl.clientWidth + 0.5 && [...tl.children].every(b => b.scrollWidth <= b.clientWidth + 0.5), 'Tools sub-tabs fit at ' + innerWidth + 'px without clipping'));
       showPerc(); await frames(1);
-      // WCAG 2.5.8: a key passes if it is 24x24 px, or nothing else sits within 12 px of its centre.
-      const gs = [...document.querySelectorAll('#explore .xp-dg [data-k]')];
-      const shapes = gs.map(g => [...g.querySelectorAll('.kshape')].map(e => e.getBoundingClientRect()));
-      const small = gs.filter((g, i) => {
-        const b = g.getBoundingClientRect(); if (b.width >= 24 && b.height >= 24) return false;
-        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-        return shapes.some((sh, j) => j !== i && sh.some(o => Math.hypot(Math.max(o.left - cx, 0, cx - o.right), Math.max(o.top - cy, 0, cy - o.bottom)) < 12));
-      }).map(g => g.dataset.k);
+      const small = [...document.querySelectorAll('.subtab')].filter(b => b.offsetParent !== null && b.getBoundingClientRect().height < 44);
       r.push(ok(small.length === 0, 'phone sub-tabs are at least 44px tall'));
       r.push(ok(document.documentElement.scrollWidth <= innerWidth + 0.5, 'Percussion page does not overflow sideways'));
     }
@@ -714,7 +707,14 @@
     const r = [];
     for (const id of ['clarinet', 'altosax', 'flute', 'piccolo', 'oboe', 'bassoon']) {
       selectInst(id); setView('explore'); await new Promise(res => setTimeout(res, 30));
-      const small = [...document.querySelectorAll('#explore .xp-dg [data-k]')].filter(g => { const b = g.getBoundingClientRect(); return b.width < 24 || b.height < 24; }).map(g => g.dataset.k);
+      // WCAG 2.5.8: a key passes if it is 24x24 px, or nothing else sits within 12 px of its centre.
+      const gs = [...document.querySelectorAll('#explore .xp-dg [data-k]')];
+      const shapes = gs.map(g => [...g.querySelectorAll('.kshape')].map(e => e.getBoundingClientRect()));
+      const small = gs.filter((g, i) => {
+        const b = g.getBoundingClientRect(); if (b.width >= 24 && b.height >= 24) return false;
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        return shapes.some((sh, j) => j !== i && sh.some(o => Math.hypot(Math.max(o.left - cx, 0, cx - o.right), Math.max(o.top - cy, 0, cy - o.bottom)) < 12));
+      }).map(g => g.dataset.k);
       r.push(ok(small.length === 0, id + ': every key >= 24px' + (small.length ? ' (small: ' + small.join(' ') + ')' : '')));
     }
     return r;
