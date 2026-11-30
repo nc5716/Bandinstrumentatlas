@@ -46,7 +46,7 @@ function svgWW(layoutId, f, hide, mini){
   const hit = mini ? {} : hitCircles(L);
   for(const k of L.keys){
     const st = f.trill.has(k.id) ? 'tr' : (f.keys[k.id]||'');
-    const cls = (st==='c'?'on':st==='tr'?'tr':'') + (k.t==='b'?' back':'');
+    const cls = (st==='c'?'on':st==='tr'?'tr':'') + (k.t==='b'||k.back?' back':'');
     s += `<g class="key ${cls}" data-k="${k.id}"><title>${esc(k.name)}${st==='c'?' — pressed':st==='tr'?' — trill this key':st?' — partly covered':''}</title>`;
     if(hit[k.id]) s += `<circle class="khit" cx="${+hit[k.id][0].toFixed(1)}" cy="${+hit[k.id][1].toFixed(1)}" r="${+hit[k.id][2].toFixed(1)}"/>`;
     if(k.t==='p'){
