@@ -151,6 +151,7 @@ main{min-width:0}
 .dg .bocal{fill:none; stroke:var(--tube-line); stroke-width:5; stroke-linecap:round}
 .dg .grp{font:700 6.4px var(--f-body); letter-spacing:.08em; fill:var(--muted)}
 .dg-b .grp{font-size:8px}
+.dg .khit{fill:transparent; stroke:none; pointer-events:all}
 .dg .kshape{fill:var(--k-off); stroke:var(--k-line); stroke-width:1.2}
 .dg .back .kshape{stroke-dasharray:2.5 1.8}
 .dg .on .kshape{fill:var(--k-on); stroke:var(--k-on); stroke-dasharray:none}
