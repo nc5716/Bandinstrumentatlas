@@ -28,13 +28,15 @@ const sample = (ctx, lay) => vm.runInContext(`(() => {
   const tr = p.trills[0] && p.trills[0].f;
   const svg = (f, mini) => svgWW(${JSON.stringify(lay)}, f, ins.exclude, mini);
   const open = {keys:{}, trill:new Set()};
-  return { name: ins.name, open: svg(open), busy: svg(busy), half: half ? svg(half) : '', tr: tr ? svg(tr) : '', mini: svg(busy, true), raw: busy.raw };
+  const sl = LAYOUTS[${JSON.stringify(lay)}].keys.filter(k => /^SL/.test(k.id));
+  const lit = sl.length ? svg({keys:{[sl[0].id]:'c'}, trill:new Set(sl[1] ? [sl[1].id] : [])}) : '';
+  return { name: ins.name, open: svg(open), busy: svg(busy), half: half ? svg(half) : '', tr: tr ? svg(tr) : '', mini: svg(busy, true), raw: busy.raw, lit };
 })()`, ctx);
 let body = '';
 for (const lay of ids) {
   const o = sample(oldCtx, lay), n = sample(newCtx, lay);
   const cell = (t, s, cls = '') => s ? `<figure class="${cls}"><figcaption>${t}</figcaption>${s}</figure>` : '';
-  const row = `<div class="row">${cell('Today', o.open)}${cell('New', n.open)}${cell('New · pressed: ' + n.raw, n.busy)}${n.half ? cell('New · half-hole', n.half) : ''}${cell('New · trill', n.tr)}${cell('Today · small card', o.mini, 'mini')}${cell('New · small card', n.mini, 'mini')}</div>`;
+  const row = `<div class="row">${cell('Today', o.open)}${cell('New', n.open)}${cell('New · pressed: ' + n.raw, n.busy)}${n.half ? cell('New · half-hole', n.half) : ''}${cell('New · trill', n.tr)}${n.lit ? cell('New · slivers: pressed + trill', n.lit) : ''}${cell('Today · small card', o.mini, 'mini')}${cell('New · small card', n.mini, 'mini')}</div>`;
   body += `<section><h2>${lay[0].toUpperCase() + lay.slice(1)} <span>(${n.name} fingerings)</span></h2><div class="theme">${row}</div><div class="theme dark">${row}</div></section>`;
 }
 mkdirSync(new URL('../preview/', import.meta.url), { recursive: true });
