@@ -178,7 +178,7 @@ function renderScale(){
   const c = currentScale(), ins = c.ins, va = SC.mode==='va';
   const empty = msg => { $('#sc-staff').innerHTML = ''; $('#sc-grid').innerHTML = `<p class="empty">${msg}</p>`; SC.notes = null; };
   if(va && c.none){ $('#sc-title').textContent = 'Not part of the All-Virginia wind auditions'; $('#sc-sub').textContent = `${ins.name} has no All-Virginia scale requirements. Use Scale practice to work on any scale.`; $('#va-info').textContent=''; empty('Choose another instrument, or switch to Scale practice.'); return; }
-  let notes, title, sub;
+  let notes, title, sub, subHtml = false;   // subHtml: sub is our own chip markup, not text
   if(va && c.chrom){
     notes = scaleNotes(c.start, 0, 'chromatic', 0, c.end);
     title = `All-Virginia chromatic scale: ${nm(c.start)} to ${nm(c.end)}`;
@@ -201,11 +201,11 @@ function renderScale(){
     const T = SCALE_TYPES[SC.type];
     const wName = `${tonicName(c.wL,c.wA)} ${T.name.toLowerCase()}`, cName = `${tonicName(c.cL,c.cA)} ${T.name.toLowerCase()}`;
     title = ins.tr ? `Concert ${cName} = written ${wName}` : cName[0].toUpperCase()+cName.slice(1);
-    sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
-    if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub').textContent = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
+    subHtml = true; sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
+    if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub')[subHtml ? 'innerHTML' : 'textContent'] = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
     notes = scaleNotes(c.start, c.wL, SC.type, c.octs);
   }
-  $('#sc-title').textContent = title; $('#sc-sub')[sub.startsWith('<span class="chip"') ? 'innerHTML' : 'textContent'] = sub;
+  $('#sc-title').textContent = title; $('#sc-sub')[subHtml ? 'innerHTML' : 'textContent'] = sub;
   SC.notes = notes; SC.cur = c;
   $('#sc-staff').innerHTML = staffMulti(notes.map(n=>({...n})), ins.clef);
   const horiz = !ins.brass && LAYOUTS[ins.layout].flute;
@@ -249,7 +249,7 @@ function playScale(){
   const durs = notes.map((n,i) => chrom ? (va ? .25 : .5) : (va ? ((i===0||i===mid||i===notes.length-1) ? 1 : .5) : 1));
   if(!va && !chrom) durs[durs.length-1] = 2;
   try{ const ac = ctx(); SC.bus = ac.createGain(); SC.bus.gain.value = 1; SC.bus.connect(ac.destination); }catch(e){ SC.bus = null; }
-  SC.playing = true; $('#sc-play').textContent = '■ Stop';
+  SC.playing = true; $('#sc-play').innerHTML = icon('stop') + ' Stop';
   let t = 0;
   notes.forEach((n,i) => {
     const d = durs[i]*beat;

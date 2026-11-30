@@ -44,7 +44,7 @@ let TUNE_T = null, TUNE_H = [];
 async function tunerToggle(){
   if(TL.tuner){ tunerStop(); return; }
   try{ await micStart(); }catch(e){ $('#tn-msg').textContent = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then try again.'; return; }
-  TL.tuner = true; $('#tn-go').textContent = '■ Stop tuner'; $('#tn-msg').textContent = 'Listening… play a long, steady note.';
+  TL.tuner = true; $('#tn-go').innerHTML = icon('stop') + ' Stop tuner'; $('#tn-msg').textContent = 'Listening… play a long, steady note.';
   TUNE_H = [];
   TUNE_T = setInterval(()=>{
     const f = micPitch();
@@ -96,7 +96,7 @@ function droneStart(){
     tone(m + cents/100, 0, 900, v, bus);
     if(TL.fifth) tone(m + 7 + cents/100, 0, 900, v, bus);
   }
-  TL.drone = bus; $('#dr-go').textContent = '■ Stop drone';
+  TL.drone = bus; $('#dr-go').innerHTML = icon('stop') + ' Stop drone';
 }
 
 /* --- metronome (look-ahead scheduler) --- */
@@ -118,7 +118,7 @@ function metTick(){
   }
 }
 function metFlash(i){ document.querySelectorAll('.mt-dot').forEach((d,k)=>d.classList.toggle('on', k===i)); }
-function metStart(){ const ac = ctx(); MET.next = ac.currentTime + .08; MET.beat = 0; clearInterval(MET.timer); MET.timer = setInterval(metTick, 25); TL.met = true; $('#mt-go').textContent = '■ Stop'; }
+function metStart(){ const ac = ctx(); MET.next = ac.currentTime + .08; MET.beat = 0; clearInterval(MET.timer); MET.timer = setInterval(metTick, 25); TL.met = true; $('#mt-go').innerHTML = icon('stop') + ' Stop'; }
 function metStop(){ clearInterval(MET.timer); MET.timer = null; TL.met = false; const b = $('#mt-go'); if(b) b.innerHTML = icon('play') + ' Start'; metFlash(-1); }
 function metRestartIfOn(){ if(TL.met){ metStop(); metStart(); } }
 const TEMPO_WORDS = [[40,'Grave'],[50,'Largo'],[60,'Larghetto'],[66,'Adagio'],[76,'Andante'],[108,'Moderato'],[120,'Allegro'],[168,'Vivace'],[176,'Presto'],[200,'Prestissimo']];

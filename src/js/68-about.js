@@ -22,6 +22,9 @@ function renderAbout(){
       ${i.history ? `<div class="ab-card ab-history"><h3>History</h3><p>${esc(i.history)}</p></div>` : ''}
       ${i.care.length ? `<div class="ab-card ab-care"><h3>Care tips</h3><ul>${i.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     </div>`;
+  // Diagrams are drawn with room for other layouts; on this page fit the box to what is drawn.
+  const svg = box.querySelector('.ab-dg svg');
+  if(svg) requestAnimationFrame(() => { try{ const b = svg.getBBox(); if(b.width && b.height) svg.setAttribute('viewBox', `${b.x-8} ${b.y-8} ${b.width+16} ${b.height+16}`); }catch(e){} });
   setHash(ins.id+'-about'); store.set({ins:ins.id});
   $('#ab-change').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
 }

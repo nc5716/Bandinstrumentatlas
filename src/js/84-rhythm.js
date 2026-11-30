@@ -156,7 +156,7 @@ function rhPlay(ri, opts){
     RHP.timers.push(setTimeout(()=>{ document.querySelectorAll('.rh-n.on').forEach(x=>x.classList.remove('on')); document.querySelector(`.rh-n[data-r="${ri}"][data-i="${i}"]`)?.classList.add('on'); }, (.1+at)*1000));
   });
   RHP.timers.push(setTimeout(rhStop, (.1 + lead + total*qs + .4)*1000));
-  const b = document.querySelector(`.rh-play[data-r="${ri}"]`); if(b){ b.classList.add('is-on'); b.textContent = '■ Stop'; }
+  const b = document.querySelector(`.rh-play[data-r="${ri}"]`); if(b){ b.classList.add('is-on'); b.innerHTML = icon('stop') + ' Stop'; }
 }
 function rhythmsHtml(drum){
   return `<p class="ln-p">Count out loud, tap your foot on the beat, then play. Each card plays a one-bar count-in, then the rhythm ${drum?'on snare':'in your instrument\'s sound'} with clicks on the beat. Counts in parentheses are held or rested.</p>

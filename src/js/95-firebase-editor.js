@@ -38,7 +38,13 @@ function ovrApply(docs){
   for(const ins of INSTRUMENTS) if(!ins.brass && changedWW.has(ins.data)){ buildWW(ins); if(typeof XP_IDX!=='undefined') delete XP_IDX[ins.id]; }
   // Home and the instrument page show instrument info: redraw them in place (before init(), S.ins is not set yet)
   if(changedInfo.size && S.ins){   // S.ins is set by init(), which runs after ED exists
-    if(!S.perc && noteless(S.view)) renderView(false);
+    if(!S.perc && noteless(S.view)){
+      // keep keyboard focus on the same control after the redraw
+      const a = document.activeElement, inPage = a && a.closest && a.closest('#home, #about');
+      const key = inPage ? (a.id ? '#' + a.id : a.dataset && a.dataset.go ? `.home-card[data-go="${a.dataset.go}"]` : null) : null;
+      renderView(false);
+      const back = key && document.querySelector(key); if(back) back.focus({preventScroll:true});
+    }
     // an open Home info form with no typing yet picks up saved edits that arrive late, so Save never writes old drafts back
     if(ED.info && !ED.infoDirty && changedInfo.has(ED.info.id)){ edInfoLoad(ED.info.id); edRender(); }
   }
