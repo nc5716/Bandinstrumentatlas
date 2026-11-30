@@ -6,14 +6,14 @@
   const vis = sel => { const el = document.querySelector(sel); return !!el && !el.hidden && el.offsetParent !== null; };
   window.__ok = ok; window.__vis = vis;
   window.checkSmoke = () => [ok(vis('#note') || vis('#scales') || vis('#perc'), 'a main section is visible')];
-  const HOME_TITLES = ['Note','Range chart','Scales','Explore','Quiz','Tools','Learn','Percussion'];
+  const HOME_TITLES = ['Note','Range chart','Explore','Scales','Tools','Quiz','Learn','Percussion'];
   window.checkHome = () => {
-    const titles = [...document.querySelectorAll('.home-card .hc-t')].map(e => e.textContent);
-    const r = [ok(vis('#home'), 'first visit shows #home'), ok(document.querySelectorAll('.home-card').length === 8, '8 .home-card elements'),
-      ok(JSON.stringify(titles) === JSON.stringify(HOME_TITLES), 'card titles match Appendix A in order'),
+    const titles = [...document.querySelectorAll('.home-card .hc-t, .home-tile .hc-t')].map(e => e.textContent);
+    const r = [ok(vis('#home'), 'first visit shows #home'), ok(document.querySelectorAll('.home-card, .home-tile').length === 8, '8 Home destinations'),
+      ok(JSON.stringify(titles) === JSON.stringify(HOME_TITLES), 'card titles in band order Play / Practice / Learn'),
       ok(!vis('.strip-wrap'), 'piano strip hidden on Home'),
       ok(localStorage.getItem('bfa') === null, 'first visit does not write bfa')];
-    const cards = [...document.querySelectorAll('.home-card')];
+    const cards = [...document.querySelectorAll('.home-card, .home-tile')];
     cards.find(c => c.querySelector('.hc-t').textContent === 'Scales').click();
     r.push(ok(vis('#scales') && !vis('#home'), 'Scales card shows #scales'));
     r.push(ok(JSON.parse(localStorage.getItem('bfa') || '{}').seen === true, 'card click saves seen:true'));
@@ -24,7 +24,7 @@
   window.checkHome3 = () => {
     window.goHome();
     const r = [ok(vis('#home'), 'goHome() shows #home'), ok(JSON.parse(localStorage.getItem('bfa')).view !== 'home', 'Home never saved as view')];
-    [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click();
+    [...document.querySelectorAll('.home-card, .home-tile')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click();
     r.push(ok(vis('#perc') && !vis('#home'), 'Percussion card shows #perc'));
     return r;
   };
@@ -272,7 +272,7 @@
     const sv = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv.lastIns === 'clarinet' && sv.lastView === 'scale' && sv.lastNote === note0, 'saved lastIns/lastView/lastNote'));
     // Home -> Percussion keeps the earlier return point
-    window.goHome(); [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click(); await frames(2);
+    window.goHome(); [...document.querySelectorAll('.home-card, .home-tile')].find(c => c.querySelector('.hc-t').textContent === 'Percussion').click(); await frames(2);
     const sv2 = JSON.parse(localStorage.getItem('bfa'));
     r.push(ok(sv2.lastIns === 'clarinet' && sv2.lastView === 'scale' && sv2.lastNote === note0, 'Home -> Percussion keeps saved return point'));
     r.push(ok(sv2.lastView !== 'home', 'lastView is never home'));
@@ -310,7 +310,7 @@
   const selectInstDefault = () => { const keep = S.ins, was = S.view; selectInst('__none__'); const d = S.ins; selectInst(keep.id, S.note); return d; };
   const hist = dir => new Promise(res => { addEventListener('popstate', () => setTimeout(res, 60), { once: true }); history[dir](); });
   const tab = v => document.querySelector('.vt[data-v="' + v + '"]');
-  const card = t => [...document.querySelectorAll('.home-card')].find(c => c.querySelector('.hc-t').textContent === t);
+  const card = t => [...document.querySelectorAll('.home-card, .home-tile')].find(c => c.querySelector('.hc-t').textContent === t);
   window.checkBack = () => ['NAV:#flute-note|{"ins":"flute","seen":true}|checkBack2'];
   window.checkBack2 = async () => {
     const r = [ok(vis('#note'), 'start on Note')];
@@ -348,6 +348,300 @@
     r.push(ok(vis('#home'), 'logo shows Home'));
     tab('note').click(); await frames(2);
     r.push(ok(vis('#note') && S.ins.id === 'trumpet' && document.querySelector('#inst-sel').value === 'trumpet', 'Note tab shows Trumpet (got ' + S.ins.id + ', note ' + vis('#note') + ', sel ' + document.querySelector('#inst-sel').value + ')'));
+    return r;
+  };
+  // ===== UI cleanup (2026-11-29) =====
+  const tick = () => new Promise(r => setTimeout(r, 30));
+  window.checkHelp = async () => {
+    const host = document.createElement('div'); host.innerHTML = helpBtn('Test text');
+    document.querySelector('#note').prepend(host); document.querySelector('#note').hidden = false;
+    const b = host.querySelector('.help-btn'), pop = () => document.getElementById('help-pop');
+    const r = [ok(icon('play').startsWith('<svg') && icon('play').includes('aria-hidden="true"'), 'icon() returns hidden svg')];
+    b.click(); await tick();
+    r.push(ok(pop() && !pop().hidden && pop().textContent === 'Test text', 'click opens #help-pop with the text'));
+    r.push(ok(b.getAttribute('aria-expanded') === 'true', 'aria-expanded true when open'));
+    b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await tick();
+    r.push(ok(pop().hidden, 'Esc closes'), ok(document.activeElement === b, 'focus returns to the button'), ok(b.getAttribute('aria-expanded') === 'false', 'aria-expanded false after close'));
+    b.click(); await tick(); document.body.click(); await tick();
+    r.push(ok(pop().hidden, 'outside click closes'));
+    b.click(); await tick(); b.click(); await tick();
+    r.push(ok(pop().hidden, 'second click on the button closes'));
+    const hb = b.getBoundingClientRect(); r.push(ok(hb.width >= 44 && hb.height >= 44, 'help button hit area >= 44px (' + hb.width + 'x' + hb.height + ')'));
+    return r;
+  };
+  const txt = sel => { const el = document.querySelector(sel); return el ? el.innerText : ''; };
+  const helps = () => [...document.querySelectorAll('[data-help]')].map(b => b.dataset.help).join(' | ');
+  window.checkCopyA = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkCopyA2'];
+  window.checkCopyA2 = async () => {
+    const r = [ok(vis('#inst-meta'), '#inst-meta visible on Note')];
+    setView('range'); await tick();
+    r.push(ok(txt('#overview').includes('Select a note for alternates and trills.'), 'Range caption rewritten'));
+    r.push(ok(!txt('#overview').includes('Standard fingering for every written note'), 'old Range caption gone'));
+    setView('scale'); await tick();
+    r.push(ok(!vis('#inst-meta') && vis('[aria-label="Instrument info"]'), 'Scales: meta hidden, Instrument info button shown'));
+    r.push(ok((document.querySelector('#ih-more') || {}).textContent.includes(document.querySelector('#inst-meta').textContent), 'meta text copied into #ih-more'));
+    const sub = txt('#sc-sub');
+    r.push(ok(/oct ↑↓/.test(sub) || /audition range/.test(sub), 'Scales sub is the chip (or VA text): ' + sub.slice(0, 40)));
+    r.push(ok(!/octaves?, up and back down/.test(sub), 'no "1 octave, up and back down." sentence'));
+    r.push(ok(!vis('#scales .sc-note') && helps().includes('Cards light up going up'), '"Cards light up" moved behind ?'));
+    r.push(ok(helps().includes('melodic minor lowers the 6th and 7th'), 'melodic minor caption behind ?'));
+    selectInst('flute'); setView('explore'); await tick();
+    const how = document.querySelector('#explore details.xp-how');
+    r.push(ok(how && how.open && how.querySelector('summary').textContent.trim() === 'How to use', 'Explore "How to use" open by default'));
+    r.push(ok(!txt('#explore').includes('Click keys on the diagram'), 'Explore drops "Click keys on the diagram"'));
+    r.push(ok(helps().includes('Results come from the same standard'), '"Results come from" behind ?'));
+    selectInst('trumpet'); QZ.mode = 'build'; setView('note'); setView('quiz'); await tick();
+    r.push(ok(txt('#quiz').includes('Press the valves.') && !txt('#quiz').includes('for this note, then check'), 'Quiz says "Press the valves."'));
+    setView('tools'); await tick();
+    r.push(ok(!txt('#tools').includes('Shows concert pitch') && !txt('#tools').includes('Shows written pitch for'), 'tuner pitch sentence gone'));
+    r.push(ok(txt('#tools').includes('Written pitch'), 'trumpet tuner shows Written pitch badge'));
+    r.push(ok(txt('#tools').includes('Mic stays on this device') && helps().includes('Nothing is recorded or sent anywhere'), 'privacy line beside Start tuner with full text behind ⓘ'));
+    r.push(ok(helps().includes('a steady reference pitch') && helps().includes('what each section reads'), 'drone and transposition captions behind ?'));
+    setView('note'); await tick();
+    r.push(ok(txt('#note').includes('½ / whole step') || !vis('#tr-from-h'), 'Trills badge'), ok(helps().includes('for tuning, tone and smoother technique') || !vis('#alt-h'), 'Alternates caption behind ?'));
+    setView('learn'); await tick();
+    r.push(ok(txt('#learn').includes('Written pitch') && !txt('#learn').includes('common problem spots'), 'Learn Written pitch badge'));
+    r.push(ok(document.querySelectorAll('.sec-h .ct:not(.keep), .panel-h .ct:not(.keep)').length === 0 || [...document.querySelectorAll('.sec-h .ct:not(.keep), .panel-h .ct:not(.keep)')].every(e => !e.offsetParent), 'no visible grey .ct captions left'));
+    return r;
+  };
+  window.checkIcons = () => ['NAV:#flute-note|{"ins":"flute"}|checkIcons2'];
+  window.checkIcons2 = async () => {
+    const EMO = /[🎤▶↺✓🖨🔗]/u, bad = [], noName = [];
+    const scan = where => {
+      if (EMO.test(document.querySelector('main').innerText)) bad.push(where);
+      document.querySelectorAll('main button').forEach(b => { if (b.offsetParent && !(b.getAttribute('aria-label') || b.textContent).trim()) noName.push(where + ':' + (b.id || b.className)); });
+    };
+    for (const v of ['note', 'range', 'scale', 'explore', 'quiz', 'tools', 'learn']) { setView(v); await tick(); scan(v); }
+    QZ.mode = 'build'; setView('note'); setView('quiz'); await tick(); scan('quiz-build');
+    selectInst('trumpet'); setView('learn'); await tick(); scan('learn-trumpet');
+    for (const s of ['rudiments', 'rhythms', 'mallets']) { showPerc(s); await tick(); scan('perc-' + s); }
+    hidePerc(); await tick();
+    const r = [ok(!bad.length, 'no emoji left in buttons/text (' + bad.join(',') + ')'), ok(!noName.length, 'every visible button has a name (' + noName.slice(0, 5).join(',') + ')')];
+    setView('tools'); await tick();
+    const th = [...document.querySelectorAll('#tools .panel-h h3')].find(h => h.textContent.trim() === 'Tuner' && h.closest('.panel') && h.closest('.panel').offsetParent);
+    r.push(ok(th && th.classList.contains('sr-only'), 'Tools > Tuner heading is screen-reader-only'));
+    selectInst('flute'); setView('explore'); await tick();
+    const xk = document.querySelector('.xp-k'); r.push(ok(xk && getComputedStyle(xk).textTransform === 'none', '.xp-k not uppercase (' + (xk ? xk.outerHTML.slice(0, 60) + ' ' + getComputedStyle(xk).textTransform : 'none found') + ')'));
+    const press = document.querySelector('.fc-press'); setView('note'); await tick();
+    const fp = document.querySelector('#note .fc-press'); r.push(ok(fp && /JetBrains Mono/.test(getComputedStyle(fp).fontFamily), 'PRESS sequence in JetBrains Mono'));
+    const scIco = document.querySelector('.vt[data-v="scale"] svg'), lnIco = document.querySelector('.vt[data-v="learn"] svg');
+    r.push(ok(scIco && scIco.querySelectorAll('circle').length === 3, 'Scales tab icon = three rising notes'), ok(lnIco && /m2 9/.test(lnIco.innerHTML), 'Learn tab icon = graduation cap'));
+    return r;
+  };
+  window.checkLessBoxy = () => ['NAV:#flute-note|{"ins":"flute"}|checkLessBoxy2'];
+  window.checkLessBoxy2 = async () => {
+    const cs = el => getComputedStyle(el), r = [];
+    const brass = getComputedStyle(document.documentElement).getPropertyValue('--brass').trim();
+    const tmp = document.createElement('i'); tmp.style.color = brass; document.body.append(tmp); const brassRgb = cs(tmp).color; tmp.remove();
+    const filled = () => [...document.querySelectorAll('main button, main .btn')].filter(b => b.offsetParent && cs(b).backgroundColor === brassRgb);
+    for (const v of ['note', 'range', 'scale', 'explore', 'quiz', 'tools', 'learn']) {
+      setView(v); await tick();
+      const f = filled(); r.push(ok(f.length <= 1, v + ': at most one brass-filled button (' + f.map(b => b.id || b.textContent.trim()).join(', ') + ')'));
+      const outlined = [...document.querySelectorAll('main .btn:not(.primary)')].filter(b => b.offsetParent && cs(b).borderTopColor !== 'rgba(0, 0, 0, 0)' && cs(b).borderTopColor !== cs(b).backgroundColor);
+      r.push(ok(!outlined.length, v + ': non-primary .btn have no outline (' + outlined.slice(0, 3).map(b => b.id || b.textContent.trim()).join(', ') + ')'));
+      const vt = document.querySelector(VIEWS[v].sec + ' .view-title');
+      if (vt && vt.offsetParent) r.push(ok(cs(vt).fontSize === '32px' && cs(vt).textTransform === 'none', v + ': view title 32px sentence case'));
+      const sh = [...document.querySelectorAll(VIEWS[v].sec + ' .sec-h h3, ' + VIEWS[v].sec + ' .panel-h h3')].find(h => h.offsetParent && !h.classList.contains('sr-only'));
+      if (sh) r.push(ok(cs(sh).fontSize === '22px' && cs(sh).textTransform === 'none', v + ': section heading 22px sentence case'));
+    }
+    setView('tools'); await tick();
+    const panels = [...document.querySelectorAll('#tools .panel')].filter(p => p.offsetParent);
+    r.push(ok(panels.length && panels.every(p => cs(p).borderTopWidth === '0px' || p.previousElementSibling), 'Tools panels have no card box'));
+    r.push(ok(panels.every(p => cs(p).backgroundColor === 'rgba(0, 0, 0, 0)'), 'Tools panels have no fill'));
+    setView('learn'); await tick();
+    r.push(ok([...document.querySelectorAll('#learn .panel')].filter(p => p.offsetParent).every(p => cs(p).backgroundColor === 'rgba(0, 0, 0, 0)'), 'Learn panels have no fill'));
+    setView('scale'); await tick();
+    const scc = document.querySelector('.sc-controls'); r.push(ok(scc && cs(scc).backgroundColor === 'rgba(0, 0, 0, 0)' && cs(scc).borderBottomWidth === '1px', 'Scales settings: no box, hairline below'));
+    const icoBtns = [...document.querySelectorAll('main [aria-label="Print"], main [aria-label="Copy link"], main [aria-label="Print chart"], main [aria-label="Print checklist"]')].filter(b => b.offsetParent);
+    r.push(ok(icoBtns.length >= 2, 'Print and Copy link buttons found on Scales (' + icoBtns.length + ')'));
+    r.push(ok(icoBtns.every(b => { const q = b.getBoundingClientRect(); return q.width >= 44 && q.height >= 44 && !b.textContent.trim() && b.querySelector('svg') && b.title === b.getAttribute('aria-label'); }), 'they are 44px icon-only with matching title'));
+    const scn = document.querySelector('#sc-grid .ov-n'); r.push(ok(scn && cs(scn).fontSize === '28px', 'Scales card note names 28px'));
+    setView('range'); await tick();
+    const rn = document.querySelector('#ov-grid .ov-n'); r.push(ok(rn && cs(rn).fontSize === '28px', 'Range card note names 28px'));
+    return r;
+  };
+  window.checkPiano = () => ['NAV:#flute-note|{"ins":"flute"}|checkPiano2'];
+  window.checkPiano2 = async () => {
+    const r = [], cs = el => getComputedStyle(el);
+    for (const theme of ['light', 'dark']) {
+      document.documentElement.dataset.theme = theme; window.scrollTo(0, 0); await frames(3); await new Promise(res => setTimeout(res, 300));
+      const w = document.querySelector('#strip .nk:not(.blk):not(.is-on)'), k = document.querySelector('#strip .nk.blk:not(.is-on)');
+      r.push(ok(Math.round(w.getBoundingClientRect().height) === 100, theme + ': white key 100px (' + w.getBoundingClientRect().height + ')'));
+      r.push(ok(Math.round(k.getBoundingClientRect().height) === 62, theme + ': black key 62px'));
+      r.push(ok(cs(k).backgroundColor === 'rgb(22, 32, 47)', theme + ': black key #16202F (' + cs(k).backgroundColor + ')'));
+      r.push(ok(cs(w).backgroundColor === 'rgb(248, 249, 251)', theme + ': white key stays light (' + cs(w).backgroundColor + ')'));
+      const prev = k.previousElementSibling.getBoundingClientRect(), kb = k.getBoundingClientRect();
+      r.push(ok(kb.left < prev.right, theme + ': black key overlaps the white key before it'));
+      r.push(ok(cs(w).borderTopLeftRadius === '0px' && parseFloat(cs(w).borderBottomLeftRadius) > 0, theme + ': flat top, rounded bottom'));
+      const on = document.querySelector('#strip .nk.is-on'); r.push(ok(on && cs(on).backgroundColor === 'rgb(154, 106, 18)', theme + ': selected key gold #9A6A12'));
+      window.scrollTo(0, 1500); await frames(3);
+      r.push(ok(Math.round(document.querySelector('#strip').getBoundingClientRect().height) === 26, theme + ': compact strip still 26px'));
+    }
+    window.scrollTo(0, 0); return r;
+  };
+  // Overview Home (spec B1, mockup C)
+  window.checkHomeOverview = async () => {
+    const cs = el => getComputedStyle(el), home = document.querySelector('#home');
+    const hero = home.querySelector('.hm-hero'), img = hero && hero.querySelector('img');
+    const r = [ok(vis('#home'), 'first visit shows Home'),
+      ok(hero && cs(hero).backgroundColor === 'rgb(31, 78, 140)', 'hero is blueprint blue #1F4E8C'),
+      ok(img && img.getAttribute('alt') === '' && cs(img).opacity === '0.5', 'patent drawing: alt="" and opacity .5'),
+      ok(hero && hero.querySelector('h2') && hero.querySelector('h2').textContent.trim() === 'Welcome to Band Atlas', 'h2 "Welcome to Band Atlas"')];
+    const pick = [...home.querySelectorAll('button')].find(b => b.textContent.trim() === 'Pick your instrument');
+    if (pick) { pick.click(); await tick(); }
+    r.push(ok(pick && document.activeElement === document.getElementById('inst-sel'), '"Pick your instrument" focuses #inst-sel'));
+    const card = home.querySelector('.hm-inst');
+    r.push(ok(card && card.innerText.includes(S.ins.name), 'Your instrument card shows ' + S.ins.name));
+    const open = card && card.querySelector('button');
+    const full = S.ins.name.replace(/\s*\(.*\)\s*$/, '');
+    r.push(ok(open && open.textContent.trim() === 'Open ' + full + ' page', 'card button "Open ' + full + ' page" (' + (open && open.textContent.trim()) + ')'));
+    const bands = [...home.querySelectorAll('.hm-band')].map(b => [b.querySelector('h3').textContent.trim(), [...b.querySelectorAll('.home-card .hc-t')].map(t => t.textContent)]);
+    r.push(ok(JSON.stringify(bands) === JSON.stringify([['Play', ['Note','Range chart','Explore']], ['Practice', ['Scales','Tools']], ['Learn', ['Quiz','Learn','Percussion']]]), 'bands Play / Practice / Learn hold the right cards: ' + JSON.stringify(bands)));
+    const cards = [...home.querySelectorAll('.home-card')];
+    r.push(ok(cards.length === 8 && cards.every(c => c.querySelector('.hc-t').textContent && c.querySelector('.hc-d') && c.querySelector('.hc-d').textContent && c.querySelector('svg')), 'every card has icon, title and description'));
+    const ico = t => { const c = cards.find(x => x.querySelector('.hc-t').textContent === t); return c ? c.querySelector('svg').innerHTML : ''; };
+    r.push(ok(ico('Range chart') && ico('Range chart') !== ico('Scales'), 'Range chart and Scales icons differ'));
+    const primaries = [...home.querySelectorAll('.btn.primary')].filter(b => b.offsetParent);
+    r.push(ok(primaries.length === 1 && primaries[0] === open, 'one brass primary: the Open page button'));
+    r.push(ok(document.querySelector('footer').innerText.includes('U.S. Patent 901,913'), 'footer credits U.S. Patent 901,913'));
+    if (innerWidth < 720) {
+      r.push(ok(document.documentElement.scrollWidth <= 390, 'phone: nothing wider than 390 (' + document.documentElement.scrollWidth + ')'));
+      r.push(ok(img && img.getBoundingClientRect().bottom <= hero.querySelector('h2').getBoundingClientRect().top + 0.5, 'phone: drawing sits above the words'));
+    }
+    if (innerWidth >= 720 && img) {
+      // drawn image area (object-fit: contain, right-aligned) must start right of every line of hero text
+      const b = img.getBoundingClientRect(), drawnLeft = b.right - Math.min(b.width, b.height * img.naturalWidth / img.naturalHeight);
+      const textRight = Math.max(...[...hero.querySelectorAll('.hm-words h2, .hm-words p, .hm-words button')].map(el => { const rg = document.createRange(); rg.selectNodeContents(el); return Math.max(...[...rg.getClientRects()].map(q => q.right)); }));
+      r.push(ok(drawnLeft >= textRight + 8, 'drawing starts right of the hero words (drawing ' + Math.round(drawnLeft) + ', words ' + Math.round(textRight) + ')'));
+    }
+    if (img) { img.src = 'missing-file.webp'; await new Promise(res => setTimeout(res, 300)); }
+    r.push(ok(img && img.naturalWidth === 0 && (img.hidden || cs(img).display === 'none' || cs(img).visibility === 'hidden'), 'missing drawing is hidden, no broken image'));
+    r.push(ok(localStorage.getItem('bfa') === null, 'first visit still writes nothing'));
+    return r;
+  };
+  // Instrument page (spec B2)
+  window.checkAbout = () => ['NAV:#trumpet-about|{"ins":"trumpet"}|checkAbout2'];
+  const aboutRows = () => Object.fromEntries([...document.querySelectorAll('#about .ab-facts > div')].map(d => [d.querySelector('dt').textContent.trim(), d.querySelector('dd').textContent.trim()]));
+  const aboutCheck = (id, label) => {
+    const i = infoFor(id), rows = aboutRows(), ab = document.querySelector('#about') || document.createElement('div');
+    return [ok(vis('#about') && !vis('#home') && !vis('#note'), label + ': #about visible alone'),
+      ok(ab.querySelector('h2') && ab.querySelector('h2').textContent.trim() === S.ins.name, label + ': h2 is ' + S.ins.name),
+      ok(JSON.stringify(Object.keys(rows)) === JSON.stringify(['Family','Pitch','Written range','Clef','Made of','Section role']), label + ': fact rows ' + JSON.stringify(Object.keys(rows))),
+      ok(rows['Made of'] === i.made && rows['Section role'] === i.role, label + ': Made of / Section role from infoFor'),
+      ok(ab.querySelector('.ab-history p') && ab.querySelector('.ab-history p').textContent === i.history, label + ': history text'),
+      ok(ab.querySelectorAll('.ab-care li').length === i.care.length, label + ': ' + i.care.length + ' care tips'),
+      ok(ab.querySelector('.ab-dg svg') && ab.querySelector('.ab-dg svg').getBoundingClientRect().width > 0, label + ': diagram visible'),
+      ok(ab.innerText.includes('Shown: ' + nm(S.note)), label + ': caption "Shown: ' + nm(S.note) + '"'),
+      ok(!vis('.strip-wrap'), label + ': piano strip hidden')];
+  };
+  window.checkAbout2 = async () => {
+    const r = [ok(S.ins.id === 'trumpet' && S.view === 'about', 'deep link #trumpet-about opens the trumpet page'), ...aboutCheck('trumpet', 'trumpet')];
+    const ab = document.querySelector('#about') || document.createElement('div'), cols = new Set([...ab.querySelectorAll('.ab-grid > *')].map(e => Math.round(e.getBoundingClientRect().left)));
+    if (innerWidth < 720) r.push(ok(cols.size === 1, 'phone: one column'), ok(document.documentElement.scrollWidth <= 390, 'phone: nothing wider than 390 (' + document.documentElement.scrollWidth + ')'));
+    else r.push(ok(cols.size === 2, 'desktop: two columns (' + cols.size + ')'));
+    const ch = [...ab.querySelectorAll('button')].find(b => b.textContent.trim() === 'Change instrument');
+    if (ch) { ch.click(); await tick(); }
+    r.push(ok(ch && document.activeElement === document.getElementById('inst-sel'), '"Change instrument" focuses #inst-sel'));
+    selectInst('flute'); await tick();
+    r.push(ok(S.view === 'about' && location.hash === '#flute-about', 'switching to flute stays on the page, hash #flute-about (' + location.hash + ')'), ...aboutCheck('flute', 'flute'));
+    r.push('NAV:#flute-about|{"ins":"flute"}|checkAbout3');
+    return r;
+  };
+  window.checkAbout3 = async () => {
+    const r = [ok(S.view === 'about' && S.ins.id === 'flute', 'refresh keeps #flute-about')];
+    goHome(); await tick();
+    document.getElementById('home-about').click(); await tick();
+    r.push(ok(vis('#about') && location.hash === '#flute-about', 'Home "Open Fl page" opens #flute-about'));
+    r.push(ok(document.activeElement && document.activeElement.closest('#about'), 'focus moves into the page'));
+    history.back(); await new Promise(res => setTimeout(res, 300));
+    r.push(ok(vis('#home') && !location.hash, 'Back returns to Home (' + location.hash + ')'));
+    return r;
+  };
+  // Saved instrument info (Firestore info_<id>) over the drafts
+  window.checkInfoOverride = () => ['NAV:#flute-about|{"ins":"flute"}|checkInfoOverride2'];
+  window.checkInfoOverride2 = async () => {
+    const made = infoFor('flute').made, trumpetHist = infoFor('trumpet').history;
+    ovrApply({info_flute: JSON.stringify({history:'<b>x</b> & y', care:[]})}); await tick();
+    const ab = document.querySelector('#about'), h = ab.querySelector('.ab-history p');
+    const r = [ok(h && h.textContent === '<b>x</b> & y', 'saved history shows as literal text'),
+      ok(!ab.querySelector('.ab-history b'), 'no <b> element from saved text'),
+      ok(!ab.querySelector('.ab-care'), 'empty care list hides Care tips'),
+      ok([...ab.querySelectorAll('.ab-facts dd')].some(d => d.textContent === made), 'Made of keeps the draft'),
+      ok(infoFor('trumpet').history === trumpetHist, 'trumpet unaffected')];
+    ovrApply({info_flute: JSON.stringify({history:'', care:['One','Two']})}); await tick();
+    r.push(ok(!document.querySelector('#about .ab-history') && document.querySelectorAll('#about .ab-care li').length === 2, 'empty history hidden, 2 saved tips shown'));
+    ovrApply({info_flute: 'not json'}); await tick();
+    r.push(ok(vis('#about') && infoFor('flute').made === made, 'bad saved JSON is ignored'));
+    ovrApply({}); await tick();
+    r.push(ok(document.querySelector('#about .ab-history p').textContent === infoFor('flute').history && infoFor('flute').history.length > 20, 'ovrApply({}) restores the draft'));
+    goHome(); await tick(); ovrApply({info_flute: JSON.stringify({made:'Glass'})}); await tick();
+    r.push(ok(vis('#home'), 'Home still shows after an info change')); ovrApply({});
+    return r;
+  };
+  // Teacher editor "Home info" tab (signed out)
+  window.checkEditorInfo = () => ['NAV:#editor|{"ins":"trumpet"}|checkEditorInfo2'];
+  window.checkEditorInfo2 = async () => {
+    await tick();
+    const ed = document.querySelector('#editor'), tab = ed && [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Home info');
+    const r = [ok(ed && !ed.hidden, '#editor opens'), ok(!!tab, '"Home info" tab button')];
+    if (tab) { tab.click(); await tick(); }
+    const i = infoFor('trumpet'), val = id => { const el = document.getElementById(id); return el ? el.value : null; };
+    r.push(ok(val('ed-info-made') === i.made && val('ed-info-role') === i.role, 'Made of and Section role prefilled'));
+    r.push(ok(val('ed-info-history') === i.history, 'History prefilled'));
+    r.push(ok(val('ed-info-care') === i.care.join('\n'), 'Care tips prefilled, one per line'));
+    ovrApply({info_trumpet: JSON.stringify({history:'Saved by teacher'})}); await tick();
+    r.push(ok(val('ed-info-history') === 'Saved by teacher', 'saved info arriving later refreshes untouched fields'));
+    const h0 = document.getElementById('ed-info-history'); if (h0) { h0.value = 'Typing'; h0.dispatchEvent(new Event('input', {bubbles:true})); }
+    ovrApply({info_trumpet: JSON.stringify({history:'Second save'})}); await tick();
+    r.push(ok(val('ed-info-history') === 'Typing', 'saved info arriving later never overwrites unsaved typing'));
+    ovrApply({}); await tick(); const dc = document.getElementById('ed-info-discard'); if (dc) { dc.click(); await tick(); }
+    const sel = document.getElementById('ed-info-inst');
+    r.push(ok(sel && sel.options.length === INSTRUMENTS.length && sel.value === 'trumpet', 'instrument select lists all ' + INSTRUMENTS.length + ' (' + (sel && sel.options.length) + ')'));
+    const save = document.getElementById('ed-info-save'), rest = document.getElementById('ed-info-restore');
+    r.push(ok(save && save.disabled && save.textContent.trim() === 'Sign in to save', 'Save disabled with "Sign in to save"'));
+    r.push(ok(rest && rest.disabled, 'Restore disabled when signed out'));
+    if (sel) { sel.value = 'flute'; sel.dispatchEvent(new Event('change', {bubbles:true})); await tick(); }
+    r.push(ok(val('ed-info-history') === infoFor('flute').history, 'switching to Flute loads flute info'));
+    const hist = document.getElementById('ed-info-history');
+    if (hist) { hist.value = 'Draft change'; hist.dispatchEvent(new Event('input', {bubbles:true})); }
+    const fing = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Fingerings');
+    if (fing) { fing.click(); await tick(); } const back = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Home info'); if (back) { back.click(); await tick(); }
+    r.push(ok(fing && val('ed-info-history') === 'Draft change', 'unsaved text survives switching tabs'));
+    return r;
+  };
+  window.checkReviewFixes = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkReviewFixes2'];
+  window.checkReviewFixes2 = async () => {
+    const r = [];
+    // 1. the "i" button keeps its icon after toggling
+    setView('tools'); await tick();
+    const info = document.getElementById('ih-info'); info.click(); await tick(); info.click(); await tick();
+    r.push(ok(info.querySelector('.ih-info-i') && info.querySelector('.ih-info-t'), '#ih-info keeps its icon and label after toggling'));
+    // 2. lowest piano key fully reachable on trumpet (range starts on a black key)
+    setView('note'); window.scrollTo(0, 0); await frames(3); await new Promise(res => setTimeout(res, 300));
+    const st = document.getElementById('strip'); st.scrollLeft = 0; await tick();
+    const k0 = st.querySelector('.nk').getBoundingClientRect(), sr = st.getBoundingClientRect();
+    r.push(ok(k0.left >= sr.left - 0.5, 'first piano key not cut off (key ' + k0.left + ', strip ' + sr.left + ')'));
+    st.scrollLeft = st.scrollWidth; await tick();
+    const kn = [...st.querySelectorAll('.nk')].pop().getBoundingClientRect();
+    r.push(ok(kn.right <= sr.right + 0.5, 'last piano key not cut off'));
+    // 3 + 4. popover sits right after its button, is linked to it, and closes on scroll
+    setView('tools'); window.scrollTo(0, 0); await tick();
+    const b = [...document.querySelectorAll('#tools .help-btn')].find(x => x.offsetParent);
+    b.click(); await tick();
+    const pop = document.getElementById('help-pop');
+    r.push(ok(b.nextElementSibling === pop, 'popover is inserted right after its button'));
+    r.push(ok(b.getAttribute('aria-controls') === 'help-pop', 'button has aria-controls="help-pop"'));
+    window.scrollTo(0, 120); await frames(3);
+    r.push(ok(pop.hidden && b.getAttribute('aria-expanded') === 'false', 'scrolling closes the popover'));
+    window.scrollTo(0, 0);
+    return r;
+  };
+  window.checkTapWording = async () => {
+    const want = innerWidth < 720 ? 'Tap' : 'Click';
+    const r = [ok(tapWord() === want, 'tapWord() = ' + want)];
+    setView('explore'); await tick();
+    const t = txt('#explore');
+    r.push(ok(!new RegExp('\\b' + (want === 'Tap' ? 'Click' : 'Tap') + '\\b', 'i').test(t), 'Explore uses only "' + want + '"'));
     return r;
   };
 })();

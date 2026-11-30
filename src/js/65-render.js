@@ -21,6 +21,7 @@ function renderInst(){
   $('#inst-name').textContent = ins.name;
   const trTxt = transText(ins);
   $('#inst-meta').textContent = [ins.key==='C' ? 'C instrument' : ins.key+' instrument', ins.tr ? trTxt[0].toLowerCase()+trTxt.slice(1) : 'concert pitch', (ins.tr?'written ':'')+nm(ins.min)+'–'+nm(ins.max), ins.clef+' clef'].join(' · ');
+  { const c = $('#ih-meta-copy'); if(c) c.textContent = $('#inst-meta').textContent; }
   const base = ins.variantOf || ins.id, group = INSTRUMENTS.filter(i => i.id===base || i.variantOf===base);
   $('#inst-var').innerHTML = group.length > 1 ? `<span class="seg var-seg" role="group" aria-label="Instrument version">${group.map(i=>`<button class="var-b ${i===ins?'is-on':''}" data-id="${i.id}" aria-pressed="${i===ins}">${esc(i.vlabel||i.name)}</button>`).join('')}</span>` : '';
   $('#inst-blurb').textContent = ins.blurb;
@@ -96,8 +97,11 @@ function renderOverview(){
 }
 const VIEWS = {
   home:{sec:'#home'}, note:{sec:'#note'}, range:{sec:'#overview', h:'range'}, scale:{sec:'#scales', h:'scales'},
-  explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'}
+  explore:{sec:'#explore', h:'explore'}, quiz:{sec:'#quiz', h:'quiz'}, tools:{sec:'#tools', h:'tools'}, learn:{sec:'#learn', h:'learn'},
+  about:{sec:'#about', h:'about'} // the instrument page: not a tab
 };
+// Views without a current-note bar (no piano strip, note readout or instrument header)
+const noteless = v => v==='home' || v==='about';
 const HASHV = Object.fromEntries(Object.entries(VIEWS).filter(([k,v])=>v.h).map(([k,v])=>[v.h,k]));
 function renderView(fresh){
   const v = S.view;
@@ -109,6 +113,7 @@ function renderView(fresh){
   else if(v==='tools') renderTools();
   else if(v==='learn') renderLearn();
   else if(v==='home') renderHome();
+  else if(v==='about') renderAbout();
   else { renderNote(); requestAnimationFrame(scrollStrip); }
 }
 function setView(v){
@@ -119,8 +124,11 @@ function setView(v){
   document.querySelectorAll('.vt').forEach(b => { const on = b.dataset.v===v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
   for(const [k,o] of Object.entries(VIEWS)) $(o.sec).hidden = k!==v;
   syncPinned();
-  document.querySelector('main > .ihead').hidden = v==='home';
+  document.querySelector('main > .ihead').hidden = noteless(v);
+  document.body.classList.toggle('on-note', v==='note');
+  { const i = $('#ih-info'); if(i){ if(v==='note') i.removeAttribute('aria-label'); else i.setAttribute('aria-label', 'Instrument info'); } }
   renderView(prev!==v);
+  quietHeadings();
 }
 function setAcc(a){
   S.acc = a; PCN = SPELL[a]; store.set({acc:a});

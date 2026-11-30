@@ -1,6 +1,6 @@
 // Band Atlas build: joins src/ files into one deployable page.
 // Usage: node tools/build.mjs   (no installs needed - Node built-ins only)
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,6 +27,9 @@ export function build() {
     .replace('<!--@js-->\n', () => collect('js', '.js', ['nav-state.js']));
   if (!existsSync(outDir)) mkdirSync(outDir);
   writeFileSync(join(outDir, 'index.html'), html);
+  // Static files (images) in src/assets/ are copied next to index.html.
+  const assets = join(src, 'assets');
+  if (existsSync(assets)) for (const f of readdirSync(assets)) copyFileSync(join(assets, f), join(outDir, f));
   return html;
 }
 

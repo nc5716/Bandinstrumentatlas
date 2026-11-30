@@ -22,7 +22,7 @@ const edName = m => ED_SP[m%12] + (Math.floor(m/12)-1);
 
 /* ---------- applying saved edits ---------- */
 function ovrApply(docs){
-  const changedWW = new Set(), changedBr = new Set();
+  const changedWW = new Set(), changedBr = new Set(), changedInfo = new Set();
   const ids = new Set([...Object.keys(OVR_DOCS), ...Object.keys(docs)]);
   for(const id of ids){
     const v = docs[id] || null;
@@ -32,11 +32,25 @@ function ovrApply(docs){
     try{
       if(kind==='ww' && BUILTIN_WW[key]!=null){ WW_DATA[key] = v ? JSON.parse(v).text : BUILTIN_WW[key]; changedWW.add(key); }
       if(kind==='brass'){ if(v) BRASS_OVR[key] = JSON.parse(v).notes; else delete BRASS_OVR[key]; changedBr.add(key); }
+      if(kind==='info'){ changedInfo.add(key); delete INFO_OVR[key]; if(v) INFO_OVR[key] = infoClean(JSON.parse(v)); }
     }catch(e){ console.warn('bad override', id, e); }
   }
   for(const ins of INSTRUMENTS) if(!ins.brass && changedWW.has(ins.data)){ buildWW(ins); if(typeof XP_IDX!=='undefined') delete XP_IDX[ins.id]; }
+  // Home and the instrument page show instrument info: redraw them in place (before init(), S.ins is not set yet)
+  if(changedInfo.size && S.ins){   // S.ins is set by init(), which runs after ED exists
+    if(!S.perc && noteless(S.view)) renderView(false);
+    // an open Home info form with no typing yet picks up saved edits that arrive late, so Save never writes old drafts back
+    if(ED.info && !ED.infoDirty && changedInfo.has(ED.info.id)){ edInfoLoad(ED.info.id); edRender(); }
+  }
   if(changedWW.size || changedBr.size){ if(typeof INDEX!=='undefined') INDEX = null; return true; }
   return false;
+}
+// Keeps only the info fields the site shows, as plain strings (saved docs are data, never markup).
+function infoClean(o){
+  const out = {}; if(!o || typeof o !== 'object') return out;
+  for(const k of ['made','role','history']) if(typeof o[k] === 'string') out[k] = o[k];
+  if(Array.isArray(o.care)) out.care = o.care.filter(t => typeof t === 'string' && t.trim()).map(t => t.trim());
+  return out;
 }
 function ovrFromFirestore(json){
   const docs = {};
@@ -49,6 +63,8 @@ function ovrFromFirestore(json){
 function ovrCacheGet(){ try{ return JSON.parse(localStorage.getItem('atlas-ovr')||'{}'); }catch(e){ return {}; } }
 function ovrCacheSet(d){ try{ localStorage.setItem('atlas-ovr', JSON.stringify(d)); }catch(e){} }
 ovrApply(ovrCacheGet());     // runs before init(), so cached edits show with no flash
+// init() rewrites the hash on load, so remember a #editor deep link before it runs
+const ED_DEEP_LINK = location.hash==='#editor';
 
 function ovrRefreshPage(){
   if(!S.ins || S.perc) return;
@@ -66,7 +82,8 @@ async function ovrFetch(){
 }
 
 /* ---------- auth + writes (editor only) ---------- */
-const ED = { user:null, auth:null, mod:null, inst:'clarinet', note:null, dirty:false, work:null, msg:'', arm:null };
+const ED = { user:null, auth:null, mod:null, inst:'clarinet', note:null, dirty:false, work:null, msg:'', arm:null,
+  tab:'fing', info:null, infoDirty:false };   // tab: 'fing' (fingerings) or 'info' (Home info)
 async function fbConfig(){
   if(FB.config) return FB.config;
   try{ const r = await fetch('/__/firebase/init.json'); if(r.ok){ const c = await r.json(); if(c && c.apiKey) return c; } }catch(e){}
@@ -218,12 +235,63 @@ function edBrassCard(o, i, m){
     <label class="ed-cmt"><span>Note shown under this fingering</span><input type="text" class="ed-bn" data-i="${i}" maxlength="160" value="${esc(o.note||'')}"></label>
   </article>`;
 }
-function edRender(){
-  const box = $('#editor'); if(!box || box.hidden) return;
-  const ins = edIns(), ww = edIsWW(), [lo, hi] = edRange(), m = ED.note;
-  const who = ED.user ? `<span class="ed-who">Signed in as <b>${esc(ED.user.email||'')}</b></span><button class="btn" id="ed-out">Sign out</button>`
+function edWho(){
+  return ED.user ? `<span class="ed-who">Signed in as <b>${esc(ED.user.email||'')}</b></span><button class="btn" id="ed-out">Sign out</button>`
     : ED.msg==='nocfg' ? `<span class="ed-who warn">Sign-in isn’t set up yet (no Firebase web app found).</span>`
     : `<button class="btn ed-primary" id="ed-in">Sign in with Google</button>`;
+}
+function edTabs(){
+  return `<div class="ed-tabs" role="group" aria-label="What to edit">${[['fing','Fingerings'],['info','Home info']].map(([k,t]) => `<button class="ed-tab ${ED.tab===k?'is-on':''}" type="button" data-tab="${k}" aria-pressed="${ED.tab===k}">${t}</button>`).join('')}</div>`;
+}
+/* ---------- Home info tab: Made of, Section role, History, Care tips per instrument (Firestore info_<id>) ---------- */
+function edInfoLoad(id){
+  const i = infoFor(id);
+  ED.info = {id, made:i.made, role:i.role, history:i.history, care:i.care.join('\n')}; ED.infoDirty = false;
+}
+function edInfoRender(box, who){
+  if(!ED.info) edInfoLoad(S.ins ? S.ins.id : 'clarinet');
+  const f = ED.info, edited = !!OVR_DOCS['info_'+f.id], ins = INSTRUMENTS.find(i => i.id===f.id);
+  const opts = ['Woodwinds','Brass'].map(fam => `<optgroup label="${fam}">${INSTRUMENTS.filter(i => i.fam===fam).map(i => `<option value="${i.id}" ${i.id===f.id?'selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`).join('');
+  box.innerHTML = `<div class="ed-wrap">
+    <header class="ed-top"><div><h2>Home info</h2><p class="nsub">What the instrument page shows. Changes go live for everyone as soon as you save.</p></div><div class="ed-acct">${who}<button class="btn" id="ed-close">Close</button></div></header>
+    ${edTabs()}
+    ${ED.msg && ED.msg!=='nocfg' ? `<p class="ed-msg">${esc(ED.msg)}</p>`:''}
+    <div class="ed-bar"><label class="fld"><span>Instrument</span><select id="ed-info-inst">${opts}</select></label>
+      <button class="btn ed-restore" id="ed-info-restore" type="button" ${edited && edCanSave() ? '' : 'disabled'}>${ED.arm==='info-restore' ? 'Click again to confirm' : 'Restore built-in '+esc(ins ? ins.name : '')+' info'}</button></div>
+    <div class="ed-info">
+      <label class="fld"><span>Made of</span><input id="ed-info-made" type="text" value="${esc(f.made)}"></label>
+      <label class="fld"><span>Section role</span><input id="ed-info-role" type="text" value="${esc(f.role)}"></label>
+      <label class="fld"><span>History (2-3 sentences)</span><textarea id="ed-info-history" rows="4">${esc(f.history)}</textarea></label>
+      <label class="fld"><span>Care tips (one per line)</span><textarea id="ed-info-care" rows="6">${esc(f.care)}</textarea></label>
+    </div>
+    <div class="ed-save ${ED.infoDirty?'on':''}"><span>${ED.infoDirty?'Unsaved changes':(edited?'Saved edits in use':'Using the built-in info')}</span>
+      <button class="btn" id="ed-info-discard" type="button" ${ED.infoDirty?'':'disabled'}>Discard</button>
+      <button class="btn ed-primary" id="ed-info-save" type="button" ${ED.infoDirty&&edCanSave()?'':'disabled'}>${edCanSave()?'Save and publish':'Sign in to save'}</button></div>
+  </div>`;
+}
+async function edInfoSave(){
+  const f = ED.info, id = 'info_'+f.id;
+  const obj = {made:f.made.trim(), role:f.role.trim(), history:f.history.trim(), care:f.care.split('\n').map(t => t.trim()).filter(Boolean)};
+  $('#ed-info-save').disabled = true; $('#ed-info-save').textContent = 'Saving…';
+  try{
+    await fbWrite(id, obj);
+    const docs = Object.assign({}, OVR_DOCS); docs[id] = JSON.stringify(obj);
+    ovrCacheSet(docs); ovrApply(docs); ED.msg = ''; edInfoLoad(f.id); edRender();
+  }catch(e){ ED.msg = e.message; edRender(); }
+}
+async function edInfoRestore(){
+  const f = ED.info, id = 'info_'+f.id;
+  try{
+    await fbDelete(id);
+    const docs = Object.assign({}, OVR_DOCS); delete docs[id];
+    ovrCacheSet(docs); ovrApply(docs); ED.msg = ''; edInfoLoad(f.id); edRender();
+  }catch(e){ ED.msg = e.message; edRender(); }
+}
+function edRender(){
+  const box = $('#editor'); if(!box || box.hidden) return;
+  const who = edWho();
+  if(ED.tab==='info') return edInfoRender(box, who);
+  const ins = edIns(), ww = edIsWW(), [lo, hi] = edRange(), m = ED.note;
   const opts = WW_GROUPS.map(g=>`<option value="${g.data}" ${ED.inst===g.data?'selected':''}>${g.name}</option>`).join('')
     + `<optgroup label="Brass">${INSTRUMENTS.filter(i=>i.brass).map(i=>`<option value="${i.id}" ${ED.inst===i.id?'selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`;
   const shared = ww ? INSTRUMENTS.filter(i=>i.data===ED.inst).map(i=>i.name) : [];
@@ -249,6 +317,7 @@ function edRender(){
   const bad = !ww && Object.values(ED.work).some(a=>a.some(o=>o.p==null));
   box.innerHTML = `<div class="ed-wrap">
     <header class="ed-top"><div><h2>Fingering editor</h2><p class="nsub">Changes go live for everyone as soon as you save.</p></div><div class="ed-acct">${who}<button class="btn" id="ed-close">Close</button></div></header>
+    ${edTabs()}
     ${ED.msg && ED.msg!=='nocfg' ? `<p class="ed-msg">${esc(ED.msg)}</p>`:''}
     <div class="ed-bar"><label class="fld"><span>Instrument</span><select id="ed-inst">${opts}</select></label>
       ${shared.length>1?`<p class="ed-share">Also changes: ${esc(shared.filter(n=>n!==ins.name).join(', '))}</p>`:''}
@@ -315,7 +384,11 @@ function initEditor(){
   const box = $('#editor');
   box.addEventListener('click', e => {
     const t = e.target;
-    if(ED.arm && !t.closest('#ed-restore')){ ED.arm = null; }
+    if(ED.arm && !t.closest('#ed-restore, #ed-info-restore')){ ED.arm = null; }
+    const tb = t.closest('.ed-tab'); if(tb){ ED.tab = tb.dataset.tab; ED.msg = ''; return edRender(); }
+    if(t.closest('#ed-info-save')) return edInfoSave();
+    if(t.closest('#ed-info-discard')){ edInfoLoad(ED.info.id); return edRender(); }
+    if(t.closest('#ed-info-restore')){ if(!edCanSave()){ ED.msg='Sign in to restore.'; return edRender(); } if(ED.arm==='info-restore'){ ED.arm=null; return edInfoRestore(); } ED.arm='info-restore'; return edRender(); }
     if(t.closest('#ed-close')) return edClose();
     if(t.closest('#ed-in')) return fbSignIn();
     if(t.closest('#ed-out')) return ED.mod.signOut(ED.auth);
@@ -359,6 +432,10 @@ function initEditor(){
   });
   box.addEventListener('change', e => {
     const t = e.target;
+    if(t.id==='ed-info-inst'){
+      if(ED.infoDirty){ ED.msg = 'Save or discard your changes before switching instruments.'; t.value = ED.info.id; return edRender(); }
+      ED.msg = ''; edInfoLoad(t.value); return edRender();
+    }
     if(t.id==='ed-inst'){
       if(ED.dirty){ ED.msg = 'Save or discard your changes before switching instruments.'; t.value = ED.inst; return edRender(); }
       ED.inst = t.value; ED.msg = ''; edLoadWork(); const [lo,hi] = edRange(); if(ED.note<lo||ED.note>hi) ED.note = Math.round((lo+hi)/2); return edRender();
@@ -368,14 +445,18 @@ function initEditor(){
   });
   box.addEventListener('input', e => {
     const t = e.target;
+    const fk = {'ed-info-made':'made', 'ed-info-role':'role', 'ed-info-history':'history', 'ed-info-care':'care'}[t.id];
+    if(fk){ ED.info[fk] = t.value;
+      if(!ED.infoDirty){ ED.infoDirty = true; const s = $('#editor .ed-save'); s.classList.add('on'); s.querySelector('span').textContent = 'Unsaved changes'; $('#ed-info-discard').disabled = false; if(edCanSave()) $('#ed-info-save').disabled = false; }
+      return; }
     if(t.matches('.ed-cmt input:not(.ed-bn)')){ ED.work[+t.dataset.i].note = t.value; if(!ED.dirty){ ED.dirty = true; const s = $('#editor .ed-save'); s.classList.add('on'); s.querySelector('span').textContent='Unsaved changes'; $('#ed-discard').disabled=false; if(edCanSave()) $('#ed-save').disabled=false; } }
     if(t.matches('.ed-bn')){ const m = ED.note, list = edBrassList(m).map(o=>({...o})); list[+t.dataset.i].note = t.value; ED.work[m] = list;
       if(!ED.dirty){ ED.dirty = true; const s = $('#editor .ed-save'); s.classList.add('on'); s.querySelector('span').textContent='Unsaved changes'; $('#ed-discard').disabled=false; if(edCanSave()) $('#ed-save').disabled=false; } }
   });
-  addEventListener('beforeunload', e => { if(ED.dirty && !$('#editor').hidden){ e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if((ED.dirty || ED.infoDirty) && !$('#editor').hidden){ e.preventDefault(); e.returnValue = ''; } });
   const check = () => { if(location.hash==='#editor' && $('#editor').hidden) edOpen(); };
   addEventListener('hashchange', check);
-  check();
+  if(ED_DEEP_LINK && $('#editor').hidden) edOpen(); else check();
   ovrFetch();
 }
 

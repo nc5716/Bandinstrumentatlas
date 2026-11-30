@@ -91,13 +91,13 @@ function xpResultWW(ins){
   if(hits.length){
     const uniq = [...new Map(hits.map(e=>[e.m,e])).values()];
     h += `<div class="xp-hit"><p class="xp-k">This fingering plays</p>`;
-    h += uniq.map((e,i)=>`<div class="xp-note"><div class="xp-staff">${svgStaff(e.m, ins.clef)}</div><div><p class="xp-nm">${xpNoteLine(ins,e.m)}</p><p class="nsub">${hits.some(x=>x.m===e.m&&x.std)?'Standard fingering':'Alternate fingering'}${ins.tr?` · sounds ${nm(e.m+ins.tr)} concert`:''}</p><div class="nbtns"><button class="btn primary xp-play" data-n="${e.m}">▶ Hear it</button><button class="btn xp-go" data-n="${e.m}">Open note →</button></div></div></div>`).join('');
+    h += uniq.map((e,i)=>`<div class="xp-note"><div class="xp-staff">${svgStaff(e.m, ins.clef)}</div><div><p class="xp-nm">${xpNoteLine(ins,e.m)}</p><p class="nsub">${hits.some(x=>x.m===e.m&&x.std)?'Standard fingering':'Alternate fingering'}${ins.tr?` · sounds ${nm(e.m+ins.tr)} concert`:''}</p><div class="nbtns"><button class="btn primary xp-play" data-n="${e.m}">${icon('play')} Hear it</button><button class="btn xp-go" data-n="${e.m}">Open note →</button></div></div></div>`).join('');
     if(uniq.length>1) h += `<p class="fc-note">Same fingering, different notes: you choose between them with air speed and embouchure${ins.layout==='flute'||ins.layout==='piccolo'?' (overblowing)':''}.</p>`;
     h += `</div>`;
     return h;
   }
   if(!Object.keys(XP.keys).length && !idx.map.has('')){
-    h += `<div class="xp-miss"><p class="xp-k">Nothing pressed</p><p>All keys open isn't a standard fingering on the ${esc(ins.name)}. Click keys on the diagram to press them down.</p></div>`;
+    h += `<div class="xp-miss"><p class="xp-k">Nothing pressed</p><p>All keys open isn't a standard fingering on the ${esc(ins.name)}.</p></div>`;
   } else {
     h += `<div class="xp-miss"><p class="xp-k">No standard note</p><p>This combination wouldn't normally sound a usable note on the ${esc(ins.name)}. It isn't a standard or alternate fingering in our charts.</p></div>`;
   }
@@ -111,7 +111,7 @@ function xpResultWW(ins){
   near.sort((a,b)=>a.diff.length-b.diff.length || b.e.std-a.e.std || a.e.m-b.e.m);
   const seen = new Set(), show = near.filter(x=>{ const k = x.e.m+'|'+x.diff.join(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,6);
   if(show.length){
-    h += `<p class="xp-k" style="margin-top:14px">Close by</p><ul class="xp-near">` + show.map(({e,diff}) => {
+    h += `<p class="xp-k" style="margin-top:14px">Close by ${helpBtn(HELP.close, 'About Close by')}</p><ul class="xp-near">` + show.map(({e,diff}) => {
       const steps = diff.map(id => { const from = cur[id]||'', to = e.f.keys[id]||''; const n = xpKeyName(ins,id);
         return !to ? 'lift '+n : to==='c' ? (from?'fully cover ':'press ')+n : (to==='h'?'half-cover ':to==='q'?'cover ¼ of ':'cover ¾ of ')+n; });
       return `<li><button class="xp-apply" data-n="${e.m}" data-i="${idx.all.indexOf(e)}"><span>${esc((s=>s[0].toUpperCase()+s.slice(1))(steps.join(', then ')))}</span> <b>→ ${nm(e.m)}</b>${e.std?'':' <small>(alt)</small>'}</button></li>`;
@@ -130,10 +130,10 @@ function xpResultBrass(ins){
   if(!r.notes.length){
     return h + `<div class="xp-miss"><p class="xp-k">No note</p><p>${esc(r.why || `No usable note in this instrument's charted range comes from this setting.`)}</p></div>`;
   }
-  h += `<p class="fc-note" style="margin:6px 0 10px">On brass, one fingering gives a whole family of notes (the harmonic series). You pick which one with your lips and air. Click a note to hear it.</p><div class="xp-chips">`;
+  h += `<p class="fc-note" style="margin:6px 0 10px">On brass, one fingering gives a whole family of notes (the harmonic series). You pick which one with your lips and air. ${tapWord()} a note to hear it.</p><div class="xp-chips">`;
   for(const o of r.notes.slice().reverse()){
     const lab = {usual:'Usual fingering', alternate:'Alternate', rare:'Possible, rarely used'}[o.t];
-    h += `<div class="xp-chip ${o.t}"><button class="xp-play" data-n="${o.m}" aria-label="Hear ${esc(nm(o.m))}">▶</button><span class="xp-cn">${xpNoteLine(ins,o.m)}</span><span class="xp-cm">Partial ${o.p}${PTEND[o.p]?' · '+PTEND[o.p]:''}</span><span class="bdg ${o.t==='usual'?'':'tr'}">${lab}</span><button class="mini xp-go" data-n="${o.m}">Open</button></div>`;
+    h += `<div class="xp-chip ${o.t}"><button class="xp-play" data-n="${o.m}" aria-label="Hear ${esc(nm(o.m))}">${icon('play')}</button><span class="xp-cn">${xpNoteLine(ins,o.m)}</span><span class="xp-cm">Partial ${o.p}${PTEND[o.p]?' · '+PTEND[o.p]:''}</span><span class="bdg ${o.t==='usual'?'':'tr'}">${lab}</span><button class="mini xp-go" data-n="${o.m}">Open</button></div>`;
   }
   return h + `</div>`;
 }
@@ -152,8 +152,8 @@ function renderExplore(){
   for(let m=ins.min; m<=ins.max; m++) if(fingerings(ins,m).length) opts.push(`<option value="${m}">${nm(m)}</option>`);
   $('#xp-load').innerHTML = `<option value="">Load a note's fingering…</option>` + opts.join('');
   $('#xp-hint').textContent = ins.brass
-    ? (ins.brass.type==='slide' ? 'Choose a slide position (and trigger, if your horn has one) to see every note it can play.' : 'Click the valves to press them down; click again to let them up.')
-    : 'Click a key or tone hole to press it down; click again to lift it.' + (Object.values(xpIndex(ins).states).some(s=>s.has('h')) ? ' Tone holes that can be half-covered cycle: covered → half-covered → open.' : '');
+    ? (ins.brass.type==='slide' ? 'Choose a slide position (and trigger, if your horn has one) to see every note it can play.' : `${tapWord()} the valves to press them down; ${tapWord().toLowerCase()} again to let them up.`)
+    : `${tapWord()} a key or tone hole to press it down; ${tapWord().toLowerCase()} again to lift it.` + (Object.values(xpIndex(ins).states).some(s=>s.has('h')) ? ' Tone holes that can be half-covered cycle: covered → half-covered → open.' : '');
   setHash(ins.id+'-explore');
   store.set({ins:ins.id});
 }

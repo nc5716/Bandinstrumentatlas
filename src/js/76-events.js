@@ -20,14 +20,14 @@ function init(){
   if(id==='percussion') id = ids.includes(saved.lastIns) ? saved.lastIns : null;
   selectInst(id || 'clarinet', note);
   setView(S.view);
-  if(route==='home'){ goHome(true); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} } } // a first visit stays first until a card or instrument is picked
+  if(route==='home'){ goHome(true); if(rawBfa===null){ try{ localStorage.removeItem('bfa'); }catch(e){} renderHome(); } } // a first visit stays first until a card or instrument is picked
   if(percStart) showPerc(parsed && parsed.kind==='perc' ? parsed.sub : undefined, true);
   document.querySelectorAll('.vt').forEach(b => b.onclick = () => { if(b.dataset.v==='home'){ if(S.view!=='home' || S.perc){ goHome(); window.scrollTo(0, 0); } } else if(S.view!==b.dataset.v){ markPush(); setView(b.dataset.v); } });
   document.querySelectorAll('.acc-b').forEach(b => b.onclick = () => setAcc(b.dataset.a));
   $('#ov-grid').addEventListener('click', e => { const b = e.target.closest('.ov'); if(b){ markPush(); S.note = +b.dataset.n; setView('note'); window.scrollTo({top: $('.ihead').offsetTop - 70}); } });
 
   if(matchMedia('(min-width: 981px)').matches) $('#lg-d').open = true;
-  $('#ih-info').onclick = () => { const m = $('#ih-more'), open = m.hidden; m.hidden = !open; $('#ih-info').setAttribute('aria-expanded', open); $('#ih-info').textContent = open ? 'Hide details' : 'About this diagram'; };
+  $('#ih-info').onclick = () => { const m = $('#ih-more'), open = m.hidden; m.hidden = !open; $('#ih-info').setAttribute('aria-expanded', open); $('#ih-info').querySelector('.ih-info-t').textContent = open ? 'Hide details' : 'About this diagram'; };
   const sb = $('#set-btn'), sp = $('#set-pop');
   sb.onclick = e => { e.stopPropagation(); sp.hidden = !sp.hidden; sb.setAttribute('aria-expanded', !sp.hidden); };
   document.addEventListener('click', e => { if(!sp.hidden && !e.target.closest('.set')){ sp.hidden = true; sb.setAttribute('aria-expanded', false); } });
@@ -47,7 +47,7 @@ function init(){
   $('#opt-anim').onchange = e => { S.anim = e.target.checked; store.set({anim:S.anim}); document.documentElement.classList.toggle('no-anim', !S.anim); };
   document.addEventListener('keydown', e => {
     if(e.target.closest('input,textarea')) return;
-    const noNote = S.view==='home' || S.perc; // arrows step notes only where a note applies
+    const noNote = noteless(S.view) || S.perc; // arrows step notes only where a note applies
     if(!noNote && e.key==='ArrowRight'){ const m=findStep(1); if(m!=null){ selectNote(m); e.preventDefault(); } }
     if(!noNote && e.key==='ArrowLeft'){ const m=findStep(-1); if(m!=null){ selectNote(m); e.preventDefault(); } }
     if(e.key==='/'){ e.preventDefault(); openSearch(); }

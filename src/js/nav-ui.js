@@ -1,31 +1,48 @@
 /* ===== Navigation UI: Home overview ===== */
 // A function, not a top-level const: init() runs before this file's top level is evaluated
-function homeCards(){ return [
-  ['note','Note','How to play any note, plus alternates and trills.'],
-  ['range','Range chart','Every note on your instrument at a glance.'],
-  ['scale','Scales','Practice, audition drill, and your checklist.'],
-  ['explore','Explore','Press keys and see what note you get.'],
-  ['quiz','Quiz','Build it, name it, or flashcards.'],
-  ['tools','Tools','Tuner, drone, metronome, band transposition.'],
-  ['learn','Learn','Trouble notes, articulations, rhythms.'],
-  ['perc','Percussion','Rudiments, rhythms, mallets and timpani.']
+// Home bands (spec B1): [band, band line, cards [view, title, description]]
+function homeBands(){ return [
+  ['Play', 'Find and hear any note', [
+    ['note','Note','How to play any note, with alternates and trills'],
+    ['range','Range chart','Every note on your instrument at a glance'],
+    ['explore','Explore','Press keys and see what note you get']]],
+  ['Practice', 'Scales, tuner and drills', [
+    ['scale','Scales','Practice, audition drill and checklist'],
+    ['tools','Tools','Tuner, drone, metronome, transposition']]],
+  ['Learn', 'Check yourself and go deeper', [
+    ['quiz','Quiz','Build it, name it, or flashcards'],
+    ['learn','Learn','Trouble notes, articulations, rhythms'],
+    ['perc','Percussion','Rudiments, rhythms, mallets and timpani']]]
 ]; }
+// The same icon the tab bar uses for that view (Percussion has no tab, so it gets the drum icon).
+function homeTileIcon(k){
+  if(k === 'perc') return icon('drum', 24);
+  const s = document.querySelector(`.vt[data-v="${k}"] svg`);
+  return s ? s.outerHTML.replace('class="vt-ico"', 'class="ht-ico" width="24" height="24"') : '';
+}
 function renderHome(){
-  const box = $('#home');
-  if(box.dataset.built) return;
-  box.dataset.built = '1';
+  const box = $('#home'), ins = S.ins, label = ins.name.replace(/\s*\(.*\)\s*$/, ''); // full name, minus any "(...)" note
   box.innerHTML = `<div class="home-body">
-      <div class="home-welcome"><h2>Welcome to Band Atlas</h2><p>Fingerings, scales, quizzes and practice tools for every band instrument. Start by picking yours.</p>
-        <button class="home-pick" id="home-pick" type="button">Pick your instrument<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <h2 class="home-label">WHAT YOU CAN DO HERE</h2>
-      <div class="home-grid">${homeCards().map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></button>`).join('')}</div>
+      <div class="hm-hero">
+        <img class="hm-art" src="flute-patent-901913.webp" alt="" width="1245" height="794" decoding="async">
+        <div class="hm-words"><h2>Welcome to Band Atlas</h2><p>Pick an instrument, then find any note, scale or practice tool.</p>
+          <button class="hm-pick" id="home-pick" type="button">Pick your instrument</button></div>
+      </div>
+      <div class="hm-inst"><div><p class="hm-kicker">Your instrument</p><h2 class="hm-name">${esc(ins.name)}</h2><p class="hm-sub">Diagram, key facts, history and care tips.</p></div>
+        <button class="btn primary" id="home-about" type="button">Open ${esc(label)} page</button></div>
+      ${homeBands().map(([band, line, cards]) => `<section class="hm-band" aria-label="${esc(band)}"><div class="hm-bh"><h3>${esc(band)}</h3><p>${esc(line)}</p></div>
+        <div class="hm-cards">${cards.map(([k,t,d]) => `<button class="home-card" type="button" data-go="${k}" aria-label="${esc(t)}, ${esc(d)}"><span class="hc-ic" aria-hidden="true">${homeTileIcon(k)}</span><span class="hc-tx"><span class="hc-t">${esc(t)}</span><span class="hc-d">${esc(d)}</span></span></button>`).join('')}</div></section>`).join('')}
     </div>`;
+  const art = box.querySelector('.hm-art');
+  art.addEventListener('error', () => { art.hidden = true; });
+  if(art.complete && !art.naturalWidth && art.getAttribute('src')) art.hidden = true;
   $('#home-pick').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
-  $('.home-grid').onclick = e => {
+  $('#home-about').onclick = () => { store.set({seen:true}); markPush(); setView('about'); if(VIEWS.about) focusViewHeading(VIEWS.about.sec); };
+  box.querySelectorAll('.hm-cards').forEach(g => g.onclick = e => {
     const b = e.target.closest('.home-card'); if(!b) return;
     store.set({seen:true}); markPush();
     if(b.dataset.go==='perc'){ showPerc(undefined, homeLeave()); focusViewHeading('#perc'); } else { setView(b.dataset.go); focusViewHeading(VIEWS[b.dataset.go].sec); }
-  };
+  });
 }
 // Leaving Home for Percussion: make the saved view a real one, so hidePerc() never reveals Home.
 // Returns true when it was Home, so the caller can tell showPerc not to save a return point.
@@ -66,7 +83,7 @@ function percBack(){
   window.scrollTo(0, 0);
 }
 function syncPinned(){
-  const off = S.view==='home' || !!S.perc;
+  const off = noteless(S.view) || !!S.perc;
   const pb = $('#perc-back'); if(pb){ pb.hidden = !S.perc; if(S.perc){ const full = percTarget().ins.name; $('#perc-back-t').textContent = 'Back to ' + full.replace(/\s*\(.*\)\s*$/, ''); pb.setAttribute('aria-label', 'Back to ' + full); pb.title = 'Back to ' + full; } }
   const sel = $('#inst-sel'); if(sel) sel.setAttribute('aria-label', S.perc ? 'Choose an instrument (currently Percussion)' : 'Choose an instrument');
   document.body.classList.toggle('in-perc', !!S.perc);
@@ -120,4 +137,5 @@ function renderSubtabs(container, items, activeId, onPick, label, panelId){
   };
   list.onfocusout = e => { if(!list.contains(e.relatedTarget)) list.querySelectorAll('.subtab').forEach(b => { b.tabIndex = b.dataset.id === cur ? 0 : -1; }); };
   if(SUBTAB_REFOCUS){ const b = list.querySelector(`[data-id="${CSS.escape(SUBTAB_REFOCUS)}"]`); if(b){ b.focus(); SUBTAB_REFOCUS = null; } }
+  quietHeadings();
 }

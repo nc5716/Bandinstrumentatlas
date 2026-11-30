@@ -54,7 +54,7 @@ async function tunerToggle(){
     tunerShow(med);
   }, 60);
 }
-function tunerStop(){ if(!TL.tuner) return; clearInterval(TUNE_T); TL.tuner = false; micStop(); const b = $('#tn-go'); if(b) b.textContent = '🎤 Start tuner'; tunerShow(null); const m = $('#tn-msg'); if(m) m.textContent = 'The tuner only listens while it is on.'; }
+function tunerStop(){ if(!TL.tuner) return; clearInterval(TUNE_T); TL.tuner = false; micStop(); const b = $('#tn-go'); if(b) b.innerHTML = icon('mic') + ' Start tuner'; tunerShow(null); const m = $('#tn-msg'); if(m) m.textContent = ''; }
 function tunerShow(f){
   const box = $('#tn-read'); if(!box) return;
   if(!f){ box.classList.add('idle'); $('#tn-note').innerHTML = '—'; $('#tn-sub').textContent = TL.tuner ? 'No steady pitch yet' : ''; $('#tn-cents').textContent = ''; tunerNeedle(0, true); return; }
@@ -79,7 +79,7 @@ function droneStop(){
   const g = TL.drone, t = AC.currentTime;
   g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t+.25);
   setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 400);
-  TL.drone = null; const b = $('#dr-go'); if(b) b.textContent = '▶ Start drone';
+  TL.drone = null; const b = $('#dr-go'); if(b) b.innerHTML = icon('play') + ' Start drone';
 }
 function droneStart(){
   droneStop();
@@ -119,7 +119,7 @@ function metTick(){
 }
 function metFlash(i){ document.querySelectorAll('.mt-dot').forEach((d,k)=>d.classList.toggle('on', k===i)); }
 function metStart(){ const ac = ctx(); MET.next = ac.currentTime + .08; MET.beat = 0; clearInterval(MET.timer); MET.timer = setInterval(metTick, 25); TL.met = true; $('#mt-go').textContent = '■ Stop'; }
-function metStop(){ clearInterval(MET.timer); MET.timer = null; TL.met = false; const b = $('#mt-go'); if(b) b.textContent = '▶ Start'; metFlash(-1); }
+function metStop(){ clearInterval(MET.timer); MET.timer = null; TL.met = false; const b = $('#mt-go'); if(b) b.innerHTML = icon('play') + ' Start'; metFlash(-1); }
 function metRestartIfOn(){ if(TL.met){ metStop(); metStart(); } }
 const TEMPO_WORDS = [[40,'Grave'],[50,'Largo'],[60,'Larghetto'],[66,'Adagio'],[76,'Andante'],[108,'Moderato'],[120,'Allegro'],[168,'Vivace'],[176,'Presto'],[200,'Prestissimo']];
 const tempoWord = b => { let w = TEMPO_WORDS[0][1]; for(const [x,n] of TEMPO_WORDS) if(b>=x) w = n; return w; };
@@ -159,7 +159,7 @@ function renderTools(){
   $('#dr-note').innerHTML = PCN.map((n,i)=>`<option value="${i}" ${i===TL.droneMidi%12?'selected':''}>${n} (concert)</option>`).join('');
   $('#dr-written').textContent = ins.tr ? `= ${PCN[((TL.droneMidi - ins.tr)%12+12)%12]} written for ${ins.name}` : '';
   $('#dr-ins').textContent = `${shortName(ins)} tone`;
-  $('#tn-ins').textContent = ins.tr ? `Shows written pitch for ${ins.name}.` : `Shows concert pitch.`;
+  $('#tn-ins').innerHTML = ins.tr ? `<span class="badge" title="Shows written pitch for ${esc(ins.name)}">Written pitch</span>` : '';
   $('#mt-bpm').textContent = TL.bpm; $('#mt-word').textContent = tempoWord(TL.bpm); $('#mt-tempo').value = TL.bpm;
   $('#mt-dots').innerHTML = Array.from({length:TL.beats},(_, i)=>`<span class="mt-dot ${i===0&&TL.accent?'acc':''}"></span>`).join('');
   document.querySelectorAll('.mt-b').forEach(b=>{ const on = +b.dataset.b===TL.beats; b.classList.toggle('is-on',on); b.setAttribute('aria-pressed',on); });

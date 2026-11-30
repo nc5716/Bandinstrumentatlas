@@ -201,11 +201,11 @@ function renderScale(){
     const T = SCALE_TYPES[SC.type];
     const wName = `${tonicName(c.wL,c.wA)} ${T.name.toLowerCase()}`, cName = `${tonicName(c.cL,c.cA)} ${T.name.toLowerCase()}`;
     title = ins.tr ? `Concert ${cName} = written ${wName}` : cName[0].toUpperCase()+cName.slice(1);
-    sub = `${c.octs} octave${c.octs>1?'s':''}, up and back down.`;
+    sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
     if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub').textContent = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
     notes = scaleNotes(c.start, c.wL, SC.type, c.octs);
   }
-  $('#sc-title').textContent = title; $('#sc-sub').textContent = sub;
+  $('#sc-title').textContent = title; $('#sc-sub')[sub.startsWith('<span class="chip"') ? 'innerHTML' : 'textContent'] = sub;
   SC.notes = notes; SC.cur = c;
   $('#sc-staff').innerHTML = staffMulti(notes.map(n=>({...n})), ins.clef);
   const horiz = !ins.brass && LAYOUTS[ins.layout].flute;
@@ -238,7 +238,7 @@ function renderScale(){
 let SC_TIMERS = [];
 function stopScale(){ SC_TIMERS.forEach(clearTimeout); SC_TIMERS = [];
   if(SC.bus){ const bus = SC.bus; SC.bus = null; try{ bus.gain.cancelScheduledValues(AC.currentTime); bus.gain.setValueAtTime(bus.gain.value, AC.currentTime); bus.gain.linearRampToValueAtTime(0, AC.currentTime + .04); setTimeout(()=>{ try{ bus.disconnect(); }catch(e){} }, 80); }catch(e){} }
-  document.querySelectorAll('.sc-card.is-play,.sn.is-play').forEach(e=>e.classList.remove('is-play')); const b = $('#sc-play'); if(b) b.textContent = '▶ Play scale'; SC.playing = false; }
+  document.querySelectorAll('.sc-card.is-play,.sn.is-play').forEach(e=>e.classList.remove('is-play')); const b = $('#sc-play'); if(b) b.innerHTML = icon('play') + ' Play scale'; SC.playing = false; }
 function playScale(){
   if(SC.playing){ stopScale(); return; }
   const notes = SC.notes, c = SC.cur; if(!notes) return;
@@ -299,7 +299,7 @@ function renderNote(){
   else {
     tw.hidden = false;
     const all = PARSED[ins.id].trills, from = all.filter(t=>t.lo===m), to = all.filter(t=>t.hi===m);
-    const card = t => wwCard(t.f, ins, false, `<div class="tr-head"><span class="mono">${nm(t.lo)} ⇄ ${nm(t.hi)}</span><span class="iv">${IV[t.hi-t.lo]||''}</span><button class="mini play-tr" data-lo="${t.lo}" data-hi="${t.hi}" aria-label="Play the trill ${nm(t.lo)} to ${nm(t.hi)}">▶ Hear</button></div>`);
+    const card = t => wwCard(t.f, ins, false, `<div class="tr-head"><span class="mono">${nm(t.lo)} ⇄ ${nm(t.hi)}</span><span class="iv">${IV[t.hi-t.lo]||''}</span><button class="mini play-tr" data-lo="${t.lo}" data-hi="${t.hi}" aria-label="Play the trill ${nm(t.lo)} to ${nm(t.hi)}">${icon('play')} Hear</button></div>`);
     $('#tr-from').innerHTML = from.length ? from.map(card).join('') : `<p class="empty">No special trill fingering starting on ${nm(m)}. Use the regular fingerings for both notes.</p>`;
     $('#tr-to-h').hidden = !to.length;
     $('#tr-to').innerHTML = to.map(card).join('');

@@ -93,19 +93,19 @@ function renderLearnInst(){
   let h = `<div class="panel"><div class="panel-h"><h3>How the ${esc(nameL)} works</h3></div><p class="ln-p">${HOW[g]||''}</p>`;
   if(ins.brass){
     const s = seriesList(ins);
-    h += `<p class="fine">The open ${ins.brass.type==='slide'?'(1st position) ':''}harmonic series on the ${esc(nameL)}, written pitch. Select a note to hear it.</p><div class="ln-series">${s.map(o=>`<button class="ln-chip" data-n="${o.m}"><b>${nm(o.m)}</b><span>partial ${o.p}</span></button>`).join('')}</div><div class="row"><button class="btn primary" id="ln-series-play">▶ Play the series</button></div>`;
+    h += `<p class="fine">The open ${ins.brass.type==='slide'?'(1st position) ':''}harmonic series on the ${esc(nameL)}, written pitch. Select a note to hear it.</p><div class="ln-series">${s.map(o=>`<button class="ln-chip" data-n="${o.m}"><b>${nm(o.m)}</b><span>partial ${o.p}</span></button>`).join('')}</div><div class="row"><button class="btn primary" id="ln-series-play">${icon('play')} Play the series</button></div>`;
   } else {
     const pr = regPair(ins);
     if(pr){
       const kn = pr.key ? xpKeyName(ins, pr.key) : null;
       h += `<p class="fine">${kn ? `Same fingering plus the <b>${esc(kn)}</b>: ${nm(pr.lo)} becomes ${nm(pr.hi)} (${pr.hi-pr.lo===19?'a twelfth':'an octave'} higher).` : `The exact same fingering plays ${nm(pr.lo)} and ${nm(pr.hi)}. Faster air takes you up the octave.`}</p>
-        <div class="ln-pair">${wwCard(pr.a, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.lo)}</span><button class="mini ln-hear" data-n="${pr.lo}">▶ Hear</button></div>`)}${wwCard(pr.b, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.hi)}</span><button class="mini ln-hear" data-n="${pr.hi}">▶ Hear</button></div>`)}</div>`;
+        <div class="ln-pair">${wwCard(pr.a, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.lo)}</span><button class="mini ln-hear" data-n="${pr.lo}">${icon('play')} Hear</button></div>`)}${wwCard(pr.b, ins, false, `<div class="tr-head"><span class="mono">${nm(pr.hi)}</span><button class="mini ln-hear" data-n="${pr.hi}">${icon('play')} Hear</button></div>`)}</div>`;
     }
   }
   h += `</div>`;
   const tips = (TIPS[g]||[]).map(tp => ({...tp, ms: tp.n.map(n_).filter(m => m!=null && m>=ins.min && m<=ins.max && fingerings(ins,m).length)})).filter(tp => tp.ms.length);
   if(tips.length){
-    h += `<div class="panel"><div class="panel-h"><h3>Trouble notes &amp; tips</h3><span class="ct">common problem spots, written pitch</span></div><div class="ln-tips">`;
+    h += `<div class="panel"><div class="panel-h"><h3>Trouble notes &amp; tips</h3>${helpBtn('Common problem spots.')}<span class="ct keep badge">Written pitch</span></div><div class="ln-tips">`;
     h += tips.map(tp => `<div class="ln-tip"><p class="ln-tt">${esc(tp.t)}</p><p>${esc(tp.d)}</p><div class="ln-notes">${tp.ms.map(m=>`<button class="ln-go" data-n="${m}">${nm(m)} →</button>`).join('')}</div></div>`).join('');
     h += `</div></div>`;
   }

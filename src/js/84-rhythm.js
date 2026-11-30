@@ -136,7 +136,7 @@ function rhStop(){
   RHP.timers.forEach(clearTimeout);
   const bus = RHP.bus; try{ bus.gain.setValueAtTime(0, AC.currentTime); }catch(e){} setTimeout(()=>{ try{ bus.disconnect(); }catch(e){} }, 60);
   document.querySelectorAll('.rh-n.on').forEach(e=>e.classList.remove('on'));
-  document.querySelectorAll('.rh-play.is-on').forEach(e=>{ e.classList.remove('is-on'); e.textContent = '▶ Play'; });
+  document.querySelectorAll('.rh-play.is-on').forEach(e=>{ e.classList.remove('is-on'); e.innerHTML = icon('play') + ' Play'; });
   RHP = null;
 }
 function rhPlay(ri, opts){
@@ -161,7 +161,7 @@ function rhPlay(ri, opts){
 function rhythmsHtml(drum){
   return `<p class="ln-p">Count out loud, tap your foot on the beat, then play. Each card plays a one-bar count-in, then the rhythm ${drum?'on snare':'in your instrument\'s sound'} with clicks on the beat. Counts in parentheses are held or rested.</p>
   <div class="row rh-opts"><label class="fld inl"><span>Tempo <b id="rh-bpmv">${RH_BPM}</b></span><input id="rh-bpm" type="range" min="40" max="160" value="${RH_BPM}"></label></div>
-  ${RH_SECTIONS.map(sec => `<div class="sec-h rh-sec"><h3>${esc(sec.h)}</h3></div><div class="rh-grid">${sec.cards.map(card => { const i = RH_ALL.indexOf(card); return `<div class="rh-card"><div class="rh-top"><b>${esc(card.t)}</b><button class="mini rh-play" data-r="${i}">▶ Play</button></div>${svgRhythm(card,i)}</div>`; }).join('')}</div>`).join('')}`;
+  ${RH_SECTIONS.map(sec => `<div class="sec-h rh-sec"><h3>${esc(sec.h)}</h3></div><div class="rh-grid">${sec.cards.map(card => { const i = RH_ALL.indexOf(card); return `<div class="rh-card"><div class="rh-top"><b>${esc(card.t)}</b><button class="mini rh-play" data-r="${i}">${icon('play')} Play</button></div>${svgRhythm(card,i)}</div>`; }).join('')}</div>`).join('')}`;
 }
 let RH_BPM = 80;
 function rhBind(box, drum){
