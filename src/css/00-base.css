@@ -312,7 +312,8 @@ footer a{color:var(--brass)}
 .xp-bar select{height:36px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:0 14px; font:600 13.5px var(--f-body); max-width:100%}
 .xp-wrap{display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); gap:20px; align-items:start}
 .xp-dg{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px; display:flex; flex-direction:column; align-items:center; gap:14px}
-.xp-dg .dg-v{width:300px}
+.xp-dg .dg-v{width:300px; max-width:min(100%, 300px)}
+@media (max-width:719px){ .xp-dg .dg-v{max-width:260px} }
 .xp-dg .dg-h{width:640px; max-width:100%}
 .xp-dg .dg-b{width:380px; max-width:100%}
 .xp-dg .dg-vb{width:150px; max-width:150px}
