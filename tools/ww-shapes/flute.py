@@ -9,7 +9,7 @@ def build(foot):
     for i, (kid, x) in enumerate([('L1', 130), ('L2', 162), ('L3', 194)]):
         k(id=kid, t='h', x=x, y=Y0, r=10.5, name=['LH 1 (index)', 'LH 2 (middle)', 'LH 3 (ring)'][i])
     k(id='Gs', t='p', d=banana(219, 42, 233, 80, 7.5, -5), lab='G♯', lx=214, ly=36, lout=True, name='G♯ key (left pinky)')
-    k(id='rBb', t='p', d=tear(246, 104, 5.2, 15, -90), name='Right-hand B♭ lever (RH index)')
+    k(id='rBb', t='p', d=tear(246, 104, 5.2, 15, -90), lab='B♭', lx=246, ly=117, lout=True, name='Right-hand B♭ lever (RH index)')
     k(id='R1', t='h', x=262, y=Y0, r=10.5, name='RH 1 (index)')
     k(id='tD', t='p', d=ellipse(280, 104, 6.5, 5), lab='D', lx=280, ly=117, lout=True, name='1st trill key (D)')
     k(id='R2', t='h', x=298, y=Y0, r=10.5, name='RH 2 (middle)')

@@ -25,7 +25,7 @@ k(id='rD', t='p', d=tear(118, 251, 4.8, 13, 0), lab='D', lx=130, ly=253.2, lout=
 k(id='R2', t='h', x=X, y=266, r=9.5, name='RH 2 (middle)')
 k(id='F', t='p', d=rrect(118, 281, 9.5, 9.5, 3), lab='F', lx=130, ly=283.2, lout=True, name='F key (RH ring finger)')
 k(id='R3', t='h', x=X, y=296, r=9.5, name='RH 3 (ring)')
-k(id='ban', t='p', d=banana(72, 284, 72, 308, 6.5, 2.5), name='Banana key (C alternate, RH ring)')
+k(id='ban', t='p', d=banana(72, 284, 72, 308, 6.5, 2.5), lab='C', lx=60, ly=298.2, lout=True, name='Banana key (C alternate, RH ring)')
 k(id='rC', t='p', d=ellipse(146, 315, 12, 7, -25), lab='C', lx=146, ly=317.2, name='Low C key (right pinky)')
 k(id='rCs', t='p', d=tear(130, 344, 7, 20, -115), lab='C♯', lx=130, ly=346.2, name='Low C♯ key (right pinky)')
 k(id='rEb', t='p', d=tear(162, 349, 7, 20, -20), lab='E♭', lx=162, ly=351.2, name='E♭ key (right pinky)')

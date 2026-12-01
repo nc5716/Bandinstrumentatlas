@@ -1,6 +1,6 @@
 // Dev-only: renders woodwind layouts from main (today) and src (new) side by side for review.
 // Usage: node tools/preview-ww.mjs [layout ...]   (needs a fresh build in public/ for the CSS)
-// Writes preview/woodwind.html.
+// Writes preview/woodwind.html. PREVIEW_BASE=<git rev> sets the 'today' side (default: before the redraw).
 import vm from 'node:vm';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -12,7 +12,9 @@ function sandbox(layoutsJs) {
     src('55-woodwind-diagram.js')]) vm.runInContext(code, ctx);
   return ctx;
 }
-const oldCtx = sandbox(execSync('git show main:src/js/25-woodwind-layouts.js').toString());
+// Compare against the last commit before the redraw unless PREVIEW_BASE names another revision.
+const BASE = process.env.PREVIEW_BASE || 'c467a0e';
+const oldCtx = sandbox(execSync(`git show ${BASE}:src/js/25-woodwind-layouts.js`).toString());
 const newCtx = sandbox(src('25-woodwind-layouts.js'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : vm.runInContext('Object.keys(LAYOUTS)', newCtx);
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');

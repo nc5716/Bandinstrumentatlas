@@ -403,8 +403,8 @@ function initEditor(){
     if(t.closest('#ed-restore')){ if(!edCanSave()){ ED.msg='Sign in to restore.'; return edRender(); } if(ED.arm==='restore'){ ED.arm=null; return edRestore(); } ED.arm='restore'; return edRender(); }
     const nk = t.closest('.ed-strip .nk'); if(nk){ ED.note = +nk.dataset.n; return edRender(); }
     // woodwind
-    const kg = t.closest('.ed-dg svg [data-k]');
-    if(kg){ const d = kg.closest('.ed-dg'), en = ED.work[+d.dataset.i]; edCycleWW(en, kg.dataset.k, d.dataset.kind==='tr'); return edTouch(); }
+    const kid = keyAt(t, '.ed-dg');
+    if(kid){ const d = t.closest('.ed-dg'), en = ED.work[+d.dataset.i]; edCycleWW(en, kid, d.dataset.kind==='tr'); return edTouch(); }
     const act = t.closest('.ed-act');
     if(act){ const i = +act.dataset.i, en = ED.work[i];
       if(act.dataset.a==='del') ED.work.splice(i,1);

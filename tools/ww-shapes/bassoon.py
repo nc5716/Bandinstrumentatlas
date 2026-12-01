@@ -23,7 +23,7 @@ k(id='hEb', t='p', d=leaf(168, T(62), 118, T(66), 6.5), lab='E♭', **lab(157, T
 k(id='L2', t='h', x=140, y=T(91), r=9, name='LH 2 (middle) · D hole')
 k(id='tEb', t='p', d=leaf(168, T(120), 118, T(124), 6.5), lab='E♭', **lab(157, T(121)), name='E♭ trill key (LH)')
 k(id='L3', t='h', x=140, y=T(149), r=9, name='LH 3 (ring) · C hole')
-k(id='lEb', t='p', d=ellipse(180, T(170), 13, 7, -18), lab='D♯', **lab(180, T(170)), name='Low D♯ resonance key (left pinky; was E♭)')
+k(id='lEb', t='p', d=ellipse(180, T(170), 13, 7, -18), lab='D♯', **lab(180, T(170)), name='Low D♯ resonance key (left pinky)')
 k(id='lCs', t='p', d=ellipse(180, T(196), 13, 7, -18), lab='C♯', **lab(180, T(196)), name='Low C♯ key (left pinky)')
 # Right thumb (bottom-left).
 k(id='Bb', t='p', back=True, d=vbar([(22, B(236)), (22, B(208)), (36, B(198)), (66, B(198))], 8), lab='B♭', **lab(50, B(198)), name='B♭ key (RH thumb)')

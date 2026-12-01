@@ -28,14 +28,14 @@ async function open(url, bfa) {
 const settle = p => p.waitForTimeout(120);
 
 // Notes to compare: 3 per instrument, chosen in the reference and reused for the build (and checked equal)
-const INSTS = ['flute', 'clarinet', 'altosax', 'trumpet'];
+const INSTS = ['flute', 'piccolo', 'clarinet', 'altosax', 'oboe', 'bassoon', 'trumpet'];
 const [ref, bld] = [await open(REF), await open(NEW)];
 const pick3 = id => ref.evaluate(id => { selectInst(id); const ms = []; for (let m = S.ins.min; m <= S.ins.max; m++) if (fingerings(S.ins, m).length) ms.push(m); return [ms[0], ms[Math.floor(ms.length / 2)], ms[ms.length - 2]]; }, id);
 
 const grab = (p, id, m) => p.evaluate(([id, m]) => {
   selectInst(id, m); setView('note');
   // Compare key states (pressed / trill / partly covered), not drawing markup, so key shapes can be redrawn.
-  const state = svg => svg ? [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? g.querySelector('.partial').getAttribute('height') > 0 && 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' ') || 'open' : null;
+  const state = svg => svg ? [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' ') || 'open' : null;
   const first = document.querySelector('#std svg.dg, #std svg');
   const alts = [...document.querySelectorAll('#alts svg.dg')].map(state);
   return { std: state(first), alts, name: document.querySelector('#n-name').textContent, staff: document.querySelector('#n-staff').innerHTML };
@@ -53,7 +53,9 @@ for (const id of INSTS) {
   const ra = await ref.evaluate(() => { const cardState = el => { const c = el.cloneNode(true); c.querySelectorAll('svg.dg').forEach(svg => { const t = [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' '); svg.replaceWith('[keys ' + t + ']'); }); return c.innerHTML; }; setView('range'); const g = document.querySelector('#ov-grid'); return { n: g.children.length, html: cardState(g) }; });
   const rb = await bld.evaluate(() => { const cardState = el => { const c = el.cloneNode(true); c.querySelectorAll('svg.dg').forEach(svg => { const t = [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' '); svg.replaceWith('[keys ' + t + ']'); }); return c.innerHTML; }; setView('range'); const g = document.querySelector('#ov-grid'); return { n: g.children.length, html: cardState(g) }; });
   add(`Range chart ${id}: card count`, ra.n > 0 && ra.n === rb.n, `${ra.n} vs ${rb.n}`);
-  add(`Range chart ${id}: card markup`, ra.html === rb.html, '');
+  // Alternate-count badges are left out: new alternates are allowed (per-note alternate checks cover them).
+  const noAlt = h => h.replace(/<span class="bdg">\+\d+ alts?<\/span>/g, '');
+  add(`Range chart ${id}: card markup`, noAlt(ra.html) === noAlt(rb.html), '');
 }
 
 // Range cards and Scales grid compare text plus key states (diagram drawings may be redrawn).

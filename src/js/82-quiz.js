@@ -165,7 +165,7 @@ function initQuiz(){
   const box = $('#quiz');
   box.addEventListener('click', e => {
     const t = e.target;
-    const k = t.closest('#qz-dg svg [data-k]'); if(k){ if(!QZ.answered){ xpToggleState(S.ins, QZ.X, k.dataset.k); renderQuiz(); } return; }
+    const kid = keyAt(t, '#qz-dg'); if(kid){ if(!QZ.answered){ xpToggleState(S.ins, QZ.X, kid); renderQuiz(); } return; }
     const p = t.closest('#qz-pos button'); if(p){ if(!QZ.answered){ QZ.X.pos = +p.dataset.p; renderQuiz(); } return; }
     const a = t.closest('#qz-att button'); if(a){ if(!QZ.answered){ QZ.X.atts.has(a.dataset.a) ? QZ.X.atts.delete(a.dataset.a) : QZ.X.atts.add(a.dataset.a); renderQuiz(); } return; }
     if(t.closest('#qz-check')){ qzCheckBuild(); return; }
