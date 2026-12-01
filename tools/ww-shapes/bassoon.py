@@ -23,7 +23,7 @@ k(id='hEb', t='p', d=leaf(168, T(62), 118, T(66), 6.5), lab='E♭', **lab(157, T
 k(id='L2', t='h', x=140, y=T(91), r=9, name='LH 2 (middle) · D hole')
 k(id='tEb', t='p', d=leaf(168, T(120), 118, T(124), 6.5), lab='E♭', **lab(157, T(121)), name='E♭ trill key (LH)')
 k(id='L3', t='h', x=140, y=T(149), r=9, name='LH 3 (ring) · C hole')
-k(id='lEb', t='p', d=ellipse(180, T(170), 13, 7, -18), lab='D♯', **lab(180, T(170)), name='Low D♯ resonance key (left pinky)')
+k(id='lEb', t='p', d=ellipse(180, T(170), 13, 7, -18), lab='E♭', **lab(180, T(170)), name='Low E♭ (D♯) key (left pinky)')
 k(id='lCs', t='p', d=ellipse(180, T(196), 13, 7, -18), lab='C♯', **lab(180, T(196)), name='Low C♯ key (left pinky)')
 # Right thumb (bottom-left).
 k(id='Bb', t='p', back=True, d=vbar([(22, B(236)), (22, B(208)), (36, B(198)), (66, B(198))], 8), lab='B♭', **lab(50, B(198)), name='B♭ key (RH thumb)')
@@ -35,7 +35,7 @@ k(id='ctCs', t='p', d=vbar([(118, B(200)), (128, B(195)), (133, B(205))], 6.5), 
 k(id='R1', t='h', x=150, y=B(224), r=9, name='RH 1 (index) · B hole')
 k(id='R2', t='h', x=150, y=B(254), r=9, name='RH 2 (middle) · A hole')
 k(id='aBb', t='p', d=leaf(126, B(280), 172, B(280), 6), lab='B♭', **lab(137, B(280)), name='B♭ alternate key (RH)')
-k(id='R3', t='p', d=leaf(122, B(306), 178, B(306), 7.5), lab='G', **lab(135, B(306)), name='RH 3 (ring) · low G key')
+k(id='R3', t='h', x=150, y=B(306), r=9, name='RH 3 (ring) · G hole')
 k(id='rF', t='p', d=rrect(128, B(338), 20, 17, 4, -10), lab='F', **lab(128, B(338)), name='F key (right pinky)')
 k(id='rFs', t='p', d=rrect(166, B(338), 24, 17, 5, 12), lab='F♯', **lab(166, B(338)), name='F♯ key (right pinky)')
 k(id='rGs', t='p', d=rrect(146, B(366), 40, 20, 8, 4), lab='A♭', **lab(146, B(366)), name='A♭ (G♯) key (right pinky)')
