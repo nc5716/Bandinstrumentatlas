@@ -3,7 +3,7 @@ from shapes import *
 X = 96
 K = []
 def k(**o): K.append(o)
-k(id='O3', t='p', d=ellipse(22, 50, 5.5, 14), lab='III', lx=22, ly=52.2, name='Third octave key (LH, side)')
+k(id='O3', t='p', back=True, d=ellipse(22, 50, 5.5, 14), lab='III', lx=22, ly=52.2, name='Third octave key (left thumb; on some oboes)')
 k(id='O1', t='p', back=True, d=ellipse(22, 84, 9, 10), lab='8va', lx=22, ly=86.2, name='First octave key (left thumb)')
 k(id='O2', t='p', d=tear(62, 38, 5.5, 30, 0), lab='II', lx=62, ly=40.4, name='Second (side) octave key (LH index)')
 k(id='tD', t='p', d=ellipse(X, 46, 6.5, 6.5), lab='D', lx=X, ly=48.2, name='D trill key (LH)')

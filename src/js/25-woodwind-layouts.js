@@ -68,7 +68,7 @@ oboe:{vb:[176,362], tube:[], joints:[], hit:17,
   body:[],
   labels:[[22,104,'THUMB'],[22,111,'(BACK)'],[40,138,'LH PINKY'],[150,178,'RH SIDE'],[150,302,'RH PINKY']],
   keys:[
-  {id:'O3',t:'p',d:'M27.5 50 C27.5 57.7 25 64 22 64 C19 64 16.5 57.7 16.5 50 C16.5 42.3 19 36 22 36 C25 36 27.5 42.3 27.5 50 Z',lab:'III',lx:22,ly:52.2,name:'Third octave key (LH, side)'},
+  {id:'O3',t:'p',back:true,d:'M27.5 50 C27.5 57.7 25 64 22 64 C19 64 16.5 57.7 16.5 50 C16.5 42.3 19 36 22 36 C25 36 27.5 42.3 27.5 50 Z',lab:'III',lx:22,ly:52.2,name:'Third octave key (left thumb; on some oboes)'},
   {id:'O1',t:'p',back:true,d:'M31 84 C31 89.5 27 94 22 94 C17 94 13 89.5 13 84 C13 78.5 17 74 22 74 C27 74 31 78.5 31 84 Z',lab:'8va',lx:22,ly:86.2,name:'First octave key (left thumb)'},
   {id:'O2',t:'p',d:'M62 8 C65 20 67.5 33 67.5 38 C67.5 41 65 43.5 62 43.5 C59 43.5 56.5 41 56.5 38 C56.5 33 59 20 62 8 Z',lab:'II',lx:62,ly:40.4,name:'Second (side) octave key (LH index)'},
   {id:'tD',t:'p',d:'M102.5 46 C102.5 49.6 99.6 52.5 96 52.5 C92.4 52.5 89.5 49.6 89.5 46 C89.5 42.4 92.4 39.5 96 39.5 C99.6 39.5 102.5 42.4 102.5 46 Z',lab:'D',lx:96,ly:48.2,name:'D trill key (LH)'},

@@ -635,6 +635,7 @@ F#2 + W L1 L2 L3 R1 R2 R3 rFs
 F#2 + L1 L2 L3 R1 R2 R3 rF rFs
 G2 = W L123 R123
 G#2 = W L123 R123 rGs
+G#2 + W L123 tAb R123 ; Right-thumb A♭ instead of the pinky key (on bassoons that have it).
 A2 = W L123 R12
 Bb2 = W L123 Bb R12
 B2 = W L123 R1
@@ -663,6 +664,7 @@ G3 + W L1h L2 L3 R1 R2 R3 rGs
 G3 + L1h L2 L3 R1 R2 R3 rGs
 G#3 = W L1t L23 R123 rGs ; Cover more than half of LH 1.
 G#3 + L1t L2 L3 R1 R2 R3 rGs
+G#3 + W L1t L23 tAb R123 ; Right-thumb A♭ instead of the pinky key (on bassoons that have it).
 A3 = L123 R12
 A3 + fA L123 R12 ; Flick the A key for slurs.
 Bb3 = L123 Bb R12
