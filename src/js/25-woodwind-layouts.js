@@ -1,10 +1,10 @@
 /* ===== Woodwind key layouts (player's view) =====
-   LOCKED: key shapes, key positions and the player's-view perspective for flute, piccolo, oboe, clarinet,
-   sax and bassoon were reviewed and approved by the teacher. Change them only when the teacher asks;
-   t12.py checks a fingerprint of these layouts on every build.
+   LOCKED (redrawn Nov 30, 2026): key shapes, key positions and the player's-view perspective for flute,
+   piccolo, oboe, clarinet, sax and bassoon were redrawn from the teacher's sketches (bassoon from his
+   labeled chart) and approved for release. Change them only when the teacher asks. Key IDs must never
+   change: tests/layouts.test.mjs guards them.
    t: h = tone hole/ring, k = key, p = custom path (absolute coordinates), b = thumb key on the back (dashed);
-   back:true marks a path key on the back. hit = tap-circle size in viewBox units.
-   REDRAW IN PROGRESS (Nov 2026, approved by the teacher): all six layouts redrawn from his sketches (bassoon from his labeled chart). */
+   back:true marks a path key on the back. hit = tap-circle size in viewBox units. */
 const LAYOUTS = {
 clarinet:{vb:[190,387], tube:[], joints:[], hit:15,
   body:[],
