@@ -703,16 +703,35 @@
     return r;
   };
   // Every key on the Explore diagram is at least 24x24 CSS px to tap (WCAG 2.5.8).
+  // Woodwind keys in Explore: (1) a tap anywhere on a key's visible shape reaches that key (not a neighbour's
+  // tap circle); (2) WCAG 2.5.8: the tap area (key + its tap circle) is 24x24 px, or nothing else is within 12 px.
   window.checkHitAreas = async () => {
     const r = [];
-    for (const id of ['clarinet', 'altosax', 'flute', 'piccolo', 'oboe', 'bassoon']) {
+    for (const id of ['clarinet', 'altosax', 'barisax', 'flute', 'altoflute', 'piccolo', 'oboe', 'englishhorn', 'bassoon', 'contrabassoon']) {
       selectInst(id); setView('explore'); await new Promise(res => setTimeout(res, 30));
-      // WCAG 2.5.8: a key passes if it is 24x24 px, or nothing else sits within 12 px of its centre.
-      const gs = [...document.querySelectorAll('#explore .xp-dg [data-k]')];
+      const svg = document.querySelector('#explore .xp-dg svg');
+      const gs = [...svg.querySelectorAll('[data-k]')];
+      const wrong = new Set();
+      for (const g of gs) {
+        g.scrollIntoView({ block: 'center' });
+        for (const sh of g.querySelectorAll('.kshape')) {
+          const b = sh.getBoundingClientRect(), m = sh.getScreenCTM().inverse();
+          for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) {
+            const x = b.left + b.width * i / 6, y = b.top + b.height * j / 6;
+            const pt = new DOMPoint(x, y).matrixTransform(m);
+            if (!sh.isPointInFill(pt)) continue;
+            const got = keyAt(document.elementFromPoint(x, y), '#xp-dg');
+            if (got !== g.dataset.k) wrong.add(g.dataset.k + '>' + got);
+          }
+        }
+      }
+      r.push(ok(wrong.size === 0, id + ': taps on each key reach that key' + (wrong.size ? ' (' + [...wrong].join(' ') + ')' : '')));
       const shapes = gs.map(g => [...g.querySelectorAll('.kshape')].map(e => e.getBoundingClientRect()));
       const small = gs.filter((g, i) => {
-        const b = g.getBoundingClientRect(); if (b.width >= 24 && b.height >= 24) return false;
-        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        const a = g.getBoundingClientRect(), c = svg.querySelector('[data-hk="' + g.dataset.k + '"]'), h = c ? c.getBoundingClientRect() : a;
+        const L = Math.min(a.left, h.left), R = Math.max(a.right, h.right), T = Math.min(a.top, h.top), B = Math.max(a.bottom, h.bottom);
+        if (R - L >= 24 && B - T >= 24) return false;
+        const cx = (a.left + a.right) / 2, cy = (a.top + a.bottom) / 2;
         return shapes.some((sh, j) => j !== i && sh.some(o => Math.hypot(Math.max(o.left - cx, 0, cx - o.right), Math.max(o.top - cy, 0, cy - o.bottom)) < 12));
       }).map(g => g.dataset.k);
       r.push(ok(small.length === 0, id + ': every key >= 24px' + (small.length ? ' (small: ' + small.join(' ') + ')' : '')));

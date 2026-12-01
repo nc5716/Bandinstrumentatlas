@@ -41,3 +41,12 @@ test('every key used in fingering data exists in its layout', () => {
   })()`, ctx);
   assert.equal(bad.join(", "), "");
 });
+
+test('path keys use only absolute M/C/L/Z commands (keyBox reads coordinates as x,y pairs)', () => {
+  const ctx = load();
+  const bad = vm.runInContext(`Object.entries(LAYOUTS).flatMap(([n, L]) => L.keys.filter(k => k.t === 'p').filter(k => {
+    if (/[^MCLZ0-9.\\s,-]/.test(k.d)) return true;
+    return (k.d.match(/-?\\d*\\.?\\d+/g) || []).length % 2 !== 0;
+  }).map(k => n + ':' + k.id))`, ctx);
+  assert.equal(bad.join(', '), '');
+});

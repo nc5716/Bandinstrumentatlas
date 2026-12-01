@@ -180,7 +180,7 @@ function xpLoad(m){
 function initExplore(){
   const box = $('#explore');
   box.addEventListener('click', e => {
-    const k = e.target.closest('#xp-dg svg [data-k]'); if(k){ xpToggle(k.dataset.k); return; }
+    const kid = keyAt(e.target, '#xp-dg'); if(kid){ xpToggle(kid); return; }
     const p = e.target.closest('#xp-pos button'); if(p){ XP.pos = +p.dataset.p; renderExplore(); return; }
     const a = e.target.closest('#xp-att button'); if(a){ XP.atts.has(a.dataset.a) ? XP.atts.delete(a.dataset.a) : XP.atts.add(a.dataset.a); renderExplore(); return; }
     const pl = e.target.closest('.xp-play'); if(pl){ playNote(+pl.dataset.n); return; }
