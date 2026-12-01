@@ -10,6 +10,26 @@ function pressText(L, f){
   const trill = L.keys.filter(k => f.trill.has(k.id)).map(k => /^[LR][123]$/.test(k.id) ? (k.id[0]==='L'?'LH ':'RH ')+k.id[1] : shortName(k));
   return { press: parts.concat(other), trill };
 }
+/* Key box [x0,y0,x1,y1] in viewBox units. Paths use absolute coordinates; relative ones fall back to the label spot. */
+function keyBox(k){
+  if(k.t==='h' || (k.t==='b' && k.r)) return [k.x-k.r, k.y-k.r, k.x+k.r, k.y+k.r];
+  if(k.t!=='p') return [k.x-k.w/2, k.y-k.h/2, k.x+k.w/2, k.y+k.h/2];
+  if(/[a-z]/.test(k.d.replace(/[zZ]/g,''))) return k.lx!=null ? [k.lx-5, k.ly-7, k.lx+5, k.ly+3] : null;
+  const n = k.d.match(/-?\d*\.?\d+/g).map(Number), xs = n.filter((_,i)=>i%2===0), ys = n.filter((_,i)=>i%2===1);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+/* Invisible tap circle per key: grows toward L.hit units but stops at the nearest other key's shape. */
+function hitCircles(L){
+  const boxes = L.keys.map(keyBox), want = L.hit || 13, out = {};
+  L.keys.forEach((k,i) => {
+    const b = boxes[i]; if(!b) return;
+    const cx = (b[0]+b[2])/2, cy = (b[1]+b[3])/2, own = Math.max(b[2]-b[0], b[3]-b[1])/2;
+    let r = want;
+    boxes.forEach((o,j) => { if(j===i || !o) return; const dx = Math.max(o[0]-cx, 0, cx-o[2]), dy = Math.max(o[1]-cy, 0, cy-o[3]); r = Math.min(r, Math.hypot(dx,dy)); });
+    out[k.id] = [cx, cy, Math.max(r, own)];
+  });
+  return out;
+}
 function svgWW(layoutId, f, hide, mini){
   const L0 = LAYOUTS[layoutId], L = hide ? Object.assign({}, L0, {keys:L0.keys.filter(k=>!hide.includes(k.id))}) : L0, [w,h] = L.vb;
   const pt = pressText(L, f);
@@ -23,10 +43,12 @@ function svgWW(layoutId, f, hide, mini){
   else if(!L.flute && !L.body) s += `<path class="tube" d="M${L.tube[0][0]+4} ${L.tube[0][1]+2} L${L.tube[0][0]+L.tube[0][2]/2} 2 L${L.tube[0][0]+L.tube[0][2]-4} ${L.tube[0][1]+2} Z"/>`;
   for(const k of L.keys) if(k.arm!=null) s += `<line class="rod arm" x1="${k.x}" x2="${k.x}" y1="${k.arm}" y2="${k.y-k.r}"/>`;
   if(!mini) for(const [x,y,t] of L.labels) s += `<text class="grp" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+  const hit = mini ? {} : hitCircles(L);
   for(const k of L.keys){
     const st = f.trill.has(k.id) ? 'tr' : (f.keys[k.id]||'');
-    const cls = (st==='c'?'on':st==='tr'?'tr':'') + (k.t==='b'?' back':'');
+    const cls = (st==='c'?'on':st==='tr'?'tr':'') + (k.t==='b'||k.back?' back':'');
     s += `<g class="key ${cls}" data-k="${k.id}"><title>${esc(k.name)}${st==='c'?' — pressed':st==='tr'?' — trill this key':st?' — partly covered':''}</title>`;
+    if(hit[k.id]) s += `<circle class="khit" cx="${+hit[k.id][0].toFixed(1)}" cy="${+hit[k.id][1].toFixed(1)}" r="${+hit[k.id][2].toFixed(1)}"/>`;
     if(k.t==='p'){
       s += `<path class="kshape" d="${k.d}"/>`;
       if(S.labels && !mini && k.lab && k.lx!=null) s += `<text class="klab${k.lout?' ext':''}" x="${k.lx}" y="${k.ly}" text-anchor="middle">${k.lab}</text>`;

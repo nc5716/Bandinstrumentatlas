@@ -702,4 +702,21 @@
     r.push(ok(!new RegExp('\\b' + (want === 'Tap' ? 'Click' : 'Tap') + '\\b', 'i').test(t), 'Explore uses only "' + want + '"'));
     return r;
   };
+  // Every key on the Explore diagram is at least 24x24 CSS px to tap (WCAG 2.5.8).
+  window.checkHitAreas = async () => {
+    const r = [];
+    for (const id of ['clarinet', 'altosax', 'flute', 'piccolo', 'oboe', 'bassoon']) {
+      selectInst(id); setView('explore'); await new Promise(res => setTimeout(res, 30));
+      // WCAG 2.5.8: a key passes if it is 24x24 px, or nothing else sits within 12 px of its centre.
+      const gs = [...document.querySelectorAll('#explore .xp-dg [data-k]')];
+      const shapes = gs.map(g => [...g.querySelectorAll('.kshape')].map(e => e.getBoundingClientRect()));
+      const small = gs.filter((g, i) => {
+        const b = g.getBoundingClientRect(); if (b.width >= 24 && b.height >= 24) return false;
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        return shapes.some((sh, j) => j !== i && sh.some(o => Math.hypot(Math.max(o.left - cx, 0, cx - o.right), Math.max(o.top - cy, 0, cy - o.bottom)) < 12));
+      }).map(g => g.dataset.k);
+      r.push(ok(small.length === 0, id + ': every key >= 24px' + (small.length ? ' (small: ' + small.join(' ') + ')' : '')));
+    }
+    return r;
+  };
 })();

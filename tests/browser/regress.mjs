@@ -34,9 +34,11 @@ const pick3 = id => ref.evaluate(id => { selectInst(id); const ms = []; for (let
 
 const grab = (p, id, m) => p.evaluate(([id, m]) => {
   selectInst(id, m); setView('note');
+  // Compare key states (pressed / trill / partly covered), not drawing markup, so key shapes can be redrawn.
+  const state = svg => svg ? [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? g.querySelector('.partial').getAttribute('height') > 0 && 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' ') || 'open' : null;
   const first = document.querySelector('#std svg.dg, #std svg');
-  const alts = [...document.querySelectorAll('#alts svg.dg')].map(s => s.outerHTML);
-  return { std: first ? first.outerHTML : null, alts, name: document.querySelector('#n-name').textContent, staff: document.querySelector('#n-staff').innerHTML };
+  const alts = [...document.querySelectorAll('#alts svg.dg')].map(state);
+  return { std: state(first), alts, name: document.querySelector('#n-name').textContent, staff: document.querySelector('#n-staff').innerHTML };
 }, [id, m]);
 
 for (const id of INSTS) {
@@ -44,21 +46,22 @@ for (const id of INSTS) {
   for (const m of notes) {
     const a = await grab(ref, id, m), b = await grab(bld, id, m);
     const nmName = a.name.trim();
-    add(`Diagram ${id} ${nmName}: standard fingering SVG`, !!a.std && a.std === b.std, a.std ? `${a.std.length} chars` : 'no svg in reference');
+    add(`Diagram ${id} ${nmName}: standard fingering SVG`, !!a.std && a.std === b.std, a.std ? a.std.slice(0, 40) : 'no svg in reference');
     add(`Diagram ${id} ${nmName}: ${a.alts.length} alternate SVGs`, JSON.stringify(a.alts) === JSON.stringify(b.alts), '');
     add(`Note ${id} ${nmName}: staff + name`, a.staff === b.staff && a.name === b.name, '');
   }
-  const ra = await ref.evaluate(() => { setView('range'); const g = document.querySelector('#ov-grid'); return { n: g.children.length, html: g.innerHTML }; });
-  const rb = await bld.evaluate(() => { setView('range'); const g = document.querySelector('#ov-grid'); return { n: g.children.length, html: g.innerHTML }; });
+  const ra = await ref.evaluate(() => { const cardState = el => { const c = el.cloneNode(true); c.querySelectorAll('svg.dg').forEach(svg => { const t = [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' '); svg.replaceWith('[keys ' + t + ']'); }); return c.innerHTML; }; setView('range'); const g = document.querySelector('#ov-grid'); return { n: g.children.length, html: cardState(g) }; });
+  const rb = await bld.evaluate(() => { const cardState = el => { const c = el.cloneNode(true); c.querySelectorAll('svg.dg').forEach(svg => { const t = [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' '); svg.replaceWith('[keys ' + t + ']'); }); return c.innerHTML; }; setView('range'); const g = document.querySelector('#ov-grid'); return { n: g.children.length, html: cardState(g) }; });
   add(`Range chart ${id}: card count`, ra.n > 0 && ra.n === rb.n, `${ra.n} vs ${rb.n}`);
   add(`Range chart ${id}: card markup`, ra.html === rb.html, '');
 }
 
+// Range cards and Scales grid compare text plus key states (diagram drawings may be redrawn).
 // Scales grid for one scale (second key option of the Scale select, via the real control)
 const scales = p => p.evaluate(() => {
   selectInst('clarinet'); SC.sub = 'practice'; setView('scale');
   const sel = document.querySelector('#sc-key'); sel.selectedIndex = 3; sel.dispatchEvent(new Event('change', { bubbles: true }));
-  return { key: sel.value, grid: document.querySelector('#sc-grid').innerHTML, n: document.querySelector('#sc-grid').children.length, title: document.querySelector('#sc-title').textContent };
+  return { key: sel.value, grid: (el => { const c = el.cloneNode(true); c.querySelectorAll('svg.dg').forEach(svg => { const t = [...svg.querySelectorAll('[data-k]')].map(g => g.dataset.k + ':' + (g.classList.contains('on') ? 'c' : g.classList.contains('tr') ? 'tr' : g.querySelector('.partial') ? 'part' : '')).filter(x => !x.endsWith(':')).sort().join(' '); svg.replaceWith('[keys ' + t + ']'); }); return c.innerHTML; })(document.querySelector('#sc-grid')), n: document.querySelector('#sc-grid').children.length, title: document.querySelector('#sc-title').textContent };
 });
 { const a = await scales(ref), b = await scales(bld);
   add('Scales grid (clarinet, ' + a.title + ')', a.n > 0 && a.grid === b.grid && a.key === b.key, `${a.n} vs ${b.n} cards`); }
