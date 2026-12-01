@@ -63,7 +63,7 @@ async function paStart(){
   if(SC.playing) stopScale();
   try{ await micStart(); }catch(e){ paMsg('Microphone access was blocked. Allow the microphone for this site in your browser settings, then try again.'); return; }
   PA.on = true; PA.i = 0; PA.hold = 0; PA.seq = SC.notes.map(n=>n.m); PA.t0 = 0;
-  $('#pa-go').textContent = '■ Stop listening';
+  $('#pa-go').innerHTML = icon('stop') + ' Stop listening';
   document.querySelectorAll('.sc-card.hit,.sn.hit').forEach(e=>e.classList.remove('hit','is-play'));
   paMark(); paMsg(`Listening. Play ${nm(PA.seq[0])} to begin.`);
   PA.timer = setInterval(paTick, 50);

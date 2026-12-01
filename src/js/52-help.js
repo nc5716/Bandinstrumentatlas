@@ -12,7 +12,10 @@ function helpBtn(text, label = 'More info'){
   function close(refocus){
     if(!openBtn) return;
     pop().hidden = true; openBtn.setAttribute('aria-expanded', 'false');
-    if(refocus) openBtn.focus();
+    if(refocus){
+      const b = openBtn.isConnected ? openBtn : [...document.querySelectorAll('.help-btn')].find(x => x.dataset.help === openBtn.dataset.help && x.getAttribute('aria-label') === openBtn.getAttribute('aria-label'));
+      if(b) b.focus();
+    }
     openBtn = null;
   }
   function open(b){

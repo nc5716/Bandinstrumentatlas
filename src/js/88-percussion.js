@@ -117,7 +117,7 @@ function rudPlay(ri){
   for(let b=0;b<Math.round(r.total/r.g)*reps;b++) click(t0 + b*60/PC.bpm, false, true);
   timers.push(setTimeout(rudStop, (.15 + reps*barLen + .3)*1000));
   PC.play = {bus, timers, ri};
-  const btn = document.querySelector(`.rud-play[data-r="${ri}"]`); if(btn){ btn.classList.add('is-on'); btn.textContent = '■ Stop'; }
+  const btn = document.querySelector(`.rud-play[data-r="${ri}"]`); if(btn){ btn.classList.add('is-on'); btn.innerHTML = icon('stop') + ' Stop'; }
 }
 function rudimentsHtml(){
   const cats = ['all','Roll','Diddle','Flam','Drag'];

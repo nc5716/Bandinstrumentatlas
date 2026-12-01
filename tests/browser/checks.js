@@ -5,7 +5,7 @@
   const ok = (cond, msg) => (cond ? 'PASS ' : 'FAIL ') + msg;
   const vis = sel => { const el = document.querySelector(sel); return !!el && !el.hidden && el.offsetParent !== null; };
   window.__ok = ok; window.__vis = vis;
-  window.checkSmoke = () => [ok(vis('#note') || vis('#scales') || vis('#perc'), 'a main section is visible')];
+  window.checkSmoke = () => [ok(vis('#home') || vis('#note') || vis('#scales') || vis('#perc'), 'a main section is visible (Home on a first visit)')];
   const HOME_TITLES = ['Note','Range chart','Explore','Scales','Tools','Quiz','Learn','Percussion'];
   window.checkHome = () => {
     const titles = [...document.querySelectorAll('.home-card .hc-t, .home-tile .hc-t')].map(e => e.textContent);
@@ -608,6 +608,64 @@
     if (fing) { fing.click(); await tick(); } const back = [...ed.querySelectorAll('button')].find(b => b.textContent.trim() === 'Home info'); if (back) { back.click(); await tick(); }
     r.push(ok(fing && val('ed-info-history') === 'Draft change', 'unsaved text survives switching tabs'));
     return r;
+  };
+  // Polish pass (Nov 29 deferred minors)
+  window.checkPolish = () => ['NAV:#trumpet-about|{"ins":"trumpet"}|checkPolish2'];
+  window.checkPolish2 = async () => {
+    const r = [];
+    // instrument page: no big empty gap between the name row and the drawn diagram (any brass layout)
+    for (const id of ['trumpet','euphonium','tuba','trombone','horn']) {
+      selectInst(id); await tick();
+      const top = document.querySelector('#about .ab-top').getBoundingClientRect().bottom;
+      const parts = [...document.querySelectorAll('#about .ab-dg svg *')].map(e => e.getBoundingClientRect()).filter(q => q.width && q.height);
+      const gap = Math.round(Math.min(...parts.map(q => q.top)) - top);
+      r.push(ok(gap <= 48, id + ': gap above diagram ' + gap + 'px (<= 48)'));
+    }
+    selectInst('trumpet'); await tick();
+    // a background info refresh keeps keyboard focus where it was
+    document.getElementById('ab-change').focus();
+    ovrApply({info_trumpet: JSON.stringify({history:'Refreshed'})}); await tick();
+    r.push(ok(document.activeElement && document.activeElement.id === 'ab-change', 'instrument page: focus stays on Change instrument after refresh'));
+    goHome(); await tick();
+    const card = () => document.querySelector('#home .home-card[data-go="scale"]');
+    card().focus(); ovrApply({}); await tick();
+    r.push(ok(document.activeElement === card(), 'Home: focus stays on the Scales card after refresh'));
+    // Home cards keep room for their descriptions at tablet widths
+    if (innerWidth >= 720) {
+      const w = Math.min(...[...document.querySelectorAll('#home .hc-d')].map(d => d.getBoundingClientRect().width));
+      r.push(ok(w >= 150, 'card descriptions at least 150px wide (' + Math.round(w) + ')'));
+    }
+    r.push('NAV:#trumpet-scales|{"ins":"trumpet"}|checkPolish3');
+    return r;
+  };
+  window.checkPolish3 = async () => {
+    const r = [];
+    // Scales sub-line: practice shows the octave chip as an element; never raw markup
+    const sub = document.getElementById('sc-sub');
+    r.push(ok(!sub.textContent.includes('<span'), 'Scales sub-line never shows raw markup'));
+    // Stop state of Play scale uses the stop icon
+    const play = document.getElementById('sc-play'); play.click(); await tick();
+    r.push(ok(play.querySelector('svg') && /Stop/.test(play.textContent) && !play.textContent.includes('■'), 'Play scale Stop state has an icon (' + play.textContent.trim() + ')'));
+    play.click(); await tick();
+    // compact strip: black keys have no light top border
+    scrollTo(0, 600); await new Promise(res => setTimeout(res, 400));
+    const blk = document.querySelector('.pin-bar .nk.blk');
+    r.push(ok(document.body.classList.contains('is-compact') && blk && getComputedStyle(blk).borderTopColor === 'rgb(22, 32, 47)', 'compact black key top border is #16202F (' + (blk && getComputedStyle(blk).borderTopColor) + ')'));
+    scrollTo(0, 0); await new Promise(res => setTimeout(res, 300));
+    r.push('NAV:#flute-explore|{"ins":"flute"}|checkPolish4');
+    return r;
+  };
+  window.checkPolish4 = async () => {
+    // help popover survives Explore re-rendering underneath it
+    XP.keys = {}; renderExplore(); await tick();
+    const b0 = document.querySelector('#explore .help-btn');
+    if (!b0) return [ok(false, 'Explore has a help button')];
+    const label = b0.getAttribute('aria-label');
+    b0.click(); await tick(); renderExplore(); await tick();
+    (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); await tick();
+    const a = document.activeElement, pop = document.getElementById('help-pop');
+    return [ok(a && a.classList.contains('help-btn') && a.getAttribute('aria-label') === label && a.isConnected, 'Esc after a re-render returns focus to the new "' + label + '" button (' + (a && (a.id || a.tagName)) + ')'),
+      ok(!pop || pop.hidden, 'popover closed')];
   };
   window.checkReviewFixes = () => ['NAV:#trumpet-note|{"ins":"trumpet"}|checkReviewFixes2'];
   window.checkReviewFixes2 = async () => {

@@ -51,7 +51,7 @@ body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; heig
 .ab-top{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px}
 .ab-name{margin:0; font:700 32px/1.1 var(--f-body); color:var(--ink)}
 .ab-change{min-height:44px; padding:0 16px}
-.ab-dg{display:flex; justify-content:center; padding:16px 0}
+.ab-dg{display:flex; justify-content:center; padding:8px 0}
 .ab-dg svg{display:block; width:auto; max-width:100%; height:auto; max-height:260px}
 .ab-shown{margin:0; color:var(--muted)} .ab-shown b{color:var(--ink); font-family:var(--f-mono)}
 .ab-facts{margin:0}

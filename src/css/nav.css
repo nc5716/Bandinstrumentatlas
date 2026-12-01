@@ -36,7 +36,6 @@
   .hm-art{position:absolute; top:0; right:0; width:58%; height:100%; object-fit:contain; object-position:right center}
   .hm-words{padding:30px 28px; min-height:260px; justify-content:center; max-width:52%}
   .hm-words h2{font-size:34px}
-  .hm-band{grid-template-columns:170px minmax(0,1fr); align-items:center}
   .hm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
@@ -87,6 +86,7 @@ body{overflow-anchor:none}
 .is-compact .pin-bar #strip{align-items:center}
 .is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{margin:0; border-top:1px solid; box-shadow:none}
 .is-compact .pin-bar .nk:not(.blk):not(.is-on){border-color:#B9C2CF}
+.is-compact .pin-bar .nk.blk:not(.is-on){border-color:#16202F}
 @media (max-width:719px){
   .pin-bar .top-in{gap:2px; padding-block:6px}
   .pin-bar .brand{font-size:0}
@@ -149,3 +149,6 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 
 /* Tablet widths: keep the drawing clear of the hero words */
 @media (min-width:720px) and (max-width:1023px){ .hm-art{width:50%} .hm-words{max-width:46%} }
+@media (min-width:960px){ .hm-band{grid-template-columns:170px minmax(0,1fr); align-items:center} }
+/* Tablet widths: three cards share the band, so tighten the card a little */
+@media (min-width:720px) and (max-width:959px){ .home-card{padding:12px; gap:10px} .hc-ic{width:36px; height:36px} .hc-ic svg{width:20px; height:20px} }

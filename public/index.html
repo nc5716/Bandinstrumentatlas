@@ -727,7 +727,7 @@ body:not(.on-note) .ih-info-i{display:grid; place-items:center; width:24px; heig
 .ab-top{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px}
 .ab-name{margin:0; font:700 32px/1.1 var(--f-body); color:var(--ink)}
 .ab-change{min-height:44px; padding:0 16px}
-.ab-dg{display:flex; justify-content:center; padding:16px 0}
+.ab-dg{display:flex; justify-content:center; padding:8px 0}
 .ab-dg svg{display:block; width:auto; max-width:100%; height:auto; max-height:260px}
 .ab-shown{margin:0; color:var(--muted)} .ab-shown b{color:var(--ink); font-family:var(--f-mono)}
 .ab-facts{margin:0}
@@ -836,7 +836,6 @@ html.ed-open body{overflow:hidden}
   .hm-art{position:absolute; top:0; right:0; width:58%; height:100%; object-fit:contain; object-position:right center}
   .hm-words{padding:30px 28px; min-height:260px; justify-content:center; max-width:52%}
   .hm-words h2{font-size:34px}
-  .hm-band{grid-template-columns:170px minmax(0,1fr); align-items:center}
   .hm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
@@ -887,6 +886,7 @@ body{overflow-anchor:none}
 .is-compact .pin-bar #strip{align-items:center}
 .is-compact .pin-bar .nk, .is-compact .pin-bar .nk.blk{margin:0; border-top:1px solid; box-shadow:none}
 .is-compact .pin-bar .nk:not(.blk):not(.is-on){border-color:#B9C2CF}
+.is-compact .pin-bar .nk.blk:not(.is-on){border-color:#16202F}
 @media (max-width:719px){
   .pin-bar .top-in{gap:2px; padding-block:6px}
   .pin-bar .brand{font-size:0}
@@ -949,6 +949,9 @@ main [tabindex="-1"]{scroll-margin-top:calc(var(--hdr, 61px) + 60px)}
 
 /* Tablet widths: keep the drawing clear of the hero words */
 @media (min-width:720px) and (max-width:1023px){ .hm-art{width:50%} .hm-words{max-width:46%} }
+@media (min-width:960px){ .hm-band{grid-template-columns:170px minmax(0,1fr); align-items:center} }
+/* Tablet widths: three cards share the band, so tighten the card a little */
+@media (min-width:720px) and (max-width:959px){ .home-card{padding:12px; gap:10px} .hc-ic{width:36px; height:36px} .hc-ic svg{width:20px; height:20px} }
 </style>
 </head>
 <body>
@@ -1198,11 +1201,9 @@ const ICON_PATHS = {
   check: '<path d="m5 12 5 5 9-10"/>',
   print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>',
-  scales: '<path d="M4 20h16"/><circle cx="6" cy="16" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="8" r="2"/><path d="M8 16V7M14 12V5M20 8V3"/>',
   drum: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v9c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 11l16 0M15 3l5-2M9 3 4 1"/>',
-  learn: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>'
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>'
 };
 function icon(name, size = 18){
   return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ''}</svg>`;
@@ -2618,7 +2619,10 @@ function helpBtn(text, label = 'More info'){
   function close(refocus){
     if(!openBtn) return;
     pop().hidden = true; openBtn.setAttribute('aria-expanded', 'false');
-    if(refocus) openBtn.focus();
+    if(refocus){
+      const b = openBtn.isConnected ? openBtn : [...document.querySelectorAll('.help-btn')].find(x => x.dataset.help === openBtn.dataset.help && x.getAttribute('aria-label') === openBtn.getAttribute('aria-label'));
+      if(b) b.focus();
+    }
     openBtn = null;
   }
   function open(b){
@@ -3041,6 +3045,9 @@ function renderAbout(){
       ${i.history ? `<div class="ab-card ab-history"><h3>History</h3><p>${esc(i.history)}</p></div>` : ''}
       ${i.care.length ? `<div class="ab-card ab-care"><h3>Care tips</h3><ul>${i.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     </div>`;
+  // Diagrams are drawn with room for other layouts; on this page fit the box to what is drawn.
+  const svg = box.querySelector('.ab-dg svg');
+  if(svg) requestAnimationFrame(() => { try{ const b = svg.getBBox(); if(b.width && b.height) svg.setAttribute('viewBox', `${b.x-8} ${b.y-8} ${b.width+16} ${b.height+16}`); }catch(e){} });
   setHash(ins.id+'-about'); store.set({ins:ins.id});
   $('#ab-change').onclick = () => { const sel = $('#inst-sel'); sel.focus(); try{ sel.showPicker(); }catch(e){} };
 }
@@ -3224,7 +3231,7 @@ function renderScale(){
   const c = currentScale(), ins = c.ins, va = SC.mode==='va';
   const empty = msg => { $('#sc-staff').innerHTML = ''; $('#sc-grid').innerHTML = `<p class="empty">${msg}</p>`; SC.notes = null; };
   if(va && c.none){ $('#sc-title').textContent = 'Not part of the All-Virginia wind auditions'; $('#sc-sub').textContent = `${ins.name} has no All-Virginia scale requirements. Use Scale practice to work on any scale.`; $('#va-info').textContent=''; empty('Choose another instrument, or switch to Scale practice.'); return; }
-  let notes, title, sub;
+  let notes, title, sub, subHtml = false;   // subHtml: sub is our own chip markup, not text
   if(va && c.chrom){
     notes = scaleNotes(c.start, 0, 'chromatic', 0, c.end);
     title = `All-Virginia chromatic scale: ${nm(c.start)} to ${nm(c.end)}`;
@@ -3247,11 +3254,11 @@ function renderScale(){
     const T = SCALE_TYPES[SC.type];
     const wName = `${tonicName(c.wL,c.wA)} ${T.name.toLowerCase()}`, cName = `${tonicName(c.cL,c.cA)} ${T.name.toLowerCase()}`;
     title = ins.tr ? `Concert ${cName} = written ${wName}` : cName[0].toUpperCase()+cName.slice(1);
-    sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
-    if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub').textContent = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
+    subHtml = true; sub = `<span class="chip" title="${c.octs} octave${c.octs>1?'s':''}, up and back down">${c.octs} oct ↑↓</span>`;
+    if(c.start==null){ $('#sc-title').textContent = title; $('#sc-sub')[subHtml ? 'innerHTML' : 'textContent'] = sub; empty(`This scale doesn't fit in the range charted for ${esc(ins.name)}.`); return; }
     notes = scaleNotes(c.start, c.wL, SC.type, c.octs);
   }
-  $('#sc-title').textContent = title; $('#sc-sub')[sub.startsWith('<span class="chip"') ? 'innerHTML' : 'textContent'] = sub;
+  $('#sc-title').textContent = title; $('#sc-sub')[subHtml ? 'innerHTML' : 'textContent'] = sub;
   SC.notes = notes; SC.cur = c;
   $('#sc-staff').innerHTML = staffMulti(notes.map(n=>({...n})), ins.clef);
   const horiz = !ins.brass && LAYOUTS[ins.layout].flute;
@@ -3295,7 +3302,7 @@ function playScale(){
   const durs = notes.map((n,i) => chrom ? (va ? .25 : .5) : (va ? ((i===0||i===mid||i===notes.length-1) ? 1 : .5) : 1));
   if(!va && !chrom) durs[durs.length-1] = 2;
   try{ const ac = ctx(); SC.bus = ac.createGain(); SC.bus.gain.value = 1; SC.bus.connect(ac.destination); }catch(e){ SC.bus = null; }
-  SC.playing = true; $('#sc-play').textContent = '■ Stop';
+  SC.playing = true; $('#sc-play').innerHTML = icon('stop') + ' Stop';
   let t = 0;
   notes.forEach((n,i) => {
     const d = durs[i]*beat;
@@ -3797,7 +3804,7 @@ let TUNE_T = null, TUNE_H = [];
 async function tunerToggle(){
   if(TL.tuner){ tunerStop(); return; }
   try{ await micStart(); }catch(e){ $('#tn-msg').textContent = 'Microphone access was blocked. Allow the microphone for this site in your browser settings, then try again.'; return; }
-  TL.tuner = true; $('#tn-go').textContent = '■ Stop tuner'; $('#tn-msg').textContent = 'Listening… play a long, steady note.';
+  TL.tuner = true; $('#tn-go').innerHTML = icon('stop') + ' Stop tuner'; $('#tn-msg').textContent = 'Listening… play a long, steady note.';
   TUNE_H = [];
   TUNE_T = setInterval(()=>{
     const f = micPitch();
@@ -3849,7 +3856,7 @@ function droneStart(){
     tone(m + cents/100, 0, 900, v, bus);
     if(TL.fifth) tone(m + 7 + cents/100, 0, 900, v, bus);
   }
-  TL.drone = bus; $('#dr-go').textContent = '■ Stop drone';
+  TL.drone = bus; $('#dr-go').innerHTML = icon('stop') + ' Stop drone';
 }
 
 /* --- metronome (look-ahead scheduler) --- */
@@ -3871,7 +3878,7 @@ function metTick(){
   }
 }
 function metFlash(i){ document.querySelectorAll('.mt-dot').forEach((d,k)=>d.classList.toggle('on', k===i)); }
-function metStart(){ const ac = ctx(); MET.next = ac.currentTime + .08; MET.beat = 0; clearInterval(MET.timer); MET.timer = setInterval(metTick, 25); TL.met = true; $('#mt-go').textContent = '■ Stop'; }
+function metStart(){ const ac = ctx(); MET.next = ac.currentTime + .08; MET.beat = 0; clearInterval(MET.timer); MET.timer = setInterval(metTick, 25); TL.met = true; $('#mt-go').innerHTML = icon('stop') + ' Stop'; }
 function metStop(){ clearInterval(MET.timer); MET.timer = null; TL.met = false; const b = $('#mt-go'); if(b) b.innerHTML = icon('play') + ' Start'; metFlash(-1); }
 function metRestartIfOn(){ if(TL.met){ metStop(); metStart(); } }
 const TEMPO_WORDS = [[40,'Grave'],[50,'Largo'],[60,'Larghetto'],[66,'Adagio'],[76,'Andante'],[108,'Moderato'],[120,'Allegro'],[168,'Vivace'],[176,'Presto'],[200,'Prestissimo']];
@@ -4304,7 +4311,7 @@ function rhPlay(ri, opts){
     RHP.timers.push(setTimeout(()=>{ document.querySelectorAll('.rh-n.on').forEach(x=>x.classList.remove('on')); document.querySelector(`.rh-n[data-r="${ri}"][data-i="${i}"]`)?.classList.add('on'); }, (.1+at)*1000));
   });
   RHP.timers.push(setTimeout(rhStop, (.1 + lead + total*qs + .4)*1000));
-  const b = document.querySelector(`.rh-play[data-r="${ri}"]`); if(b){ b.classList.add('is-on'); b.textContent = '■ Stop'; }
+  const b = document.querySelector(`.rh-play[data-r="${ri}"]`); if(b){ b.classList.add('is-on'); b.innerHTML = icon('stop') + ' Stop'; }
 }
 function rhythmsHtml(drum){
   return `<p class="ln-p">Count out loud, tap your foot on the beat, then play. Each card plays a one-bar count-in, then the rhythm ${drum?'on snare':'in your instrument\'s sound'} with clicks on the beat. Counts in parentheses are held or rested.</p>
@@ -4577,7 +4584,7 @@ function rudPlay(ri){
   for(let b=0;b<Math.round(r.total/r.g)*reps;b++) click(t0 + b*60/PC.bpm, false, true);
   timers.push(setTimeout(rudStop, (.15 + reps*barLen + .3)*1000));
   PC.play = {bus, timers, ri};
-  const btn = document.querySelector(`.rud-play[data-r="${ri}"]`); if(btn){ btn.classList.add('is-on'); btn.textContent = '■ Stop'; }
+  const btn = document.querySelector(`.rud-play[data-r="${ri}"]`); if(btn){ btn.classList.add('is-on'); btn.innerHTML = icon('stop') + ' Stop'; }
 }
 function rudimentsHtml(){
   const cats = ['all','Roll','Diddle','Flam','Drag'];
@@ -4780,7 +4787,7 @@ async function paStart(){
   if(SC.playing) stopScale();
   try{ await micStart(); }catch(e){ paMsg('Microphone access was blocked. Allow the microphone for this site in your browser settings, then try again.'); return; }
   PA.on = true; PA.i = 0; PA.hold = 0; PA.seq = SC.notes.map(n=>n.m); PA.t0 = 0;
-  $('#pa-go').textContent = '■ Stop listening';
+  $('#pa-go').innerHTML = icon('stop') + ' Stop listening';
   document.querySelectorAll('.sc-card.hit,.sn.hit').forEach(e=>e.classList.remove('hit','is-play'));
   paMark(); paMsg(`Listening. Play ${nm(PA.seq[0])} to begin.`);
   PA.timer = setInterval(paTick, 50);
@@ -4908,7 +4915,13 @@ function ovrApply(docs){
   for(const ins of INSTRUMENTS) if(!ins.brass && changedWW.has(ins.data)){ buildWW(ins); if(typeof XP_IDX!=='undefined') delete XP_IDX[ins.id]; }
   // Home and the instrument page show instrument info: redraw them in place (before init(), S.ins is not set yet)
   if(changedInfo.size && S.ins){   // S.ins is set by init(), which runs after ED exists
-    if(!S.perc && noteless(S.view)) renderView(false);
+    if(!S.perc && noteless(S.view)){
+      // keep keyboard focus on the same control after the redraw
+      const a = document.activeElement, inPage = a && a.closest && a.closest('#home, #about');
+      const key = inPage ? (a.id ? '#' + a.id : a.dataset && a.dataset.go ? `.home-card[data-go="${a.dataset.go}"]` : null) : null;
+      renderView(false);
+      const back = key && document.querySelector(key); if(back) back.focus({preventScroll:true});
+    }
     // an open Home info form with no typing yet picks up saved edits that arrive late, so Save never writes old drafts back
     if(ED.info && !ED.infoDirty && changedInfo.has(ED.info.id)){ edInfoLoad(ED.info.id); edRender(); }
   }
